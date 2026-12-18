@@ -28,11 +28,13 @@ jobs:
       - name: Build common
         run: |
           set +e
-          ./gradlew :common:compileJava --no-daemon --console=plain > build.log 2>&1
+          ./gradlew :common:compileJava --no-daemon --console=plain --stacktrace > build.log 2>&1
           code=$?
           echo "=== total error lines: $(grep -c 'error:' build.log) ==="
-          grep -E "error:|What went wrong|Execution failed|Could not|Caused by" build.log | head -55 | while IFS= read -r line; do echo "::error::$line"; done
-          tail -40 build.log
+          grep -E "error:" build.log | head -30 | while IFS= read -r line; do echo "::error::$line"; done
+          n=$(grep -n "What went wrong" build.log | head -1 | cut -d: -f1)
+          if [ -n "$n" ]; then sed -n "${n},$((n+25))p" build.log | while IFS= read -r line; do echo "::error::$line"; done; fi
+          tail -25 build.log
           exit $code
 
       - name: Upload log
