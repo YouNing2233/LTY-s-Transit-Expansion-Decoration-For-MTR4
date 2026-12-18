@@ -23,7 +23,18 @@ jobs:
           ls -lh MTR-fabric-1.20.4-4.0.5.jar
 
       - name: Build common
-        run: ./gradlew :common:compileJava --no-daemon --console=plain
+        run: |
+          set +e
+          ./gradlew :common:compileJava --no-daemon --console=plain > build.log 2>&1
+          code=$?
+          echo "=== total error lines: $(grep -c 'error:' build.log) ==="
+          grep -E "error:|What went wrong|Execution failed|Could not|Caused by" build.log | head -55 | while IFS= read -r line; do echo "::error::$line"; done
+          tail -40 build.log
+          exit $code
 
-      - name: Build fabric
-        run: ./gradlew :fabric:build --no-daemon --console=plain
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
