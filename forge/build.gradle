@@ -1,0 +1,46 @@
+plugins {
+    id "com.gradleup.shadow"
+}
+
+architectury {
+    platformSetupLoomIde()
+    forge()
+}
+
+loom {
+    mixin {
+        defaultRefmapName = "mtrlte.refmap.json"
+    }
+}
+
+configurations {
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentForge.extendsFrom common
+}
+
+repositories {
+    mavenCentral()
+    maven { url = "https://maven.architectury.dev/" }
+    maven { url = "https://files.minecraftforge.net/maven/" }
+}
+
+dependencies {
+    forge "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
+    modImplementation "dev.architectury:architectury-forge:${project.architectury_version}"
+
+    compileOnly files("../libs/MTR-forge-${project.minecraft_version}-4.0.5.jar")
+
+    common(project(path: ":common", configuration: "namedElements")) { transitive false }
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("META-INF/mods.toml") {
+        expand "version": project.version
+    }
+}

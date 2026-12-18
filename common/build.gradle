@@ -1,0 +1,28 @@
+architectury {
+    common()
+}
+
+loom {
+    silentMojangMappingsLicense()
+}
+
+repositories {
+    mavenCentral()
+    maven { url = "https://maven.architectury.dev/" }
+    maven { url = "https://maven.fabricmc.net/" }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
+
+    compileOnly files("../libs/Minecraft-Mappings-common-0.0.1.jar")
+    compileOnly files("../libs/Minecraft-Mappings-fabric-${project.minecraft_version}-0.0.1-dev.jar")
+    compileOnly files("../libs/Transport-Simulation-Core-0.0.1.jar")
+    compileOnly files("../libs/Shadow-Libraries-net-0.0.1.jar")
+    compileOnly files("../libs/Shadow-Libraries-util-0.0.1.jar")
+    compileOnly files("../libs/Minecraft-Mod-API-Tools-0.0.1.jar")
+    compileOnly files("../libs/MTR-fabric-${project.minecraft_version}-4.0.5.jar")
+    compileOnly "com.google.code.findbugs:jsr305:3.0.2"
+}

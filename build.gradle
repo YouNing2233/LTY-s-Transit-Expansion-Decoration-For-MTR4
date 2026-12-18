@@ -1,0 +1,13 @@
+plugins {
+    id "dev.architectury.loom" version "1.11-SNAPSHOT" apply false
+    id "architectury-plugin" version "3.4-SNAPSHOT"
+}
+
+architectury {
+    minecraft = project.minecraft_version
+}
+
+allprojects {
+    group = project.maven_group
+    version = project.mod_version
+}
