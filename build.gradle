@@ -22,6 +22,9 @@ allprojects {
 }
 
 subprojects {
+    if (project.name == "forge") {
+        project.ext.set("loom.platform", "forge")
+    }
     apply plugin: "dev.architectury.loom"
     apply plugin: "architectury-plugin"
 }
