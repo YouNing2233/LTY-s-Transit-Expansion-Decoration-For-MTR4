@@ -1,0 +1,25 @@
+
+package dev.js.mtrheadlight.mixin.mtr;
+
+import dev.js.mtrheadlight.xiamen.psl.PslDoorOverride;
+import net.minecraft.block.Block;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(targets = {"mtr.data.TrainServer", "mtr.data.TrainClient"})
+public abstract class TrainDoorLockMixin {
+
+    @Inject(method = "openDoors(Lnet/minecraft/class_1937;Lnet/minecraft/class_2248;Lnet/minecraft/class_2338;I)Z",
+            at = @At("HEAD"), cancellable = true, remap = false)
+    private void lte$skipIsolatedDoors(final World world, final Block block, final BlockPos pos,
+                                       final int dwellTicks, final CallbackInfoReturnable<Boolean> cir) {
+        if (PslDoorOverride.get(world, pos) != null) {
+
+            cir.setReturnValue(false);
+        }
+    }
+}

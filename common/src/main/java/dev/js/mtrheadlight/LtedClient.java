@@ -1,0 +1,74 @@
+package dev.js.mtrheadlight;
+
+import dev.js.mtrheadlight.decor.DecorClient;
+import dev.js.mtrheadlight.decor.DecorConfig;
+import dev.js.mtrheadlight.logo.LogoClient;
+import dev.js.mtrheadlight.region.RegionalLogosClient;
+import dev.js.mtrheadlight.pole.PoleClient;
+import dev.js.mtrheadlight.railing.RailingGlassClient;
+import dev.js.mtrheadlight.security.SecurityClient;
+import dev.js.mtrheadlight.xiamen.XiamenClient;
+import dev.js.mtrheadlight.xiamen.charger.ChargerClient;
+import dev.js.mtrheadlight.xiamen.dep.DepOnWallClient;
+import dev.js.mtrheadlight.xiamen.drinks.DrinksMachineClient;
+import dev.js.mtrheadlight.xiamen.fangsu.FangsuPsdClient;
+import dev.js.mtrheadlight.xiamen.machine.XiamenMachinesClient;
+import dev.js.mtrheadlight.xiamen.pids.PidsXiamenClient;
+import dev.js.mtrheadlight.xiamen.pids.PsdLcdClient;
+import dev.js.mtrheadlight.xiamen.sign.WallSignClient;
+import net.fabricmc.api.ClientModInitializer;
+
+public final class LtedClient implements ClientModInitializer {
+
+    @Override
+    public void onInitializeClient() {
+
+        DecorConfig.load();
+
+        Commands.register();
+
+        new XiamenClient().onInitializeClient();
+        new RegionalLogosClient().onInitializeClient();
+        new dev.js.mtrheadlight.region.fuzhou.FuzhouMachinesClient().onInitializeClient();
+        dev.js.mtrheadlight.region.hk.MosaicClient.init();
+        dev.js.mtrheadlight.xiamen.psl.PslObjects.registerClient();
+        dev.js.mtrheadlight.xiamen.esb.XiamenEsbObjects.registerClient();
+        dev.js.mtrheadlight.xiamen.exit.ExitSignObjects.registerClient();
+        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
+                dev.js.mtrheadlight.region.hk.HkDestinationLights.entityType(),
+                context -> new dev.js.mtrheadlight.region.hk.HkDestinationLightRenderer());
+        new WallSignClient().onInitializeClient();
+        new RailingGlassClient().onInitializeClient();
+        new DecorClient().onInitializeClient();
+        new PoleClient().onInitializeClient();
+        new PidsXiamenClient().onInitializeClient();
+        new PsdLcdClient().onInitializeClient();
+        new DepOnWallClient().onInitializeClient();
+        new LogoClient().onInitializeClient();
+        new XiamenMachinesClient().onInitializeClient();
+        new ChargerClient().onInitializeClient();
+        new DrinksMachineClient().onInitializeClient();
+        new SecurityClient().onInitializeClient();
+        new FangsuPsdClient().onInitializeClient();
+
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT
+                .register((handler, client) -> PENDING_CLEAR = true);
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK
+                .register(client -> {
+                    if (PENDING_CLEAR) {
+                        PENDING_CLEAR = false;
+                        dev.js.mtrheadlight.region.fuzhou.FuzhouLedTextures.clear();
+                        dev.js.mtrheadlight.xiamen.pids.PsdLcdTextures.clear();
+                        dev.js.mtrheadlight.xiamen.pids.PidsXiamenConsistTextures.clear();
+                        dev.js.mtrheadlight.region.hk.DestinationColors.clear();
+                        dev.js.mtrheadlight.region.hk.HkDestinationLightRenderer.clear();
+                        dev.js.mtrheadlight.bind.PidsStationResolver.resetCaches();
+                    }
+                    dev.js.mtrheadlight.region.fuzhou.FuzhouLedTextures.sweep();
+                    dev.js.mtrheadlight.xiamen.pids.PsdLcdTextures.sweep();
+                    dev.js.mtrheadlight.xiamen.pids.PidsXiamenConsistTextures.sweep();
+                });
+    }
+
+    private static boolean PENDING_CLEAR;
+}

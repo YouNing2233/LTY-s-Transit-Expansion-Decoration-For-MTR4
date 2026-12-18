@@ -1,0 +1,158 @@
+
+package dev.js.mtrheadlight.xiamen.machine;
+
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
+
+public class XiamenTicketMachineBlock extends XiamenMachineBlock {
+
+    public static final EnumProperty<TicketUi> UI = EnumProperty.of("ui", TicketUi.class);
+
+    private static final double[] LOWER_BOX = {0.0D, 16.0D, 0.0D, 16.0D};
+    private static final double[] UPPER_BOX = {0.0D, 16.0D, 0.0D, 14.31D};
+
+    public enum TicketUi implements StringIdentifiable {
+
+        FANGSU("fangsu"),
+
+        VANILLA("vanilla"),
+
+        ECO("eco");
+
+        private final String name;
+
+        TicketUi(final String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
+
+        public TicketUi next() {
+            return switch (this) {
+                case FANGSU -> VANILLA;
+                case VANILLA -> ECO;
+                case ECO -> FANGSU;
+            };
+        }
+
+        public boolean poweredOff() {
+            return this == ECO;
+        }
+    }
+
+    public XiamenTicketMachineBlock(final AbstractBlock.Settings settings) {
+
+        this(settings, LOWER_BOX, UPPER_BOX, "tooltip.mtrlte.ticket_machine_xiamen");
+    }
+
+    protected XiamenTicketMachineBlock(final AbstractBlock.Settings settings,
+                                       final double[] lowerBox, final double[] upperBox,
+                                       final String tooltipKey) {
+        super(settings.luminance(state -> state.contains(UI) && state.get(UI).poweredOff()
+                ? 0 : screenGlowOf(state)), lowerBox, upperBox, tooltipKey);
+    }
+
+    public static TicketUi defaultUi() {
+        return FangsuTicketUi.loaded() ? TicketUi.FANGSU : TicketUi.VANILLA;
+    }
+
+    protected String screenTitleKey() {
+        return "screen.mtrlte.ticket_machine";
+    }
+
+    @Override
+    protected void appendProperties(final StateManager.Builder<Block, BlockState> builder) {
+        super.appendProperties(builder);
+        builder.add(UI);
+    }
+
+    @Override
+    public BlockState getPlacementState(final ItemPlacementContext ctx) {
+        final BlockState placed = super.getPlacementState(ctx);
+        return placed == null ? null : placed.with(UI, defaultUi());
+    }
+
+    public TicketUi uiOf(final BlockState state) {
+        return state.contains(UI) ? state.get(UI) : TicketUi.VANILLA;
+    }
+
+    @Override
+    public ActionResult onUse(final BlockState state, final World world, final BlockPos pos,
+                              final PlayerEntity player, final Hand hand, final BlockHitResult hit) {
+        if (hand != Hand.MAIN_HAND) {
+            return ActionResult.PASS;
+        }
+        final BlockPos base = lowerPos(state, pos);
+
+        if (player.isHolding(mtr.Items.BRUSH.get())) {
+            if (world.isClient) {
+                return ActionResult.SUCCESS;
+            }
+            if (player instanceof final net.minecraft.server.network.ServerPlayerEntity serverPlayer) {
+                dev.js.mtrheadlight.machine.MachineConfigNet.open(serverPlayer, pos);
+            }
+            return ActionResult.SUCCESS;
+        }
+
+        if (state.get(UI).poweredOff()) {
+            if (!world.isClient) {
+                player.sendMessage(Text.translatable("message.mtrlte.ticket_machine.powered_off"), true);
+            }
+            return ActionResult.SUCCESS;
+        }
+
+        if (state.get(UI) == TicketUi.FANGSU) {
+            if (world.isClient) {
+                if (FangsuTicketUi.open(Text.translatable(screenTitleKey()), base)) {
+                    return ActionResult.SUCCESS;
+                }
+
+                player.sendMessage(Text.translatable("message.mtrlte.ticket_machine.client_missing"), true);
+                return ActionResult.SUCCESS;
+            }
+
+            if (!FangsuTicketUi.loaded()) {
+                openVanilla(world, player);
+            }
+            return ActionResult.SUCCESS;
+        }
+
+        if (world.isClient) {
+            return ActionResult.SUCCESS;
+        }
+        openVanilla(world, player);
+        return ActionResult.SUCCESS;
+    }
+
+    private static void openVanilla(final World world, final PlayerEntity player) {
+        if (player instanceof ServerPlayerEntity serverPlayer) {
+            mtr.packet.PacketTrainDataGuiServer.openTicketMachineScreenS2C(world, serverPlayer);
+        }
+    }
+
+    private static void setUi(final World world, final BlockPos base, final TicketUi ui) {
+        for (final BlockPos p : new BlockPos[]{base, base.up()}) {
+            final BlockState s = world.getBlockState(p);
+            if (s.getBlock() instanceof XiamenTicketMachineBlock) {
+                world.setBlockState(p, s.with(UI, ui), Block.NOTIFY_ALL);
+            }
+        }
+    }
+}

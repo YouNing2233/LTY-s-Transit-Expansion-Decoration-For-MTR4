@@ -1,0 +1,26 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.js.mtrheadlight.mixin.mtr",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "lte.refmap.json",
+  "plugin": "dev.js.mtrheadlight.mixin.mtr.MtrMixinPlugin",
+  "mixins": [
+    "BlockPlatformDoorTypeMixin",
+    "PsdDoorOverrideMixin",
+    "TrainDoorLockMixin"
+  ],
+  "client": [
+    "MinecraftClientPickMixin",
+    "RenderPIDSStationMixin",
+    "RenderPidsTianjinStationMixin",
+    "RenderPsdDoorTextureMixin",
+    "RouteMapArtMixin",
+    "RouteMapCacheKeyMixin",
+    "RouteAsyncScopeMixin",
+    "StationNameEntranceLogoMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
