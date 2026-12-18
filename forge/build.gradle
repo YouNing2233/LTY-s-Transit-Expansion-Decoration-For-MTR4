@@ -30,6 +30,8 @@ repositories {
 }
 
 dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     forge "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
     modImplementation "dev.architectury:architectury-forge:${project.architectury_version}"
 
