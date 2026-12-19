@@ -8,19 +8,26 @@ on:
 jobs:
   fabric:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: "1.20.4"
+            fabric_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/Xurz5xWy/MTR-fabric-4.0.5%2B1.20.4.jar"
+          - minecraft: "1.20.1"
+            fabric_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/5cxaj3g8/MTR-fabric-4.0.5%2B1.20.1.jar"
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 17
 
       - name: Download MTR4 dependencies
         run: |
-          cd libs
-          curl -sL --retry 3 -o MTR-fabric-1.20.4-4.0.5.jar "https://cdn.modrinth.com/data/XKPAmI6u/versions/Xurz5xWy/MTR-fabric-4.0.5%2B1.20.4.jar"
-          ls -lh
+          curl -sL --retry 3 -o "libs/MTR-fabric-${{ matrix.minecraft }}-4.0.5.jar" "${{ matrix.fabric_url }}"
+          ls -lh libs
 
       - name: Provision bootstrap-dev
         run: |
@@ -34,10 +41,10 @@ jobs:
       - name: Prepare wrapper
         run: chmod +x gradlew
 
-      - name: Build Fabric
+      - name: Build Fabric ${{ matrix.minecraft }}
         run: |
           set +e
-          ./gradlew :fabric:build --no-daemon --console=plain > build-fabric.log 2>&1
+          ./gradlew :fabric:build -Pmcver=${{ matrix.minecraft }} --no-daemon --console=plain > build-fabric.log 2>&1
           code=$?
           total=$(grep -c 'error:' build-fabric.log)
           echo "=== total error lines: $total ==="
@@ -54,32 +61,41 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: fabric-jar
+          name: fabric-jar-${{ matrix.minecraft }}
           path: fabric/build/libs/*.jar
 
       - name: Upload log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-fabric-log
+          name: build-fabric-log-${{ matrix.minecraft }}
           path: build-fabric.log
 
   forge:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: "1.20.4"
+            fabric_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/Xurz5xWy/MTR-fabric-4.0.5%2B1.20.4.jar"
+            forge_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/UZffT2wi/MTR-forge-4.0.5%2B1.20.4.jar"
+          - minecraft: "1.20.1"
+            fabric_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/5cxaj3g8/MTR-fabric-4.0.5%2B1.20.1.jar"
+            forge_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/R05lh1Ys/MTR-forge-4.0.5%2B1.20.1.jar"
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 17
 
       - name: Download MTR4 dependencies
         run: |
-          cd libs
-          curl -sL --retry 3 -o MTR-fabric-1.20.4-4.0.5.jar "https://cdn.modrinth.com/data/XKPAmI6u/versions/Xurz5xWy/MTR-fabric-4.0.5%2B1.20.4.jar"
-          curl -sL --retry 3 -o MTR-forge-1.20.4-4.0.5.jar "https://cdn.modrinth.com/data/XKPAmI6u/versions/UZffT2wi/MTR-forge-4.0.5%2B1.20.4.jar"
-          ls -lh
+          curl -sL --retry 3 -o "libs/MTR-fabric-${{ matrix.minecraft }}-4.0.5.jar" "${{ matrix.fabric_url }}"
+          curl -sL --retry 3 -o "libs/MTR-forge-${{ matrix.minecraft }}-4.0.5.jar" "${{ matrix.forge_url }}"
+          ls -lh libs
 
       - name: Provision bootstrap-dev
         run: |
@@ -93,10 +109,10 @@ jobs:
       - name: Prepare wrapper
         run: chmod +x gradlew
 
-      - name: Build Forge
+      - name: Build Forge ${{ matrix.minecraft }}
         run: |
           set +e
-          ./gradlew :forge:build -PincludeForge=true --no-daemon --console=plain > build-forge.log 2>&1
+          ./gradlew :forge:build -PincludeForge=true -Pmcver=${{ matrix.minecraft }} --no-daemon --console=plain > build-forge.log 2>&1
           code=$?
           total=$(grep -c 'error:' build-forge.log)
           echo "=== total error lines: $total ==="
@@ -113,12 +129,12 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: forge-jar
+          name: forge-jar-${{ matrix.minecraft }}
           path: forge/build/libs/*.jar
 
       - name: Upload log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-forge-log
+          name: build-forge-log-${{ matrix.minecraft }}
           path: build-forge.log

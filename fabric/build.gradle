@@ -28,6 +28,7 @@ configurations {
 }
 
 repositories {
+    mavenLocal()
     mavenCentral()
     maven { url = "https://maven.architectury.dev/" }
     maven { url = "https://maven.fabricmc.net/" }
@@ -39,12 +40,13 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    modCompileOnly("com.terraformersmc:modmenu:9.2.0") {
+    modCompileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") {
         exclude group: "eu.pb4"
     }
 
     modImplementation "dev.architectury:architectury-fabric:${project.architectury_version}"
     compileOnly files("../libs/MTR-fabric-${project.minecraft_version}-4.0.5.jar")
+    modRuntimeOnly files("../libs/MTR-fabric-${project.minecraft_version}-4.0.5.jar")
 
     common(project(path: ":common", configuration: "namedElements")) { transitive false }
     shadowCommon(project(path: ":common", configuration: "namedElements")) { transitive false }
@@ -63,7 +65,10 @@ remapJar {
 
 processResources {
     inputs.property "version", project.version
+    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "fabric_loader_version", project.fabric_loader_version
+    inputs.property "architectury_version", project.architectury_version
     filesMatching("fabric.mod.json") {
-        expand "version": project.version
+        expand "version": project.version, "minecraft_version": project.minecraft_version, "fabric_loader_version": project.fabric_loader_version, "architectury_version": project.architectury_version
     }
 }

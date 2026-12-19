@@ -30,8 +30,8 @@ configurations {
 repositories {
     mavenLocal()
     mavenCentral()
-    maven { url = "https://maven.fabricmc.net/" }
     maven { url = "https://maven.architectury.dev/" }
+    maven { url = "https://maven.fabricmc.net/" }
     maven { url = "https://maven.minecraftforge.net/" }
 }
 
@@ -78,8 +78,13 @@ remapJar {
 
 processResources {
     inputs.property "version", project.version
+    inputs.property "forge_loader_version", project.forge_loader_version
+    inputs.property "forge_version_range", project.forge_version_range
+    inputs.property "minecraft_version_range", project.minecraft_version_range
+    inputs.property "mtr_dep_version", project.mtr_dep_version
+    inputs.property "arch_dep_version", project.arch_dep_version
     filesMatching("META-INF/mods.toml") {
-        expand "version": project.version
+        expand "version": project.version, "forge_loader_version": project.forge_loader_version, "forge_version_range": project.forge_version_range, "minecraft_version_range": project.minecraft_version_range, "mtr_dep_version": project.mtr_dep_version, "arch_dep_version": project.arch_dep_version
     }
 }
 

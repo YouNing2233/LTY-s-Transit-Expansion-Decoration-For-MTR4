@@ -8,3 +8,7 @@ build/
 .DS_Store
 MTR-fabric-*.jar
 MTR-forge-*.jar
+fabric/run/
+forge/run/
+common/run/
+run/

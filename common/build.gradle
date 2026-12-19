@@ -26,6 +26,67 @@ dependencies {
     compileOnly files("../libs/thirdparty-stubs.jar")
 }
 
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "fabric_loader_version", project.fabric_loader_version
+    inputs.property "architectury_version", project.architectury_version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version, "minecraft_version": project.minecraft_version, "fabric_loader_version": project.fabric_loader_version, "architectury_version": project.architectury_version
+    }
+}
+
+def mcver = project.minecraft_version
+def preprocessedJavaDir = layout.buildDirectory.dir("generated/preprocessed/java")
+
+def preprocessSources = tasks.register("preprocessSources", Sync) {
+    outputs.upToDateWhen { false }
+    from("src/main/java")
+    into(preprocessedJavaDir)
+    doLast {
+        if (mcver == "1.20.4") {
+            return
+        }
+        preprocessedJavaDir.get().asFile.eachFileRecurse { f ->
+            if (!f.name.endsWith(".java")) {
+                return
+            }
+            def s = f.getText("UTF-8")
+            def o = s
+            s = s.replaceAll(/(?ms)^[ \t]*@Override\r?\n[ \t]*protected MapCodec<[^\n]*> getCodec\(\) \{\r?\n[ \t]*return createCodec\([^\n]*\);\r?\n[ \t]*\}\r?\n/, "")
+            s = s.replaceAll(/new PersistentState\.Type<>\((\w+)::new, \1::new, DataFixTypes\.LEVEL\)/, '\$1::new, \$1::new')
+            s = s.replace("public BlockState onBreak(final World world, final BlockPos pos, final BlockState state,",
+                    "public void onBreak(final World world, final BlockPos pos, final BlockState state,")
+            s = s.replace("return super.onBreak(world, pos, state, player);", "super.onBreak(world, pos, state, player);")
+            s = s.replace("getPickStack(final WorldView world", "getPickStack(final BlockView world")
+            s = s.replace("public boolean mouseScrolled(final double mouseX, final double mouseY, final double horizontalAmount, final double verticalAmount) {",
+                    "public boolean mouseScrolled(final double mouseX, final double mouseY, final double verticalAmount) {")
+            s = s.replace("super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount)",
+                    "super.mouseScrolled(mouseX, mouseY, verticalAmount)")
+            if (mcver == "1.20.1") {
+                s = s.replace("this.renderBackground(context, mouseX, mouseY, delta);",
+                        "this.renderBackground(context);")
+            }
+            if (s != o) {
+                f.write(s, "UTF-8")
+            }
+        }
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            setSrcDirs([preprocessedJavaDir])
+        }
+    }
+}
+
+tasks.named("compileJava") {
+    dependsOn(preprocessSources)
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ["-Xmaxerrs", "8000", "-Xmaxwarns", "100"]
 }
