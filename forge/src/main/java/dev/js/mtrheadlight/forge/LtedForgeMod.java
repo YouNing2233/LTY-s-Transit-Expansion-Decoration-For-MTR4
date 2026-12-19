@@ -12,6 +12,13 @@ public final class LtedForgeMod {
     public LtedForgeMod() {
         new LteServerDecor().onInitialize();
         if (FMLEnvironment.dist == Dist.CLIENT) {
+            ForgeClientInit.run();
+        }
+    }
+
+    private static final class ForgeClientInit {
+
+        private static void run() {
             new LtedClient().onInitializeClient();
         }
     }

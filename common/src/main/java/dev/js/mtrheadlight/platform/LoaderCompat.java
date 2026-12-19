@@ -60,10 +60,11 @@ public final class LoaderCompat {
                 return false;
             }
         }
-        if (FORGE_MOD_LIST != null && FORGE_MOD_LIST_CLASS != null) {
+        final Object forgeList = FORGE_MOD_LIST != null ? FORGE_MOD_LIST : forgeModList();
+        if (forgeList != null && FORGE_MOD_LIST_CLASS != null) {
             try {
                 final Method method = FORGE_MOD_LIST_CLASS.getMethod("isLoaded", String.class);
-                return Boolean.TRUE.equals(method.invoke(FORGE_MOD_LIST, modId));
+                return Boolean.TRUE.equals(method.invoke(forgeList, modId));
             } catch (Throwable ignored) {
                 return false;
             }
@@ -113,10 +114,11 @@ public final class LoaderCompat {
             } catch (Throwable ignored) {
             }
         }
-        if (FORGE_MOD_LIST != null && FORGE_MOD_LIST_CLASS != null) {
+        final Object forgeList = FORGE_MOD_LIST != null ? FORGE_MOD_LIST : forgeModList();
+        if (forgeList != null && FORGE_MOD_LIST_CLASS != null) {
             try {
                 final Object container = FORGE_MOD_LIST_CLASS.getMethod("getModContainerById", String.class)
-                        .invoke(FORGE_MOD_LIST, modId);
+                        .invoke(forgeList, modId);
                 if (container instanceof java.util.Optional<?> optional && optional.isPresent()) {
                     final Object value = optional.get();
                     final Object info = value.getClass().getMethod("getModInfo").invoke(value);
