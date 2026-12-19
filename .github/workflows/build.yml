@@ -16,6 +16,10 @@ jobs:
             fabric_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/Xurz5xWy/MTR-fabric-4.0.5%2B1.20.4.jar"
           - minecraft: "1.20.1"
             fabric_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/5cxaj3g8/MTR-fabric-4.0.5%2B1.20.1.jar"
+          - minecraft: "1.19.2"
+            fabric_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/dxMyJpyd/MTR-fabric-4.0.5%2B1.19.2.jar"
+          - minecraft: "1.18.2"
+            fabric_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/C9xMNlKz/MTR-fabric-4.0.5%2B1.18.2.jar"
     steps:
       - uses: actions/checkout@v4
 
@@ -83,6 +87,12 @@ jobs:
           - minecraft: "1.20.1"
             fabric_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/5cxaj3g8/MTR-fabric-4.0.5%2B1.20.1.jar"
             forge_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/R05lh1Ys/MTR-forge-4.0.5%2B1.20.1.jar"
+          - minecraft: "1.19.2"
+            fabric_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/dxMyJpyd/MTR-fabric-4.0.5%2B1.19.2.jar"
+            forge_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/XlfSP0wr/MTR-forge-4.0.5%2B1.19.2.jar"
+          - minecraft: "1.18.2"
+            fabric_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/C9xMNlKz/MTR-fabric-4.0.5%2B1.18.2.jar"
+            forge_url: "https://cdn.modrinth.com/data/XKPAmI6u/versions/a2jX8GYL/MTR-forge-4.0.5%2B1.18.2.jar"
     steps:
       - uses: actions/checkout@v4
 
