@@ -28,6 +28,7 @@ configurations {
 }
 
 repositories {
+    mavenLocal()
     mavenCentral()
     maven { url = "https://maven.architectury.dev/" }
     maven { url = "https://maven.minecraftforge.net/" }
