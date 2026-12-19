@@ -48,6 +48,29 @@ def preprocessSources = tasks.register("preprocessSources", Sync) {
         if (mcver == "1.20.4") {
             return
         }
+        if (mcver in ["1.18.2", "1.19.2"]) {
+            def legacyDrawFile = new File(preprocessedJavaDir.get().asFile, "dev/js/mtrheadlight/platform/LegacyDraw.java")
+            legacyDrawFile.parentFile.mkdirs()
+            legacyDrawFile.setText("""package dev.js.mtrheadlight.platform;
+
+import net.minecraft.client.gui.DrawableHelper;
+import net.minecraft.client.util.math.MatrixStack;
+
+public final class LegacyDraw {
+
+    private LegacyDraw() {
+    }
+
+    public static void drawBorder(final MatrixStack matrices, final int x, final int y, final int width, final int height, final int color) {
+        DrawableHelper.fill(matrices, x, y, x + width, y + 1, color);
+        DrawableHelper.fill(matrices, x, y + height - 1, x + width, y + height, color);
+        DrawableHelper.fill(matrices, x, y + 1, x + 1, y + height - 1, color);
+        DrawableHelper.fill(matrices, x + width - 1, y + 1, x + width, y + height - 1, color);
+    }
+}
+""", "UTF-8")
+        }
+
         preprocessedJavaDir.get().asFile.eachFileRecurse { f ->
             if (!f.name.endsWith(".java")) {
                 return
@@ -67,6 +90,30 @@ def preprocessSources = tasks.register("preprocessSources", Sync) {
             if (mcver == "1.20.1") {
                 s = s.replace("this.renderBackground(context, mouseX, mouseY, delta);",
                         "this.renderBackground(context);")
+            }
+            if (mcver in ["1.18.2", "1.19.2"]) {
+                s = s.replace("import net.minecraft.client.gui.DrawContext;", "import net.minecraft.client.util.math.MatrixStack;\nimport net.minecraft.client.gui.DrawableHelper;\nimport dev.js.mtrheadlight.platform.LegacyDraw;")
+                s = s.replace("DrawContext", "MatrixStack")
+                s = s.replaceAll(/context\.drawCenteredTextWithShadow\(/, "DrawableHelper.drawCenteredTextWithShadow(context, ")
+                s = s.replaceAll(/context\.drawTextWithShadow\(/, "DrawableHelper.drawTextWithShadow(context, ")
+                s = s.replaceAll(/context\.fill\(/, "DrawableHelper.fill(context, ")
+                s = s.replaceAll(/context\.fillGradient\(/, "DrawableHelper.fillGradient(context, ")
+                s = s.replaceAll(/context\.drawTexture\(/, "DrawableHelper.drawTexture(context, ")
+                s = s.replaceAll(/context\.drawBorder\(([^;]*)\);/, 'LegacyDraw.drawBorder(context, $1);')
+                s = s.replaceAll(/context\.enableScissor\([^;]*\);/, ";")
+                s = s.replaceAll(/context\.disableScissor\(\);/, ";")
+                s = s.replace("import net.minecraft.registry.RegistryKeys;\n", "")
+                s = s.replace("import net.minecraft.registry.RegistryKey;", "import net.minecraft.util.registry.RegistryKey;")
+                s = s.replace("import net.minecraft.registry.Registry;", "import net.minecraft.util.registry.Registry;")
+                s = s.replace("import net.minecraft.registry.Registries;", "import net.minecraft.util.registry.Registry;")
+                s = s.replaceAll(/RegistryCompat\.get\(Registries\.ITEM_GROUP, ([^)]+)\)/, 'dev.js.mtrheadlight.platform.CreativeTabs.get($1)')
+                s = s.replace("Registries.", "Registry.")
+                if (f.name == "CreativeTabs.java") {
+                    s = s.replaceAll(/(?s)final ItemGroup group = CreativeTabRegistry\.create\(builder -> \{.*?\}\);\n        tab\.group = group;\n        RegistryCompat\.register\(Registries\.ITEM_GROUP, id, group\);\n        return group;/, "final ItemGroup group = CreativeTabRegistry.create(id, icon);\n        tab.group = group;\n        return group;")
+                }
+            }
+            if (mcver == "1.18.2") {
+                s = s.replace("(dispatcher, registryAccess) ->", "dispatcher ->")
             }
             if (s != o) {
                 f.write(s, "UTF-8")

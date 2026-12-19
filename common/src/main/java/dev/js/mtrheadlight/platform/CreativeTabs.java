@@ -60,6 +60,16 @@ public final class CreativeTabs {
         return group;
     }
 
+    public static ItemGroup get(final Identifier id) {
+        if (id == null) {
+            return null;
+        }
+        synchronized (TABS) {
+            final Tab tab = TABS.get(id);
+            return tab == null ? null : tab.group;
+        }
+    }
+
     public static void modify(final Identifier id, final Consumer<CreativeTabEntries> action) {
         if (id == null || action == null) {
             return;
