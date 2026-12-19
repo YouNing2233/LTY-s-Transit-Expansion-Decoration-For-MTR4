@@ -30,13 +30,14 @@ configurations {
 repositories {
     mavenLocal()
     mavenCentral()
+    maven { url = "https://maven.fabricmc.net/" }
     maven { url = "https://maven.architectury.dev/" }
     maven { url = "https://maven.minecraftforge.net/" }
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     forge "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
 
     modImplementation "dev.architectury:architectury-forge:${project.architectury_version}"
