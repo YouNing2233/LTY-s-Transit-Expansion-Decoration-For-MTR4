@@ -1,7 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.dep;
 
-import mtr.data.ScheduleEntry;
+import org.mtr.core.operation.ArrivalResponse;
 
 final class DepOnWallLock {
 
@@ -22,19 +22,19 @@ final class DepOnWallLock {
 
     private int lastRemain;
 
-    private DepOnWallLock(final long platformId, final ScheduleEntry entry, final int dwellHalf) {
+    private DepOnWallLock(final long platformId, final ArrivalResponse entry, final int dwellHalf) {
         this.platformId = platformId;
-        this.arrivalMillis = entry.arrivalMillis;
-        this.routeId = entry.routeId;
+        this.arrivalMillis = entry.getArrival();
+        this.routeId = entry.getRouteId();
         this.dwellHalf = Math.max(0, dwellHalf);
     }
 
-    static DepOnWallLock of(final long platformId, final ScheduleEntry entry, final int dwellHalf) {
+    static DepOnWallLock of(final long platformId, final ArrivalResponse entry, final int dwellHalf) {
         return new DepOnWallLock(platformId, entry, dwellHalf);
     }
 
-    boolean matches(final ScheduleEntry entry) {
-        return entry != null && entry.arrivalMillis == arrivalMillis && entry.routeId == routeId;
+    boolean matches(final ArrivalResponse entry) {
+        return entry != null && entry.getArrival() == arrivalMillis && entry.getRouteId() == routeId;
     }
 
     boolean samePlatform(final long platformId) {

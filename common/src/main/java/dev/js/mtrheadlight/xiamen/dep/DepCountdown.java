@@ -6,11 +6,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-import mtr.client.ClientData;
-import mtr.data.Platform;
-import mtr.data.RailwayData;
-import mtr.data.ScheduleEntry;
+import dev.js.mtrheadlight.bind.Mtr4Client;
 import net.minecraft.util.math.BlockPos;
+import org.mtr.core.data.Platform;
+import org.mtr.core.operation.ArrivalResponse;
+import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongArrayList;
+import org.mtr.mod.data.ArrivalsCacheClient;
 
 final class DepCountdown {
 
@@ -46,7 +47,7 @@ final class DepCountdown {
 
         long platformId = 0L;
         int entries = 0;
-        ScheduleEntry head = null;
+        ArrivalResponse head = null;
         Long sec = null;
         int dwellRaw = 0;
         int dwellHalf = 0;
@@ -58,19 +59,17 @@ final class DepCountdown {
         try {
 
             final Search search = holder.search();
-            platformId = RailwayData.getClosePlatformId(
-                    ClientData.PLATFORMS, ClientData.DATA_CACHE, pos,
-                    search.radius(), search.horizontalMargin(), search.verticalMargin());
+            platformId = Mtr4Client.closePlatformId(pos, search.radius() + search.horizontalMargin(), search.radius() + search.verticalMargin());
             if (platformId == 0L) {
 
                 holder.setDepLock(null);
             } else {
-                final Platform platform = ClientData.DATA_CACHE.platformIdMap.get(platformId);
+                final Platform platform = Mtr4Client.platformById(platformId);
 
-                dwellRaw = platform == null ? 0 : platform.getDwellTime();
+                dwellRaw = platform == null ? 0 : (int) platform.getDwellTime();
                 dwellHalf = dwellRaw / 2;
 
-                final List<ScheduleEntry> list = schedules(platformId);
+                final List<ArrivalResponse> list = schedules(platformId);
                 entries = list == null ? 0 : list.size();
 
                 head = firstLive(list, dwellHalf, now);
@@ -114,7 +113,7 @@ final class DepCountdown {
             DepOnWallDebug.log(pos, now, "[lte] dep: pos=(" + pos.getX() + "," + pos.getY() + ","
                     + pos.getZ() + ") platform=" + platformId
                     + " entries=" + entries
-                    + " firstArrival=" + (head == null ? "none" : Long.toString(head.arrivalMillis))
+                    + " firstArrival=" + (head == null ? "none" : Long.toString(head.getArrival()))
                     + " now=" + now
                     + " sec=" + (sec == null ? "none" : sec.toString())
                     + " dwell=" + dwellRaw
@@ -126,24 +125,35 @@ final class DepCountdown {
         return result;
     }
 
-    private static List<ScheduleEntry> schedules(final long platformId) {
-        final Set<ScheduleEntry> schedules = ClientData.SCHEDULES_FOR_PLATFORM.get(platformId);
-        if (schedules == null) {
+    private static List<ArrivalResponse> schedules(final long platformId) {
+        try {
+            final LongArrayList ids = new LongArrayList();
+            ids.add(platformId);
+            final org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList<ArrivalResponse> raw =
+                    ArrivalsCacheClient.INSTANCE.requestArrivals(ids);
+            if (raw == null) {
+                return null;
+            }
+            final List<ArrivalResponse> list = new ArrayList<>();
+            for (final ArrivalResponse entry : raw.toArray(new ArrivalResponse[0])) {
+                if (entry != null && entry.getPlatformId() == platformId) {
+                    list.add(entry);
+                }
+            }
+            list.sort((a, b) -> Long.compare(a.getArrival(), b.getArrival()));
+            return list;
+        } catch (Throwable t) {
             return null;
         }
-        final List<ScheduleEntry> list = new ArrayList<>(schedules);
-
-        Collections.sort(list);
-        return list;
     }
 
-    private static ScheduleEntry firstLive(final List<ScheduleEntry> list, final int dwellHalf,
-                                           final long now) {
+    private static ArrivalResponse firstLive(final List<ArrivalResponse> list, final int dwellHalf,
+                                             final long now) {
         if (list == null) {
             return null;
         }
-        for (final ScheduleEntry entry : list) {
-            if (!DepOnWallLock.finished(entry.arrivalMillis, dwellHalf, now)) {
+        for (final ArrivalResponse entry : list) {
+            if (!DepOnWallLock.finished(entry.getArrival(), dwellHalf, now)) {
                 return entry;
             }
         }

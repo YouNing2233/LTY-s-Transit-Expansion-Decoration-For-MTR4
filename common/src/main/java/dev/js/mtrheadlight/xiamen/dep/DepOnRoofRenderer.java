@@ -9,11 +9,11 @@ import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.rawmodel.RawMesh;
 import dev.js.mtrheadlight.rawmodel.RawModelJson;
 import dev.js.mtrheadlight.rawmodel.RawModelRenderer;
-import mtr.mappings.BlockEntityRendererMapper;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
@@ -23,7 +23,7 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-public class DepOnRoofRenderer extends BlockEntityRendererMapper<DepOnRoofBlockEntity> {
+public class DepOnRoofRenderer implements BlockEntityRenderer<DepOnRoofBlockEntity> {
 
     @Override
     public int getRenderDistance() {
@@ -65,7 +65,6 @@ public class DepOnRoofRenderer extends BlockEntityRendererMapper<DepOnRoofBlockE
     static final float MODEL_YAW_FIX_DEGREES = 90.0F;
 
     public DepOnRoofRenderer(final BlockEntityRendererFactory.Context context) {
-        super(context.getRenderDispatcher());
     }
 
     @Override

@@ -1,9 +1,6 @@
 
 package dev.js.mtrheadlight.xiamen.psl;
 
-import dev.js.mtrheadlight.LteLog;
-import mtr.data.Platform;
-import mtr.data.RailwayData;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -91,35 +88,8 @@ public class PslBlockEntity extends BlockEntity {
     }
 
     public void bindPlatform(final World world, final BlockPos pos) {
-        if (world.isClient) {
+        if (world == null || world.isClient) {
             return;
-        }
-        try {
-            final RailwayData data = RailwayData.getInstance(world);
-            if (data == null) {
-                return;
-            }
-
-            long found = 0L;
-            try {
-                found = RailwayData.getClosePlatformId(data.platforms, data.dataCache, pos, 8, 6, 6);
-            } catch (final Throwable ignored) {
-                found = 0L;
-            }
-
-            if (found == 0L) {
-                final Platform platform = RailwayData.getPlatformByPos(data.platforms, pos);
-                if (platform != null) {
-                    found = platform.id;
-                }
-            }
-            if (found != 0L) {
-                this.platformId = found;
-                this.markDirty();
-                this.sync();
-            }
-        } catch (final Throwable t) {
-            LteLog.LOGGER.debug("[lte] psl: could not bind a platform", t);
         }
     }
 

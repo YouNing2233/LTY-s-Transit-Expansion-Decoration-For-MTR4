@@ -166,6 +166,28 @@ public final class Mtr4Client {
         return out;
     }
 
+    public static int platformIndexInRoute(final Route route, final long platformId) {
+        if (route == null) {
+            return -1;
+        }
+        try {
+            final RoutePlatformData[] platforms = route.getRoutePlatforms().toArray(new RoutePlatformData[0]);
+            for (int i = 0; i < platforms.length; i++) {
+                final RoutePlatformData data = platforms[i];
+                if (data == null) {
+                    continue;
+                }
+                final Platform platform = data.getPlatform();
+                if (platform != null && platform.getId() == platformId) {
+                    return i;
+                }
+            }
+        } catch (Throwable ignored) {
+
+        }
+        return -1;
+    }
+
     public static boolean routeServesPlatform(final Route route, final long platformId) {
         if (route == null) {
             return false;

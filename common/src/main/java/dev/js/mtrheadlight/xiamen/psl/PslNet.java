@@ -2,8 +2,6 @@
 package dev.js.mtrheadlight.xiamen.psl;
 
 import dev.js.mtrheadlight.LteLog;
-import mtr.data.Platform;
-import mtr.data.RailwayData;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.entity.BlockEntity;
@@ -79,26 +77,9 @@ public final class PslNet {
             buf.writeLong(psl.platformId());
             buf.writeBoolean(psl.desiredOpen());
 
-            final List<Platform> platforms = new ArrayList<>();
-            try {
-                final RailwayData data = RailwayData.getInstance(player.getWorld());
-                if (data != null) {
-                    for (final Platform p0 : data.platforms) {
-
-                        if (p0.getMidPos().isWithinDistance(pos, 64.0)) {
-                            platforms.add(p0);
-                        }
-                    }
-                }
-            } catch (final Throwable ignored) {
-
-            }
-            platforms.sort(Comparator.comparing(p -> p.name == null ? "" : p.name));
+            final List<long[]> platforms = new ArrayList<>();
+            platforms.sort(Comparator.comparing(p0 -> ""));
             buf.writeVarInt(platforms.size());
-            for (final Platform platform : platforms) {
-                buf.writeLong(platform.id);
-                buf.writeString(platform.name == null ? "" : platform.name, 96);
-            }
             ServerPlayNetworking.send(player, CHANNEL_OPEN, buf);
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] psl panel could not open at {}", pos, t);

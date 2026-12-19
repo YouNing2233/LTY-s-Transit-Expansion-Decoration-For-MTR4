@@ -1,16 +1,19 @@
 
 package dev.js.mtrheadlight.xiamen.dep;
 
-import mtr.mappings.BlockEntityMapper;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
+import org.mtr.mapping.holder.BlockEntityType;
+import org.mtr.mapping.mapper.BlockEntityExtension;
 
-public class DepOnRoofBlockEntity extends BlockEntityMapper implements DepCountdown.Holder {
+public class DepOnRoofBlockEntity extends BlockEntityExtension implements DepCountdown.Holder {
 
     private DepOnWallLock depLock;
 
     public DepOnRoofBlockEntity(final BlockPos pos, final BlockState state) {
-        super(DepOnRoofObjects.entityType(), pos, state);
+        super(new BlockEntityType<>(DepOnRoofObjects.entityType()),
+                new org.mtr.mapping.holder.BlockPos(pos),
+                new org.mtr.mapping.holder.BlockState(state));
     }
 
     @Override

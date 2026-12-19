@@ -7,8 +7,9 @@ import java.util.List;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.decor.DecorConfig;
 import dev.js.mtrheadlight.xiamen.XiamenRouteStyle;
-import mtr.client.ClientData;
-import mtr.data.Route;
+import dev.js.mtrheadlight.bind.Mtr4Client;
+import org.mtr.core.data.Route;
+import org.mtr.mod.client.MinecraftClientData;
 
 public final class PsdLcdStrip {
 
@@ -66,20 +67,22 @@ public final class PsdLcdStrip {
         }
         try {
             final List<Route> routes = new ArrayList<>();
-            for (final Route route : ClientData.ROUTES) {
-                if (route != null && !route.isHidden && route.containsPlatformId(platformId)) {
-                    routes.add(route);
+            final MinecraftClientData data = Mtr4Client.data();
+            if (data != null) {
+                for (final Route route : data.routes.toArray(new Route[0])) {
+                    if (route != null && !route.getHidden() && Mtr4Client.routeServesPlatform(route, platformId)) {
+                        routes.add(route);
+                    }
                 }
             }
-
             routes.sort((a, b) -> {
-                final int ca = a.color & 0xFFFFFF;
-                final int cb = b.color & 0xFFFFFF;
+                final int ca = a.getColor() & 0xFFFFFF;
+                final int cb = b.getColor() & 0xFFFFFF;
                 if (ca != cb) {
                     return Integer.compare(ca, cb);
                 }
-                final String na = a.name == null ? "" : a.name;
-                final String nb = b.name == null ? "" : b.name;
+                final String na = a.getName() == null ? "" : a.getName();
+                final String nb = b.getName() == null ? "" : b.getName();
                 return na.compareTo(nb);
             });
             for (final Route route : routes) {
@@ -87,9 +90,9 @@ public final class PsdLcdStrip {
                 if (rgb == 0) {
                     continue;
                 }
-                final int index = route.getPlatformIdIndex(platformId);
-                final boolean terminatesHere = index < 0
-                        || index >= route.platformIds.size() - 1;
+                final int index = Mtr4Client.platformIndexInRoute(route, platformId);
+                final int size = route.getRoutePlatforms().size();
+                final boolean terminatesHere = index < 0 || index >= size - 1;
                 final List<Integer> target = terminatesHere ? terminating : primary;
                 if (!target.contains(Integer.valueOf(rgb))) {
                     target.add(Integer.valueOf(rgb));
@@ -108,9 +111,9 @@ public final class PsdLcdStrip {
     private static int rgbOf(final Route route) {
         final int rgb;
         try {
-            rgb = XiamenRouteStyle.lineColor(DecorConfig.get(), route, route.name) & 0xFFFFFF;
+            rgb = XiamenRouteStyle.lineColor(DecorConfig.get(), route, route.getName()) & 0xFFFFFF;
         } catch (final Throwable t) {
-            return (route.color & 0xFFFFFF) == 0 ? 0 : 0xFF000000 | (route.color & 0xFFFFFF);
+            return (route.getColor() & 0xFFFFFF) == 0 ? 0 : 0xFF000000 | (route.getColor() & 0xFFFFFF);
         }
 
         return 0xFF000000 | rgb;
