@@ -36,8 +36,6 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-    modImplementation "dev.architectury:architectury-fabric:${project.architectury_version}"
-
     compileOnly files("../libs/MTR-fabric-${project.minecraft_version}-4.0.5.jar")
 
     common(project(path: ":common", configuration: "namedElements")) { transitive false }
