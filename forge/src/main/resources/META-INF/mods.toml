@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[47,)"
+loaderVersion="[49,)"
 license="MIT"
 issueTrackerURL="https://github.com/YouNing2233/LTY-s-Transit-Expansion-Decoration-For-MTR4/issues"
 
@@ -15,7 +15,7 @@ description='''LTY's Transit Expansion Decoration (LTED) for Minecraft Transit R
 [[dependencies.mtrlte]]
 modId="forge"
 mandatory=true
-versionRange="[47,)"
+versionRange="[49,)"
 ordering="NONE"
 side="BOTH"
 

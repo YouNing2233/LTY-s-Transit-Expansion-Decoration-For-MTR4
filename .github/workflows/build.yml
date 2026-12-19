@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  fabric:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,25 +34,91 @@ jobs:
       - name: Prepare wrapper
         run: chmod +x gradlew
 
-      - name: Build platforms
+      - name: Build Fabric
         run: |
           set +e
-          ./gradlew :fabric:build --no-daemon --console=plain > build.log 2>&1
+          ./gradlew :fabric:build --no-daemon --console=plain > build-fabric.log 2>&1
           code=$?
-          total=$(grep -c 'error:' build.log)
+          total=$(grep -c 'error:' build-fabric.log)
           echo "=== total error lines: $total ==="
           if [ "$total" -gt 0 ]; then
-            grep -E "error:|error\b" build.log | head -48 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E "error:|error\b" build-fabric.log | head -48 | while IFS= read -r line; do echo "::error::$line"; done
           else
-            n=$(grep -n "What went wrong" build.log | head -1 | cut -d: -f1)
-            if [ -n "$n" ]; then sed -n "${n},$((n+25))p" build.log | while IFS= read -r line; do echo "::error::$line"; done; fi
+            n=$(grep -n "What went wrong" build-fabric.log | head -1 | cut -d: -f1)
+            if [ -n "$n" ]; then sed -n "${n},$((n+25))p" build-fabric.log | while IFS= read -r line; do echo "::error::$line"; done; fi
           fi
-          tail -15 build.log
+          tail -15 build-fabric.log
           exit $code
+
+      - name: Upload Fabric artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fabric-jar
+          path: fabric/build/libs/*.jar
 
       - name: Upload log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-log
-          path: build.log
+          name: build-fabric-log
+          path: build-fabric.log
+
+  forge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Download MTR4 dependencies
+        run: |
+          cd libs
+          curl -sL --retry 3 -o MTR-fabric-1.20.4-4.0.5.jar "https://cdn.modrinth.com/data/XKPAmI6u/versions/Xurz5xWy/MTR-fabric-4.0.5%2B1.20.4.jar"
+          curl -sL --retry 3 -o MTR-forge-1.20.4-4.0.5.jar "https://cdn.modrinth.com/data/XKPAmI6u/versions/UZffT2wi/MTR-forge-4.0.5%2B1.20.4.jar"
+          ls -lh
+
+      - name: Provision bootstrap-dev
+        run: |
+          d="$HOME/.m2/repository/net/minecraftforge/bootstrap-dev/2.0.0"
+          mkdir -p "$d"
+          curl -sL --retry 3 -o "$d/bootstrap-dev-2.0.0.jar" "https://maven.minecraftforge.net/net/minecraftforge/bootstrap-dev/2.1.0/bootstrap-dev-2.1.0.jar"
+          curl -sL --retry 3 -o "$d/bootstrap-dev-2.0.0.pom" "https://maven.minecraftforge.net/net/minecraftforge/bootstrap-dev/2.1.0/bootstrap-dev-2.1.0.pom"
+          sed -i 's/2\.1\.0/2.0.0/g' "$d/bootstrap-dev-2.0.0.pom"
+          ls -lh "$d"
+
+      - name: Prepare wrapper
+        run: chmod +x gradlew
+
+      - name: Build Forge
+        run: |
+          set +e
+          ./gradlew :forge:build -PincludeForge=true --no-daemon --console=plain > build-forge.log 2>&1
+          code=$?
+          total=$(grep -c 'error:' build-forge.log)
+          echo "=== total error lines: $total ==="
+          if [ "$total" -gt 0 ]; then
+            grep -E "error:|error\b" build-forge.log | head -48 | while IFS= read -r line; do echo "::error::$line"; done
+          else
+            n=$(grep -n "What went wrong" build-forge.log | head -1 | cut -d: -f1)
+            if [ -n "$n" ]; then sed -n "${n},$((n+25))p" build-forge.log | while IFS= read -r line; do echo "::error::$line"; done; fi
+          fi
+          tail -15 build-forge.log
+          exit $code
+
+      - name: Upload Forge artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forge-jar
+          path: forge/build/libs/*.jar
+
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-forge-log
+          path: build-forge.log

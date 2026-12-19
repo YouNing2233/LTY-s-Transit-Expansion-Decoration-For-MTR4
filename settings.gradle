@@ -12,5 +12,8 @@ pluginManagement {
 
 include("common")
 include("fabric")
+if ("true" == gradle.startParameter.projectProperties.get("includeForge")) {
+    include("forge")
+}
 
 rootProject.name = "LTED-MTR4"

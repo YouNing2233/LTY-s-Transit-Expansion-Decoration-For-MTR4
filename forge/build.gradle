@@ -52,9 +52,20 @@ dependencies {
     shadowCommon(project(path: ":common", configuration: "namedElements")) { transitive false }
 }
 
+def mixinConfigs = "mtrlte.mtrdecor.mixins.json,mtrlte.metropolis.mixins.json,mtrlte.fangsu.mixins.json"
+
+jar {
+    manifest {
+        attributes "MixinConfigs": mixinConfigs
+    }
+}
+
 shadowJar {
     configurations = [project.configurations.shadowCommon]
     archiveClassifier = "dev-shadow"
+    manifest {
+        attributes "MixinConfigs": mixinConfigs
+    }
 }
 
 remapJar {
