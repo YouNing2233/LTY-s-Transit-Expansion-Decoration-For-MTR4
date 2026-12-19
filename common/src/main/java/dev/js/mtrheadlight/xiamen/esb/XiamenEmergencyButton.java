@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.esb;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -25,6 +26,11 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 public class XiamenEmergencyButton extends HorizontalFacingBlock {
+
+    @Override
+    protected MapCodec<? extends XiamenEmergencyButton> getCodec() {
+        return createCodec(XiamenEmergencyButton::new);
+    }
 
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
 

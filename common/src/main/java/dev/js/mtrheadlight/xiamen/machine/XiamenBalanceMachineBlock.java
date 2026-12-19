@@ -1,14 +1,12 @@
 
 package dev.js.mtrheadlight.xiamen.machine;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.scoreboard.Scoreboard;
-import net.minecraft.scoreboard.ScoreboardObjective;
-import net.minecraft.scoreboard.ScoreboardPlayerScore;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -18,6 +16,11 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class XiamenBalanceMachineBlock extends XiamenMachineBlock implements BlockEntityProvider {
+
+    @Override
+    protected MapCodec<? extends XiamenBalanceMachineBlock> getCodec() {
+        return createCodec(XiamenBalanceMachineBlock::new);
+    }
 
     private static final double[] LOWER_BOX = {1.0D, 15.0D, 0.0D, 13.42D};
     private static final double[] UPPER_BOX = {1.0D, 15.0D, 0.0D, 11.7D};
@@ -52,18 +55,6 @@ public class XiamenBalanceMachineBlock extends XiamenMachineBlock implements Blo
     }
 
     private static int balanceOf(final World world, final PlayerEntity player) {
-        try {
-            final Scoreboard scoreboard = world.getScoreboard();
-            final ScoreboardObjective objective =
-                    scoreboard.getNullableObjective(mtr.data.TicketSystem.BALANCE_OBJECTIVE);
-            if (objective == null) {
-                return 0;
-            }
-            final ScoreboardPlayerScore score =
-                    scoreboard.getPlayerScore(player.getGameProfile().getName(), objective);
-            return score == null ? 0 : score.getScore();
-        } catch (Throwable t) {
-            return 0;
-        }
+        return dev.js.mtrheadlight.bind.MtrBalance.get(world, player);
     }
 }

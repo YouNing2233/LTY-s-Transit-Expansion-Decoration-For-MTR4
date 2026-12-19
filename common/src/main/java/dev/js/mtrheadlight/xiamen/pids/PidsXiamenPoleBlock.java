@@ -1,74 +1,62 @@
 
 package dev.js.mtrheadlight.xiamen.pids;
 
-import mtr.block.BlockPoleCheckBase;
+import java.util.List;
+
 import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.HorizontalFacingBlock;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.state.StateManager;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.WorldView;
+import org.mtr.mapping.holder.Block;
+import org.mtr.mapping.holder.BlockPos;
+import org.mtr.mapping.holder.BlockSettings;
+import org.mtr.mapping.holder.BlockState;
+import org.mtr.mapping.holder.BlockView;
+import org.mtr.mapping.holder.ItemPlacementContext;
+import org.mtr.mapping.holder.Property;
+import org.mtr.mapping.holder.ShapeContext;
+import org.mtr.mapping.holder.Text;
+import org.mtr.mapping.holder.VoxelShape;
+import org.mtr.mapping.tool.HolderBase;
+import org.mtr.mapping.mapper.DirectionHelper;
+import org.mtr.mod.block.BlockPoleCheckBase;
 
-public class PidsXiamenPoleBlock extends BlockPoleCheckBase {
+public class PidsXiamenPoleBlock extends BlockPoleCheckBase implements DirectionHelper {
 
-    private static final VoxelShape COLLISION = Block.createCuboidShape(7.5, 0.0, 7.5, 8.5, 16.0, 8.5);
+    private static final VoxelShape COLLISION = new VoxelShape(net.minecraft.block.Block.createCuboidShape(7.5, 0.0, 7.5, 8.5, 16.0, 8.5));
 
-    private static final VoxelShape OUTLINE = Block.createCuboidShape(6.0, 0.0, 6.0, 10.0, 16.0, 10.0);
+    private static final VoxelShape OUTLINE = new VoxelShape(net.minecraft.block.Block.createCuboidShape(6.0, 0.0, 6.0, 10.0, 16.0, 10.0));
 
     public PidsXiamenPoleBlock(final AbstractBlock.Settings settings) {
-        super(settings);
+        super(new BlockSettings(settings));
     }
 
     @Override
-    public VoxelShape getOutlineShape(final BlockState state, final BlockView world,
-                                      final BlockPos pos, final ShapeContext context) {
-
+    public VoxelShape getOutlineShape2(final BlockState state, final BlockView world,
+                                       final BlockPos pos, final ShapeContext context) {
         return OUTLINE;
     }
 
     @Override
-    public VoxelShape getCollisionShape(final BlockState state, final BlockView world,
-                                        final BlockPos pos, final ShapeContext context) {
+    public VoxelShape getCollisionShape2(final BlockState state, final BlockView world,
+                                         final BlockPos pos, final ShapeContext context) {
         return COLLISION;
     }
 
     @Override
     protected boolean isBlock(final Block block) {
-        return block instanceof PidsXiamenBlock || block instanceof PidsXiamenPoleBlock;
+        return block.data instanceof PidsXiamenBlock || block.data instanceof PidsXiamenPoleBlock;
     }
 
     @Override
     protected Text getTooltipBlockText() {
-        return Text.translatable("block.mtrlte.pids_xiamen_pole");
+        return new Text(net.minecraft.text.Text.translatable("block.mtrlte.pids_xiamen_pole"));
     }
 
     @Override
-    public void appendTooltip(final net.minecraft.item.ItemStack stack,
-                              final net.minecraft.world.BlockView world,
-                              final java.util.List<Text> tooltip,
-                              final net.minecraft.client.item.TooltipContext context) {
-
+    public void addBlockProperties(final List<HolderBase<?>> properties) {
+        properties.add(FACING);
     }
 
     @Override
-    protected void appendProperties(final StateManager.Builder<Block, BlockState> builder) {
-        builder.add(HorizontalFacingBlock.FACING);
-    }
-
-    @Override
-    public BlockState getPlacementState(final ItemPlacementContext ctx) {
-        return getDefaultState().with(HorizontalFacingBlock.FACING,
-                ctx.getHorizontalPlayerFacing().getOpposite());
-    }
-
-    @Override
-    public boolean canPlaceAt(final BlockState state, final WorldView world, final BlockPos pos) {
-        return true;
+    public BlockState getPlacementState2(final ItemPlacementContext ctx) {
+        return getDefaultState2().with(new Property<>(FACING.data), ctx.getPlayerFacing().getOpposite().data);
     }
 }

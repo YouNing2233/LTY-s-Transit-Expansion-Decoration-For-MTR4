@@ -1,35 +1,21 @@
 
 package dev.js.mtrheadlight.xiamen.sign;
 
-import mtr.block.BlockStationNameEntrance;
-import mtr.mappings.BlockEntityMapper;
 import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import org.mtr.mapping.holder.BlockPos;
+import org.mtr.mapping.holder.BlockSettings;
+import org.mtr.mapping.holder.BlockState;
+import org.mtr.mapping.holder.Direction;
+import org.mtr.mapping.holder.ItemPlacementContext;
+import org.mtr.mapping.mapper.BlockEntityExtension;
+import org.mtr.mod.block.BlockStationNameEntrance;
 
 public class WallSignBlock extends BlockStationNameEntrance {
-
-    @Override
-    public boolean canPlaceAt(final BlockState state, final net.minecraft.world.WorldView world,
-                              final BlockPos pos) {
-        return true;
-    }
-
-    @Override
-    public BlockState getPlacementState(final ItemPlacementContext ctx) {
-        final Direction side = ctx.getSide();
-        final Direction facing = side.getAxis().isHorizontal()
-                ? side.getOpposite()
-                : ctx.getHorizontalPlayerFacing().getOpposite();
-        return getDefaultState().with(FACING, facing);
-    }
 
     private final String logo;
 
     public WallSignBlock(final AbstractBlock.Settings settings, final String logo) {
-        super(settings);
+        super(new BlockSettings(settings));
         this.logo = logo == null ? "xiamen_logo" : logo;
     }
 
@@ -38,7 +24,22 @@ public class WallSignBlock extends BlockStationNameEntrance {
     }
 
     @Override
-    public BlockEntityMapper createBlockEntity(final BlockPos pos, final BlockState state) {
+    public boolean canPlaceAt(final net.minecraft.block.BlockState state, final net.minecraft.world.WorldView world,
+                              final net.minecraft.util.math.BlockPos pos) {
+        return true;
+    }
+
+    @Override
+    public BlockState getPlacementState2(final ItemPlacementContext ctx) {
+        final Direction side = ctx.getSide();
+        final Direction facing = side.getAxis().isHorizontal()
+                ? side.getOpposite()
+                : ctx.getPlayerFacing().getOpposite();
+        return getDefaultState2().with(new org.mtr.mapping.holder.Property<>(FACING.data), facing.data);
+    }
+
+    @Override
+    public BlockEntityExtension createBlockEntity(final BlockPos pos, final BlockState state) {
         return new WallSignBlockEntity(pos, state);
     }
 }

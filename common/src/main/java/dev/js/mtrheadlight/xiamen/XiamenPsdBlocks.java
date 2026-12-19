@@ -1,53 +1,45 @@
 
 package dev.js.mtrheadlight.xiamen;
 
-import java.util.function.Consumer;
-
-import mtr.block.BlockAPGDoor;
-import mtr.block.BlockAPGGlass;
-import mtr.block.BlockAPGGlassEnd;
-import mtr.block.BlockPSDAPGDoorBase;
-import mtr.block.BlockPSDAPGBase;
-import mtr.block.BlockPSDAPGGlassBase;
-import mtr.block.BlockPSDAPGGlassEndBase;
-import mtr.block.BlockPSDTop;
-import mtr.block.IBlock;
-import mtr.mappings.BlockEntityMapper;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.enums.DoubleBlockHalf;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.Items;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
+import org.mtr.mapping.holder.ActionResult;
+import org.mtr.mapping.holder.Block;
+import org.mtr.mapping.holder.BlockEntityType;
+import org.mtr.mapping.holder.BlockHitResult;
+import org.mtr.mapping.holder.BlockPos;
+import org.mtr.mapping.holder.BlockState;
+import org.mtr.mapping.holder.BlockView;
+import org.mtr.mapping.holder.Direction;
+import org.mtr.mapping.holder.Hand;
+import org.mtr.mapping.holder.Item;
+import org.mtr.mapping.holder.ItemPlacementContext;
+import org.mtr.mapping.holder.PlayerEntity;
+import org.mtr.mapping.holder.Property;
+import org.mtr.mapping.holder.World;
+import org.mtr.mapping.holder.WorldAccess;
+import org.mtr.mapping.mapper.BlockEntityExtension;
+import org.mtr.mapping.mapper.DirectionHelper;
+import org.mtr.mod.block.BlockAPGDoor;
+import org.mtr.mod.block.BlockAPGGlass;
+import org.mtr.mod.block.BlockAPGGlassEnd;
+import org.mtr.mod.block.BlockPSDAPGDoorBase;
+import org.mtr.mod.block.BlockPSDAPGBase;
+import org.mtr.mod.block.BlockPSDAPGGlassBase;
+import org.mtr.mod.block.BlockPSDAPGGlassEndBase;
+import org.mtr.mod.block.BlockPSDTop;
+import org.mtr.mod.block.IBlock;
 
 public final class XiamenPsdBlocks {
 
     private XiamenPsdBlocks() {
     }
 
-    private static Item itemOrAir(Item item) {
-        return item == null ? Items.AIR : item;
+    private static net.minecraft.item.Item vanillaItem(final net.minecraft.item.Item item) {
+        return item == null ? net.minecraft.item.Items.AIR : item;
     }
 
     public interface LineAware {
 
         XiamenLine line();
-    }
-
-    private static BlockState withoutTemp(final BlockState state) {
-        return state.contains(BlockPSDAPGDoorBase.TEMP)
-                ? state.with(BlockPSDAPGDoorBase.TEMP, false)
-                : state;
     }
 
     public static final class Door extends BlockPSDAPGDoorBase implements LineAware {
@@ -56,8 +48,6 @@ public final class XiamenPsdBlocks {
 
         public Door(final XiamenLine line) {
             this.line = line;
-
-            setDefaultState(withoutTemp(getDefaultState()));
         }
 
         @Override
@@ -66,26 +56,25 @@ public final class XiamenPsdBlocks {
         }
 
         @Override
-        public BlockState getPlacementState(final ItemPlacementContext context) {
-            final BlockState state = super.getPlacementState(context);
-            return state == null ? null : withoutTemp(state);
-        }
-
-        @Override
-        public BlockEntityMapper createBlockEntity(BlockPos pos, BlockState state) {
+        public BlockEntityExtension createBlockEntity(final BlockPos pos, final BlockState state) {
             return new TileEntityXiamenPSDDoor(pos, state);
         }
 
         @Override
-        public Item asItem() {
-            return itemOrAir(XiamenObjects.set(this.line).doorItem);
+        public Item asItem2() {
+            return new Item(vanillaItem(XiamenObjects.set(this.line).doorItem));
         }
     }
 
-    public static final class TileEntityXiamenPSDDoor extends BlockPSDAPGDoorBase.TileEntityPSDAPGDoorBase {
+    public static final class TileEntityXiamenPSDDoor extends BlockPSDAPGDoorBase.BlockEntityBase {
 
-        public TileEntityXiamenPSDDoor(BlockPos pos, BlockState state) {
-            super(XiamenObjects.psdDoorEntityType(), pos, state);
+        public TileEntityXiamenPSDDoor(final net.minecraft.util.math.BlockPos pos,
+                                       final net.minecraft.block.BlockState state) {
+            this(new BlockPos(pos), new BlockState(state));
+        }
+
+        public TileEntityXiamenPSDDoor(final BlockPos pos, final BlockState state) {
+            super(new BlockEntityType<>(XiamenObjects.psdDoorEntityType()), pos, state);
         }
     }
 
@@ -103,14 +92,8 @@ public final class XiamenPsdBlocks {
         }
 
         @Override
-        public Item asItem() {
-            return itemOrAir(XiamenObjects.set(this.line).glassItem);
-        }
-
-        @Override
-        public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player,
-                                  Hand hand, BlockHitResult hit) {
-            return super.onUse(state, world, pos, player, hand, hit);
+        public Item asItem2() {
+            return new Item(vanillaItem(XiamenObjects.set(this.line).glassItem));
         }
     }
 
@@ -128,8 +111,8 @@ public final class XiamenPsdBlocks {
         }
 
         @Override
-        public Item asItem() {
-            return itemOrAir(XiamenObjects.set(this.line).endItem);
+        public Item asItem2() {
+            return new Item(vanillaItem(XiamenObjects.set(this.line).endItem));
         }
     }
 
@@ -147,110 +130,115 @@ public final class XiamenPsdBlocks {
         }
 
         @Override
-        public BlockEntityMapper createBlockEntity(BlockPos pos, BlockState state) {
+        public BlockEntityExtension createBlockEntity(final BlockPos pos, final BlockState state) {
             return new TileEntityXiamenPSDTop(pos, state);
         }
 
         @Override
-        public Item asItem() {
-            return itemOrAir(XiamenObjects.set(this.line).glassItem);
+        public Item asItem2() {
+            return new Item(vanillaItem(XiamenObjects.set(this.line).glassItem));
         }
 
         @Override
-        public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState,
-                                                    WorldAccess world, BlockPos pos, BlockPos neighborPos) {
+        public BlockState getStateForNeighborUpdate2(final BlockState state, final Direction direction,
+                                                     final BlockState neighborState, final WorldAccess world,
+                                                     final BlockPos pos, final BlockPos neighborPos) {
             if (direction == Direction.DOWN
-                    && IBlock.getStatePropertySafe(state, PERSISTENT) == EnumPersistent.NONE
-                    && !(neighborState.getBlock() instanceof BlockPSDAPGBase)) {
-                return Blocks.AIR.getDefaultState();
+                    && IBlock.getStatePropertySafe(state, new Property<>(PERSISTENT.data)) == EnumPersistent.NONE
+                    && !(neighborState.getBlock().data instanceof BlockPSDAPGBase)) {
+                return org.mtr.mapping.holder.Blocks.getAirMapped().getDefaultState();
             }
-            return actualState(world, pos);
+            return actualState(new BlockView(world.data), pos);
         }
 
         @Override
-        public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player,
-                                 Hand hand, BlockHitResult hit) {
-
-            final net.minecraft.item.Item brush = mtr.Items.BRUSH.get();
+        public ActionResult onUse2(final BlockState state, final World world, final BlockPos pos,
+                                   final PlayerEntity player, final Hand hand, final BlockHitResult hit) {
             return IBlock.checkHoldingItem(world, player, item -> {
-                Direction facing = IBlock.getStatePropertySafe(state, FACING);
-                if (item == brush) {
-                    world.setBlockState(pos, state.cycle(ARROW_DIRECTION));
-                    this.propagate(world, pos, facing.rotateYClockwise(), ARROW_DIRECTION, 1);
-                    this.propagate(world, pos, facing.rotateYCounterclockwise(), ARROW_DIRECTION, 1);
+                final Direction facing = IBlock.getStatePropertySafe(state, FACING);
+                if (item.data instanceof org.mtr.mod.item.ItemBrush) {
+                    world.setBlockState(pos, state.cycle(new Property<>(ARROW_DIRECTION.data)));
+                    propagate(world, pos, facing.rotateYClockwise(), new Property<>(ARROW_DIRECTION.data), 1);
+                    propagate(world, pos, facing.rotateYCounterclockwise(), new Property<>(ARROW_DIRECTION.data), 1);
                 } else {
-                    boolean shouldBePersistent = IBlock.getStatePropertySafe(state, PERSISTENT) == EnumPersistent.NONE;
+                    final boolean shouldBePersistent = IBlock.getStatePropertySafe(state,
+                            new Property<>(PERSISTENT.data)) == EnumPersistent.NONE;
                     this.setState(world, pos, shouldBePersistent);
                     this.propagate(world, pos, facing.rotateYClockwise(),
                             offsetPos -> this.setState(world, offsetPos, shouldBePersistent), 1);
                     this.propagate(world, pos, facing.rotateYCounterclockwise(),
                             offsetPos -> this.setState(world, offsetPos, shouldBePersistent), 1);
                 }
-            }, null, brush, Items.SHEARS);
+            }, null, org.mtr.mod.Items.BRUSH.get(), org.mtr.mapping.holder.Items.getShearsMapped());
         }
 
-        private void setState(World world, BlockPos pos, boolean persistent) {
-            Block blockBelow = world.getBlockState(pos.down()).getBlock();
-            if (!(blockBelow instanceof BlockPSDAPGBase)) {
+        private void setState(final World world, final BlockPos pos, final boolean persistent) {
+            final Block blockBelow = world.getBlockState(pos.down()).getBlock();
+            if (!(blockBelow.data instanceof BlockPSDAPGBase)) {
                 return;
             }
-            EnumPersistent value;
+            final EnumPersistent value;
             if (!persistent) {
                 value = EnumPersistent.NONE;
-            } else if (blockBelow instanceof BlockPSDAPGDoorBase) {
+            } else if (blockBelow.data instanceof BlockPSDAPGDoorBase) {
                 value = EnumPersistent.ARROW;
-            } else if (blockBelow instanceof BlockPSDAPGGlassEndBase) {
+            } else if (blockBelow.data instanceof BlockPSDAPGGlassEndBase) {
                 value = EnumPersistent.BLANK;
             } else {
                 value = EnumPersistent.ROUTE;
             }
-            world.setBlockState(pos, world.getBlockState(pos).with(PERSISTENT, value));
+            world.setBlockState(pos, world.getBlockState(pos).with(new Property<>(PERSISTENT.data), value));
         }
 
-        public static BlockState actualState(BlockView world, BlockPos pos) {
+        public static BlockState actualState(final BlockView world, final BlockPos pos) {
             Direction facing = null;
             IBlock.EnumSide side = null;
             boolean airLeft = false;
             boolean airRight = false;
 
-            BlockState stateBelow = world.getBlockState(pos.down());
-            Block blockBelow = stateBelow.getBlock();
-            if (blockBelow instanceof BlockPSDAPGBase) {
-                side = blockBelow instanceof BlockPSDAPGDoorBase
+            final BlockState stateBelow = world.getBlockState(pos.down());
+            final Block blockBelow = stateBelow.getBlock();
+            if (blockBelow.data instanceof BlockPSDAPGBase) {
+                side = blockBelow.data instanceof BlockPSDAPGDoorBase
                         ? IBlock.getStatePropertySafe(stateBelow, IBlock.SIDE)
                         : IBlock.getStatePropertySafe(stateBelow, IBlock.SIDE_EXTENDED);
-                if (blockBelow instanceof BlockPSDAPGGlassEndBase) {
+                if (blockBelow.data instanceof BlockPSDAPGGlassEndBase) {
                     if (IBlock.getStatePropertySafe(stateBelow,
-                            BlockPSDAPGGlassEndBase.TOUCHING_LEFT) == BlockPSDAPGGlassEndBase.EnumPSDAPGGlassEndSide.AIR) {
+                            new Property<>(BlockPSDAPGGlassEndBase.TOUCHING_LEFT.data)) == BlockPSDAPGGlassEndBase.EnumPSDAPGGlassEndSide.AIR) {
                         airLeft = true;
                     }
                     if (IBlock.getStatePropertySafe(stateBelow,
-                            BlockPSDAPGGlassEndBase.TOUCHING_RIGHT) == BlockPSDAPGGlassEndBase.EnumPSDAPGGlassEndSide.AIR) {
+                            new Property<>(BlockPSDAPGGlassEndBase.TOUCHING_RIGHT.data)) == BlockPSDAPGGlassEndBase.EnumPSDAPGGlassEndSide.AIR) {
                         airRight = true;
                     }
                 }
                 facing = IBlock.getStatePropertySafe(stateBelow, FACING);
             }
 
-            BlockState oldState = world.getBlockState(pos);
-            BlockState base = oldState.getBlock() instanceof Top
+            final BlockState oldState = world.getBlockState(pos);
+            final BlockState base = oldState.getBlock().data instanceof Top
                     ? oldState
-                    : XiamenObjects.set(XiamenObjects.lineOf(blockBelow)).top.getDefaultState();
-            BlockState newState = base.with(AIR_LEFT, airLeft).with(AIR_RIGHT, airRight);
+                    : XiamenObjects.set(XiamenObjects.lineOf(blockBelow.data)).top.getDefaultState2();
+            BlockState newState = base.with(new Property<>(AIR_LEFT.data), airLeft).with(new Property<>(AIR_RIGHT.data), airRight);
             if (facing != null) {
-                newState = newState.with(FACING, facing);
+                newState = newState.with(new Property<>(FACING.data), facing.data);
             }
             if (side != null) {
-                newState = newState.with(SIDE_EXTENDED, side);
+                newState = newState.with(new Property<>(SIDE_EXTENDED.data), side);
             }
             return newState;
         }
     }
 
-    public static final class TileEntityXiamenPSDTop extends BlockPSDTop.TileEntityRouteBase {
+    public static final class TileEntityXiamenPSDTop extends BlockPSDTop.BlockEntityBase {
 
-        public TileEntityXiamenPSDTop(BlockPos pos, BlockState state) {
-            super(XiamenObjects.psdTopEntityType(), pos, state);
+        public TileEntityXiamenPSDTop(final net.minecraft.util.math.BlockPos pos,
+                                      final net.minecraft.block.BlockState state) {
+            this(new BlockPos(pos), new BlockState(state));
+        }
+
+        public TileEntityXiamenPSDTop(final BlockPos pos, final BlockState state) {
+            super(new BlockEntityType<>(XiamenObjects.psdTopEntityType()), pos, state);
         }
     }
 
@@ -260,8 +248,6 @@ public final class XiamenPsdBlocks {
 
         public ApgDoor(final XiamenLine line) {
             this.line = line;
-
-            setDefaultState(withoutTemp(getDefaultState()));
         }
 
         @Override
@@ -270,26 +256,25 @@ public final class XiamenPsdBlocks {
         }
 
         @Override
-        public BlockState getPlacementState(final ItemPlacementContext context) {
-            final BlockState state = super.getPlacementState(context);
-            return state == null ? null : withoutTemp(state);
-        }
-
-        @Override
-        public BlockEntityMapper createBlockEntity(BlockPos pos, BlockState state) {
+        public BlockEntityExtension createBlockEntity(final BlockPos pos, final BlockState state) {
             return new TileEntityXiamenAPGDoor(pos, state);
         }
 
         @Override
-        public Item asItem() {
-            return itemOrAir(XiamenObjects.set(this.line).apgDoorItem);
+        public Item asItem2() {
+            return new Item(vanillaItem(XiamenObjects.set(this.line).apgDoorItem));
         }
     }
 
-    public static final class TileEntityXiamenAPGDoor extends BlockPSDAPGDoorBase.TileEntityPSDAPGDoorBase {
+    public static final class TileEntityXiamenAPGDoor extends BlockPSDAPGDoorBase.BlockEntityBase {
 
-        public TileEntityXiamenAPGDoor(BlockPos pos, BlockState state) {
-            super(XiamenObjects.apgDoorEntityType(), pos, state);
+        public TileEntityXiamenAPGDoor(final net.minecraft.util.math.BlockPos pos,
+                                       final net.minecraft.block.BlockState state) {
+            this(new BlockPos(pos), new BlockState(state));
+        }
+
+        public TileEntityXiamenAPGDoor(final BlockPos pos, final BlockState state) {
+            super(new BlockEntityType<>(XiamenObjects.apgDoorEntityType()), pos, state);
         }
     }
 
@@ -318,45 +303,48 @@ public final class XiamenPsdBlocks {
         }
 
         @Override
-        public BlockEntityMapper createBlockEntity(BlockPos pos, BlockState state) {
+        public BlockEntityExtension createBlockEntity(final BlockPos pos, final BlockState state) {
             return new TileEntityXiamenAPGGlass(pos, state);
         }
 
         @Override
-        public Item asItem() {
-
-            return this.plain
-                    ? itemOrAir(XiamenObjects.plainApgGlassItem())
-                    : itemOrAir(XiamenObjects.set(this.line).apgGlassItem);
+        public Item asItem2() {
+            return new Item(vanillaItem(this.plain
+                    ? XiamenObjects.plainApgGlassItem()
+                    : XiamenObjects.set(this.line).apgGlassItem));
         }
 
         @Override
-        public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player,
-                                  Hand hand, BlockHitResult hit) {
-            final double hitY = hit.getPos().y;
-            final boolean panelHit = IBlock.getStatePropertySafe(state, HALF) == DoubleBlockHalf.UPPER
+        public ActionResult onUse2(final BlockState state, final World world, final BlockPos pos,
+                                   final PlayerEntity player, final Hand hand, final BlockHitResult hit) {
+            final double hitY = hit.getPos().getYMapped();
+            final boolean panelHit = IBlock.getStatePropertySafe(state, IBlock.HALF) == IBlock.DoubleBlockHalf.UPPER
                     && hitY - Math.floor(hitY) > 0.21875;
             if (!panelHit) {
-
-                super.onUse(state, world, pos, player, hand, hit);
+                super.onUse2(state, world, pos, player, hand, hit);
             }
             return IBlock.checkHoldingBrush(world, player, () -> {
                 final BlockState now = world.getBlockState(pos);
-                if (!now.contains(ARROW_DIRECTION)) {
+                if (!now.contains(new Property<>(ARROW_DIRECTION.data))) {
                     return;
                 }
                 final Direction facing = IBlock.getStatePropertySafe(now, FACING);
-                world.setBlockState(pos, now.cycle(ARROW_DIRECTION));
-                this.propagate(world, pos, facing.rotateYClockwise(), ARROW_DIRECTION, 3);
-                this.propagate(world, pos, facing.rotateYCounterclockwise(), ARROW_DIRECTION, 3);
+                world.setBlockState(pos, now.cycle(new Property<>(ARROW_DIRECTION.data)));
+                this.propagate(world, pos, facing.rotateYClockwise(), new Property<>(ARROW_DIRECTION.data), 3);
+                this.propagate(world, pos, facing.rotateYCounterclockwise(), new Property<>(ARROW_DIRECTION.data), 3);
             });
         }
     }
 
-    public static final class TileEntityXiamenAPGGlass extends BlockPSDTop.TileEntityRouteBase {
+    public static final class TileEntityXiamenAPGGlass extends BlockPSDTop.BlockEntityBase {
 
-        public TileEntityXiamenAPGGlass(BlockPos pos, BlockState state) {
-            super(XiamenObjects.apgGlassEntityType(), pos, state);
+        public TileEntityXiamenAPGGlass(final net.minecraft.util.math.BlockPos pos,
+                                        final net.minecraft.block.BlockState state) {
+            this(new BlockPos(pos), new BlockState(state));
+        }
+
+        public TileEntityXiamenAPGGlass(final BlockPos pos, final BlockState state) {
+            super(new BlockEntityType<>(XiamenObjects.apgGlassEntityType()), pos, state);
         }
     }
 
@@ -374,8 +362,8 @@ public final class XiamenPsdBlocks {
         }
 
         @Override
-        public Item asItem() {
-            return itemOrAir(XiamenObjects.set(this.line).apgEndItem);
+        public Item asItem2() {
+            return new Item(vanillaItem(XiamenObjects.set(this.line).apgEndItem));
         }
     }
 }

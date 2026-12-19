@@ -143,7 +143,7 @@ public final class ClockBlock extends Block implements BlockEntityProvider {
     public ActionResult onUse(final BlockState state, final World world, final BlockPos pos,
                               final PlayerEntity player, final Hand hand, final BlockHitResult hit) {
         final ItemStack held = player.getStackInHand(hand);
-        if (!held.isOf(mtr.Items.BRUSH.get())) {
+        if (!held.isOf(org.mtr.mod.Items.BRUSH.get().data)) {
             return ActionResult.PASS;
         }
         if (world.isClient || !(player instanceof net.minecraft.server.network.ServerPlayerEntity serverPlayer)) {

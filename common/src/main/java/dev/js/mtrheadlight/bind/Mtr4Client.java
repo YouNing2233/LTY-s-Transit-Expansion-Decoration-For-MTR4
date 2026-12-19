@@ -115,6 +115,11 @@ public final class Mtr4Client {
         return platform == null ? null : platform.area;
     }
 
+    public static Route routeById(final long routeId) {
+        final MinecraftClientData data = data();
+        return data == null ? null : data.routeIdMap.get(routeId);
+    }
+
     public static Platform platformById(final long platformId) {
         final MinecraftClientData data = data();
         return data == null ? null : data.platformIdMap.get(platformId);

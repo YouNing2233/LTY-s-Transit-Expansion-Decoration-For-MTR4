@@ -4,32 +4,25 @@ package dev.js.mtrheadlight.xiamen.fangsu;
 import java.util.ArrayList;
 import java.util.List;
 
-import dev.js.mtrheadlight.LteLog;
-import mtr.block.BlockPSDAPGDoorBase;
-import mtr.block.BlockPSDAPGDoorBase.TileEntityPSDAPGDoorBase;
-import mtr.block.IBlock;
-import mtr.mappings.BlockEntityMapper;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.enums.DoubleBlockHalf;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
+import org.mtr.mapping.holder.BlockEntityType;
+import org.mtr.mapping.holder.BlockHitResult;
+import org.mtr.mapping.holder.BlockPos;
+import org.mtr.mapping.holder.BlockState;
+import org.mtr.mapping.holder.BlockView;
+import org.mtr.mapping.holder.CompoundTag;
+import org.mtr.mapping.holder.Direction;
+import org.mtr.mapping.holder.Hand;
+import org.mtr.mapping.holder.ItemPlacementContext;
+import org.mtr.mapping.holder.ItemStack;
+import org.mtr.mapping.holder.PlayerEntity;
+import org.mtr.mapping.holder.Property;
+import org.mtr.mapping.holder.ShapeContext;
+import org.mtr.mapping.holder.VoxelShape;
+import org.mtr.mapping.holder.World;
+import org.mtr.mapping.holder.WorldAccess;
+import org.mtr.mapping.mapper.BlockEntityExtension;
+import org.mtr.mod.block.BlockPSDAPGDoorBase;
+import org.mtr.mod.block.IBlock;
 
 public class FangsuPsdDoorBlock extends BlockPSDAPGDoorBase {
 
@@ -39,22 +32,22 @@ public class FangsuPsdDoorBlock extends BlockPSDAPGDoorBase {
 
     private final FangsuPsdDef def;
 
-    private final VoxelShape[][] collision;
+    private final net.minecraft.util.shape.VoxelShape[][] collision;
 
-    private final VoxelShape[][] outline;
+    private final net.minecraft.util.shape.VoxelShape[][] outline;
 
-    private Item item;
+    private net.minecraft.item.Item item;
 
     public FangsuPsdDoorBlock(final FangsuPsdDef def) {
         this.def = def;
 
-        setDefaultState(getDefaultState().with(UNLOCKED, true));
+        setDefaultState2(getDefaultState2().with(new Property<>(UNLOCKED.data), Boolean.TRUE));
 
-        this.collision = new VoxelShape[HALVES][FACINGS];
-        this.outline = new VoxelShape[HALVES][FACINGS];
+        this.collision = new net.minecraft.util.shape.VoxelShape[HALVES][FACINGS];
+        this.outline = new net.minecraft.util.shape.VoxelShape[HALVES][FACINGS];
         for (int half = 0; half < HALVES; half++) {
             for (int rotation = 0; rotation < FACINGS; rotation++) {
-                final VoxelShape shape = buildShape(def.closeBoxes(), half, rotation * 90);
+                final net.minecraft.util.shape.VoxelShape shape = buildShape(def.closeBoxes(), half, rotation * 90);
                 this.collision[half][rotation] = shape;
                 this.outline[half][rotation] = shape;
             }
@@ -65,68 +58,69 @@ public class FangsuPsdDoorBlock extends BlockPSDAPGDoorBase {
         return this.def;
     }
 
-    public void setItem(final Item item) {
+    public void setItem(final net.minecraft.item.Item item) {
         this.item = item;
     }
 
     @Override
-    public Item asItem() {
-        return this.item == null ? Items.AIR : this.item;
+    public org.mtr.mapping.holder.Item asItem2() {
+        return new org.mtr.mapping.holder.Item(this.item == null ? net.minecraft.item.Items.AIR : this.item);
     }
 
     @Override
-    public BlockEntityMapper createBlockEntity(final BlockPos pos, final BlockState state) {
-        return new FangsuPsdDoorEntity(pos, state);
+    public BlockEntityExtension createBlockEntity(final BlockPos pos, final BlockState state) {
+        return new FangsuPsdDoorEntity(pos.data, state.data);
     }
 
     @Override
-    public BlockState getPlacementState(final ItemPlacementContext context) {
-        final BlockState state = super.getPlacementState(context);
-        return state == null ? null : state.with(FACING, FangsuPsdPlacement.facingOf(context));
+    public BlockState getPlacementState2(final ItemPlacementContext context) {
+        final BlockState state = super.getPlacementState2(context);
+        return state == null ? null : state.with(new Property<>(FACING.data), context.getPlayerFacing().data);
     }
 
     @Override
-    public BlockState getStateForNeighborUpdate(final BlockState state, final Direction direction,
-                                                final BlockState neighborState, final WorldAccess world,
-                                                final BlockPos pos, final BlockPos neighborPos) {
-        final boolean upper = IBlock.getStatePropertySafe(state, HALF) == DoubleBlockHalf.UPPER;
-        if ((upper ? direction == Direction.DOWN : direction == Direction.UP) && !neighborState.isOf(this)) {
-            return net.minecraft.block.Blocks.AIR.getDefaultState();
+    public BlockState getStateForNeighborUpdate2(final BlockState state, final Direction direction,
+                                                 final BlockState neighborState, final WorldAccess world,
+                                                 final BlockPos pos, final BlockPos neighborPos) {
+        final boolean upper = IBlock.getStatePropertySafe(state, HALF) == IBlock.DoubleBlockHalf.UPPER;
+        if ((upper ? direction == Direction.DOWN : direction == Direction.UP)
+                && !neighborState.isOf(new org.mtr.mapping.holder.Block(this))) {
+            return org.mtr.mapping.holder.Blocks.getAirMapped().getDefaultState();
         }
         return state;
     }
 
     @Override
-    public VoxelShape getCollisionShape(final BlockState state, final BlockView world, final BlockPos pos,
-                                        final ShapeContext context) {
-        if (isOpen(world, pos)) {
-            return VoxelShapes.empty();
+    public VoxelShape getCollisionShape2(final BlockState state, final BlockView world, final BlockPos pos,
+                                         final ShapeContext context) {
+        if (isOpen(world.data, pos.data)) {
+            return new VoxelShape(net.minecraft.util.shape.VoxelShapes.empty());
         }
-        return this.collision[halfIndex(state)][shapeQuarterTurns(state)];
+        return new VoxelShape(this.collision[halfIndex(state.data)][shapeQuarterTurns(state.data)]);
     }
 
     @Override
-    public VoxelShape getOutlineShape(final BlockState state, final BlockView world, final BlockPos pos,
-                                      final ShapeContext context) {
-        return this.outline[halfIndex(state)][shapeQuarterTurns(state)];
+    public VoxelShape getOutlineShape2(final BlockState state, final BlockView world, final BlockPos pos,
+                                       final ShapeContext context) {
+        return new VoxelShape(this.outline[halfIndex(state.data)][shapeQuarterTurns(state.data)]);
     }
 
     @Override
-    public VoxelShape getCullingShape(final BlockState state, final BlockView world, final BlockPos pos) {
-        return VoxelShapes.empty();
+    public VoxelShape getCullingShape2(final BlockState state, final BlockView world, final BlockPos pos) {
+        return new VoxelShape(net.minecraft.util.shape.VoxelShapes.empty());
     }
 
-    private static boolean isOpen(final BlockView world, final BlockPos pos) {
-        final BlockEntity entity = world.getBlockEntity(pos);
-        return entity instanceof TileEntityPSDAPGDoorBase door && door.isOpen();
+    private static boolean isOpen(final net.minecraft.world.BlockView world, final net.minecraft.util.math.BlockPos pos) {
+        final net.minecraft.block.entity.BlockEntity entity = world.getBlockEntity(pos);
+        return entity instanceof BlockPSDAPGDoorBase.BlockEntityBase door && door.getDoorValue() > 0.0D;
     }
 
-    private static int halfIndex(final BlockState state) {
-        return IBlock.getStatePropertySafe(state, HALF) == DoubleBlockHalf.LOWER ? 0 : 1;
+    private static int halfIndex(final net.minecraft.block.BlockState state) {
+        return IBlock.getStatePropertySafe(new BlockState(state), HALF) == IBlock.DoubleBlockHalf.LOWER ? 0 : 1;
     }
 
-    static int shapeQuarterTurns(final BlockState state) {
-        final Direction facing = IBlock.getStatePropertySafe(state, FACING);
+    static int shapeQuarterTurns(final net.minecraft.block.BlockState state) {
+        final Direction facing = IBlock.getStatePropertySafe(new BlockState(state), FACING);
         return switch (facing) {
             case EAST -> 3;
             case SOUTH -> 0;
@@ -135,10 +129,14 @@ public class FangsuPsdDoorBlock extends BlockPSDAPGDoorBase {
         };
     }
 
-    static VoxelShape buildShape(final List<double[]> boxes, final int half, final int yRotation) {
+    private static VoxelShape buildHolderShape(final List<double[]> boxes, final int half, final int yRotation) {
+        return new VoxelShape(buildShape(boxes, half, yRotation));
+    }
+
+    static net.minecraft.util.shape.VoxelShape buildShape(final List<double[]> boxes, final int half, final int yRotation) {
         final double lowY = half == 0 ? 0.0D : 16.0D;
         final double highY = lowY + 16.0D;
-        final List<VoxelShape> parts = new ArrayList<>(boxes.size());
+        final List<net.minecraft.util.shape.VoxelShape> parts = new ArrayList<>(boxes.size());
         for (final double[] box : boxes) {
             double x1 = box[0];
             double y1 = box[1];
@@ -163,41 +161,44 @@ public class FangsuPsdDoorBlock extends BlockPSDAPGDoorBase {
             if (x2 - x1 < 0.01D || z2 - z1 < 0.01D || cy2 - cy1 < 0.01D) {
                 continue;
             }
-            parts.add(VoxelShapes.cuboid(x1 / 16.0D, (cy1 - lowY) / 16.0D, z1 / 16.0D,
+            parts.add(net.minecraft.util.shape.VoxelShapes.cuboid(x1 / 16.0D, (cy1 - lowY) / 16.0D, z1 / 16.0D,
                     x2 / 16.0D, (cy2 - lowY) / 16.0D, z2 / 16.0D));
         }
-        return parts.isEmpty() ? VoxelShapes.empty()
-                : VoxelShapes.union(VoxelShapes.empty(), parts.toArray(new VoxelShape[0]));
+        return parts.isEmpty() ? net.minecraft.util.shape.VoxelShapes.empty()
+                : net.minecraft.util.shape.VoxelShapes.union(net.minecraft.util.shape.VoxelShapes.empty(),
+                        parts.toArray(new net.minecraft.util.shape.VoxelShape[0]));
     }
 
     @Override
-    public ActionResult onUse(final BlockState state, final World world, final BlockPos pos,
-                              final PlayerEntity player, final Hand hand, final BlockHitResult hit) {
-        if (!FangsuPsdInteract.isBrush(player.getStackInHand(hand))) {
-            return super.onUse(state, world, pos, player, hand, hit);
+    public org.mtr.mapping.holder.ActionResult onUse2(final BlockState state, final World world, final BlockPos pos,
+                                                      final PlayerEntity player, final Hand hand,
+                                                      final BlockHitResult hit) {
+        if (!FangsuPsdInteract.isBrush(player.getStackInHand(hand).data)) {
+            return super.onUse2(state, world, pos, player, hand, hit);
         }
         if (player.isSneaking()) {
-            return super.onUse(state, world, pos, player, hand, hit);
+            return super.onUse2(state, world, pos, player, hand, hit);
         }
-        if (world.isClient) {
-            return ActionResult.SUCCESS;
+        if (world.isClient()) {
+            return org.mtr.mapping.holder.ActionResult.SUCCESS;
         }
-        final Boolean on = toggleColumnDoorSound(world, pos, state);
+        final Boolean on = toggleColumnDoorSound(world.data, pos.data, state.data);
         if (on != null) {
-
-            player.sendMessage(Text.translatable(on.booleanValue()
-                    ? "opt.doorSound.on" : "opt.doorSound.off"), true);
+            ((net.minecraft.entity.player.PlayerEntity) player.data).sendMessage(
+                    net.minecraft.text.Text.translatable(on.booleanValue()
+                            ? "opt.doorSound.on" : "opt.doorSound.off"), true);
         }
-        return ActionResult.CONSUME;
+        return org.mtr.mapping.holder.ActionResult.CONSUME;
     }
 
-    private static Boolean toggleColumnDoorSound(final World world, final BlockPos pos,
-                                                 final BlockState state) {
-        final BlockPos lower = IBlock.getStatePropertySafe(state, HALF) == DoubleBlockHalf.LOWER
-                ? pos : pos.down();
+    private static Boolean toggleColumnDoorSound(final net.minecraft.world.World world,
+                                                 final net.minecraft.util.math.BlockPos pos,
+                                                 final net.minecraft.block.BlockState state) {
+        final net.minecraft.util.math.BlockPos lower = IBlock.getStatePropertySafe(new BlockState(state), HALF)
+                == IBlock.DoubleBlockHalf.LOWER ? pos : pos.down();
         Boolean now = null;
         for (int i = 0; i < HALVES; i++) {
-            final BlockPos at = i == 0 ? lower : lower.up();
+            final net.minecraft.util.math.BlockPos at = i == 0 ? lower : lower.up();
             if (world.getBlockEntity(at) instanceof FangsuPsdDoorEntity door) {
                 if (now == null) {
                     now = Boolean.valueOf(!door.doorSoundEnabled());
@@ -208,7 +209,7 @@ public class FangsuPsdDoorBlock extends BlockPSDAPGDoorBase {
         return now;
     }
 
-    public static class FangsuPsdDoorEntity extends TileEntityPSDAPGDoorBase {
+    public static class FangsuPsdDoorEntity extends BlockPSDAPGDoorBase.BlockEntityBase {
 
         public static final float MOVE_TICKS = FangsuPsdProgress.MOVE_TICKS;
 
@@ -230,12 +231,16 @@ public class FangsuPsdDoorBlock extends BlockPSDAPGDoorBase {
 
         private static boolean playLogged;
 
+        public FangsuPsdDoorEntity(final net.minecraft.util.math.BlockPos pos, final net.minecraft.block.BlockState state) {
+            this(new org.mtr.mapping.holder.BlockPos(pos), new BlockState(state));
+        }
+
         public FangsuPsdDoorEntity(final BlockPos pos, final BlockState state) {
-            super(FangsuPsdBlocks.entityType(), pos, state);
+            super(new BlockEntityType<>(FangsuPsdBlocks.entityType()), pos, state);
         }
 
         public float progress(final long ticks, final float tickDelta) {
-            return this.animation.update(this.getOpenValue() / (float) MAX_OPEN_VALUE, ticks, tickDelta);
+            return this.animation.update((float) this.getDoorValue(), ticks, tickDelta);
         }
 
         public boolean doorSoundEnabled() {
@@ -247,16 +252,16 @@ public class FangsuPsdDoorBlock extends BlockPSDAPGDoorBase {
                 return;
             }
             this.doorSound = on;
-            this.markDirty();
-            this.syncData();
+            this.markDirty2();
         }
 
-        public int tickDoorSound(final World world, final BlockPos pos, final boolean globalEnabled) {
+        public int tickDoorSound(final net.minecraft.world.World world, final net.minecraft.util.math.BlockPos pos,
+                                 final boolean globalEnabled) {
             if (world == null || pos == null) {
                 return 0;
             }
             final long ticks = world.getTime();
-            final int now = this.getOpenValue();
+            final int now = (int) Math.round(this.getDoorValue() * 100.0D);
             final int before = this.lastOpen;
             final boolean fresh = before == NO_OPEN_SEEN || ticks - this.lastOpenTick > STALE_TICKS;
             this.lastOpen = now;
@@ -288,14 +293,14 @@ public class FangsuPsdDoorBlock extends BlockPSDAPGDoorBase {
         }
 
         @Override
-        public void readCompoundTag(final NbtCompound nbt) {
+        public void readCompoundTag(final CompoundTag nbt) {
             super.readCompoundTag(nbt);
 
             this.doorSound = !nbt.contains(DOOR_SOUND_TAG) || nbt.getBoolean(DOOR_SOUND_TAG);
         }
 
         @Override
-        public void writeCompoundTag(final NbtCompound nbt) {
+        public void writeCompoundTag(final CompoundTag nbt) {
             super.writeCompoundTag(nbt);
             nbt.putBoolean(DOOR_SOUND_TAG, this.doorSound);
         }

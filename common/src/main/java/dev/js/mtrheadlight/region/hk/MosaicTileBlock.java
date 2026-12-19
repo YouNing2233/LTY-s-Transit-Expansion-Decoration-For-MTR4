@@ -42,7 +42,7 @@ public class MosaicTileBlock extends Block implements BlockEntityProvider {
     public ActionResult onUse(final BlockState state, final World world, final BlockPos pos,
                               final PlayerEntity player, final Hand hand, final BlockHitResult hit) {
 
-        if (!player.isHolding(mtr.Items.BRUSH.get())) {
+        if (!player.isHolding(org.mtr.mod.Items.BRUSH.get().data)) {
             return ActionResult.PASS;
         }
         if (world.isClient) {

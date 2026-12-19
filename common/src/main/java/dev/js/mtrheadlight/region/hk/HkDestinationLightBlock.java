@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.region.hk;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockState;
@@ -18,6 +19,11 @@ import net.minecraft.world.BlockView;
 import org.jetbrains.annotations.Nullable;
 
 public class HkDestinationLightBlock extends HorizontalFacingBlock implements BlockEntityProvider {
+
+    @Override
+    protected MapCodec<? extends HkDestinationLightBlock> getCodec() {
+        return createCodec(HkDestinationLightBlock::new);
+    }
 
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
 

@@ -20,7 +20,8 @@ final class FangsuPsdInteract {
 
     private static Item safe(final String which) {
         try {
-            return which.equals("brush") ? mtr.Items.BRUSH.get() : mtr.Items.DRIVER_KEY.get();
+            return which.equals("brush") ? org.mtr.mod.Items.BRUSH.get().data
+                    : org.mtr.mod.Items.BASIC_DRIVER_KEY.get().data;
         } catch (Throwable t) {
             return Items.AIR;
         }

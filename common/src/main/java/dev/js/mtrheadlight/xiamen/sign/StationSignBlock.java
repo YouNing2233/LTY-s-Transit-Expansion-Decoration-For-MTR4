@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.sign;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -15,6 +16,11 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldView;
 
 public class StationSignBlock extends HorizontalFacingBlock {
+
+    @Override
+    protected MapCodec<? extends StationSignBlock> getCodec() {
+        return createCodec(settings -> new StationSignBlock(settings, this.wallMounted));
+    }
 
     private final double minX;
     private final double maxX;

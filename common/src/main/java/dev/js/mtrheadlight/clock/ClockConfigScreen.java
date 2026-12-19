@@ -763,7 +763,8 @@ public final class ClockConfigScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(final double mouseX, final double mouseY, final double amount) {
+    public boolean mouseScrolled(final double mouseX, final double mouseY, final double horizontalAmount, final double verticalAmount) {
+        final double amount = verticalAmount;
         final int max = this.maxSoundScroll();
         final int x = this.panelX + PAD;
         final int y = this.soundListTop();
@@ -784,7 +785,7 @@ public final class ClockConfigScreen extends Screen {
             }
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, amount);
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override

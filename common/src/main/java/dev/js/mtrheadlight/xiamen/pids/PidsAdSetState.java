@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.pids;
 
+import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
@@ -28,7 +29,7 @@ public final class PidsAdSetState extends PersistentState {
             return new PidsAdSetState();
         }
         return overworld.getPersistentStateManager()
-                .getOrCreate(PidsAdSetState::new, PidsAdSetState::new, ID);
+                .getOrCreate(new PersistentState.Type<>(PidsAdSetState::new, PidsAdSetState::new, DataFixTypes.LEVEL), ID);
     }
 
     public PidsAdSet get() {

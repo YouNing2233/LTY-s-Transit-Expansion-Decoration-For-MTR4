@@ -117,7 +117,7 @@ public final class ClockGlobalNet {
         }
         if (!player.hasPermissionLevel(MIN_PERMISSION)) {
             player.sendMessage(Text.translatable("screen.mtrlte.clock.global.denied"), false);
-            LteLog.LOGGER.info("[lte] clock global save refused for {}", player.getEntityName());
+            LteLog.LOGGER.info("[lte] clock global save refused for {}", player.getName().getString());
             return;
         }
         cfg.clamp();

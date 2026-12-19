@@ -11,21 +11,18 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 import dev.js.mtrheadlight.LteLog;
+import dev.js.mtrheadlight.bind.Mtr4Client;
 import dev.js.mtrheadlight.client.RenderDistance;
-import mtr.client.ClientData;
-import mtr.data.RailwayData;
-import mtr.data.Route;
-import mtr.data.ScheduleEntry;
-import mtr.data.Station;
-import mtr.data.TrainClient;
-import mtr.mappings.BlockEntityRendererMapper;
-import mtr.render.MoreRenderLayers;
+import org.mtr.core.data.Route;
+import org.mtr.core.data.Station;
+import org.mtr.mod.render.MoreRenderLayers;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
+import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
@@ -34,7 +31,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
-public class PsdLcdRenderer extends BlockEntityRendererMapper<PsdLcdBlockEntity> {
+public class PsdLcdRenderer implements BlockEntityRenderer<PsdLcdBlockEntity> {
 
     private static final int AD_ROTATE_TICKS = 200;
 
@@ -80,7 +77,6 @@ public class PsdLcdRenderer extends BlockEntityRendererMapper<PsdLcdBlockEntity>
     private final java.util.Map<Long, ChainInfo> chainCache = new java.util.HashMap<>();
 
     public PsdLcdRenderer(final BlockEntityRendererFactory.Context context) {
-        super(context.getRenderDispatcher());
     }
 
     @Override
@@ -170,7 +166,7 @@ public class PsdLcdRenderer extends BlockEntityRendererMapper<PsdLcdBlockEntity>
         com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         com.mojang.blaze3d.systems.RenderSystem.disableCull();
         try {
-            final VertexConsumer vc = immediate.getBuffer(MoreRenderLayers.getLight(texture.id, false));
+            final VertexConsumer vc = immediate.getBuffer(PidsXiamenRenderer.lightLayer(texture.id, false));
 
             for (int i = 0; i < cuts.length; i++) {
                 final float start = i * 16.0F;
@@ -284,7 +280,7 @@ public class PsdLcdRenderer extends BlockEntityRendererMapper<PsdLcdBlockEntity>
                                   final VertexConsumerProvider.Immediate immediate) {
         final long platformId;
         try {
-            platformId = entity.getPlatformId(ClientData.PLATFORMS, ClientData.DATA_CACHE);
+            platformId = entity.getPlatformId();
         } catch (final Throwable t) {
 
             return;
@@ -345,7 +341,8 @@ public class PsdLcdRenderer extends BlockEntityRendererMapper<PsdLcdBlockEntity>
             return;
         }
         final Identifier texture = AdAnimations.frameOf(ad.image(), elapsedMs);
-        final VertexConsumer vc = immediate.getBuffer(MoreRenderLayers.getLight(texture, false));
+        final VertexConsumer vc = immediate.getBuffer(
+                PidsXiamenRenderer.lightLayer(texture, false));
         final int segments = Math.max(1, cuts.length);
         for (int i = 0; i < segments; i++) {
             final float cell0 = (float) i / segments;
@@ -405,7 +402,8 @@ public class PsdLcdRenderer extends BlockEntityRendererMapper<PsdLcdBlockEntity>
         if (fx1 - fx0 < 1.0E-4F || fy1 - fy0 < 1.0E-4F) {
             return;
         }
-        final VertexConsumer vc = immediate.getBuffer(MoreRenderLayers.getLight(strip.id, true));
+        final VertexConsumer vc = immediate.getBuffer(
+                PidsXiamenRenderer.lightLayer(strip.id, true));
         final int segments = Math.max(1, cuts.length);
         for (int i = 0; i < segments; i++) {
             final float cell0 = (float) i / segments;
@@ -482,7 +480,7 @@ public class PsdLcdRenderer extends BlockEntityRendererMapper<PsdLcdBlockEntity>
 
     private static Content contentOf(final PsdLcdBlockEntity entity, final World world, final BlockPos pos,
                                      final float spanPx, final int bitmapW, final int bitmapH) {
-        final List<ScheduleEntry> schedules = PidsXiamenRenderer.schedulesFor(entity, pos);
+        final List<PidsXiamenRenderer.ArrivalEntry> schedules = PidsXiamenRenderer.schedulesFor(entity, pos);
         final int page = Math.max(0, entity.getDisplayPage());
 
         final LocalDate date = PidsXiamenRenderer.dateNow(world);
@@ -491,12 +489,10 @@ public class PsdLcdRenderer extends BlockEntityRendererMapper<PsdLcdBlockEntity>
         final String weekdayEn = date.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
         final String clock = PidsXiamenRenderer.formatTime(world);
 
-        final ScheduleEntry first = entryAt(schedules, page * 2);
-        final ScheduleEntry second = entryAt(schedules, page * 2 + 1);
-        final Route route = first == null ? null
-                : ClientData.DATA_CACHE.routeIdMap.get(first.routeId);
-        final Route route2 = second == null ? null
-                : ClientData.DATA_CACHE.routeIdMap.get(second.routeId);
+        final PidsXiamenRenderer.ArrivalEntry first = entryAt(schedules, page * 2);
+        final PidsXiamenRenderer.ArrivalEntry second = entryAt(schedules, page * 2 + 1);
+        final Route route = first == null ? null : Mtr4Client.routeById(first.routeId());
+        final Route route2 = second == null ? null : Mtr4Client.routeById(second.routeId());
 
         final String[] dest1 = first == null || route == null
                 ? new String[]{"", ""} : PidsXiamenRenderer.destinations(route, first);
@@ -522,25 +518,28 @@ public class PsdLcdRenderer extends BlockEntityRendererMapper<PsdLcdBlockEntity>
             lineEn = "";
             lineColor = 0;
         } else {
-            final String raw = PidsXiamenRenderer.firstPart(route.name);
+            final String routeName = route.getName() == null ? "" : route.getName();
+            final String raw = PidsXiamenRenderer.firstPart(routeName);
             lineZh = raw;
             final String digits = raw.replaceAll("[^0-9]", "");
             if (!digits.isEmpty()) {
                 lineEn = Text.translatable("gui.mtrlte.psd_lcd.line_en", digits).getString();
             } else {
-                final int bar = route.name.indexOf('|');
-                lineEn = bar < 0 ? "" : route.name.substring(bar + 1).trim();
+                final int bar = routeName.indexOf('|');
+                lineEn = bar < 0 ? "" : routeName.substring(bar + 1).trim();
             }
-            lineColor = (route.color & 0xFFFFFF) == 0 ? 0xFF2B36C8 : (0xFF000000 | (route.color & 0xFFFFFF));
+            final int routeColor = route.getColor();
+            lineColor = (routeColor & 0xFFFFFF) == 0 ? 0xFF2B36C8 : (0xFF000000 | (routeColor & 0xFFFFFF));
         }
 
         String stationZh = "";
         String stationEn = "";
         Station station = null;
         try {
-            station = RailwayData.getStation(ClientData.STATIONS, ClientData.DATA_CACHE, pos);
+            station = PidsXiamenRenderer.resolveStation(pos);
             if (station != null) {
-                final String[] parts = station.name.split("\\|", -1);
+                final String stationName = station.getName() == null ? "" : station.getName();
+                final String[] parts = stationName.split("\\|", -1);
                 stationZh = parts.length > 0 ? parts[0].trim() : "";
                 stationEn = parts.length > 1 ? parts[1].trim() : "";
             }
@@ -548,7 +547,12 @@ public class PsdLcdRenderer extends BlockEntityRendererMapper<PsdLcdBlockEntity>
 
         }
 
-        final int cars = consistOf(station, first == null ? 0L : first.routeId);
+        final int cars = first == null ? 0 : Math.max(0, first.carCount());
+        if (cars <= 0 && !carsWarned) {
+            carsWarned = true;
+            LteLog.LOGGER.warn("[lte] psd lcd: no live train at this platform, "
+                    + "leaving the consist row blank");
+        }
         final List<String> carNumbers = new java.util.ArrayList<>(cars);
         for (int i = 1; i <= cars; i++) {
             carNumbers.add(String.valueOf(i));
@@ -719,48 +723,6 @@ public class PsdLcdRenderer extends BlockEntityRendererMapper<PsdLcdBlockEntity>
         }
     }
 
-    private static int consistOf(final Station station, final long routeId) {
-        try {
-            int atStationAny = 0;
-            int onRouteAny = 0;
-            for (final TrainClient train : ClientData.TRAINS) {
-                if (train == null || train.trainCars <= 0) {
-                    continue;
-                }
-                final Route route = train.getThisRoute();
-                final boolean onRoute = routeId > 0L && route != null && route.id == routeId;
-                if (onRoute && train.trainCars > onRouteAny) {
-                    onRouteAny = train.trainCars;
-                }
-                if (!sameStation(train.getThisStation(), station)) {
-                    continue;
-                }
-                if (onRoute) {
-                    return train.trainCars;
-                }
-                atStationAny = Math.max(atStationAny, train.trainCars);
-            }
-            if (atStationAny > 0) {
-                return atStationAny;
-            }
-            if (onRouteAny > 0) {
-                return onRouteAny;
-            }
-        } catch (final Throwable t) {
-
-        }
-        if (!carsWarned) {
-            carsWarned = true;
-            LteLog.LOGGER.warn("[lte] psd lcd: no live train at this platform, "
-                    + "leaving the consist row blank");
-        }
-        return 0;
-    }
-
-    private static boolean sameStation(final Station a, final Station b) {
-        return a != null && b != null && a.id == b.id;
-    }
-
     private static String unitOf(final PidsXiamenRenderer.Countdown countdown, final boolean chinese) {
         if (countdown == null || countdown.number() == null || countdown.number().isEmpty()) {
             return "";
@@ -792,7 +754,8 @@ public class PsdLcdRenderer extends BlockEntityRendererMapper<PsdLcdBlockEntity>
         return chinese ? zhUnit : "";
     }
 
-    private static ScheduleEntry entryAt(final List<ScheduleEntry> schedules, final int index) {
+    private static PidsXiamenRenderer.ArrivalEntry entryAt(
+            final List<PidsXiamenRenderer.ArrivalEntry> schedules, final int index) {
         return index >= 0 && index < schedules.size() ? schedules.get(index) : null;
     }
 }

@@ -131,7 +131,7 @@ public final class PslScreen extends Screen {
 
     @Override
     public void render(final DrawContext context, final int mouseX, final int mouseY, final float delta) {
-        this.renderBackground(context);
+        this.renderBackground(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2,
                 this.height / 2 - 84, 0xFFFFFF);
         if (this.platformId == 0L) {

@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.pole;
 
+import com.mojang.serialization.MapCodec;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.BlockState;
@@ -19,6 +20,11 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public final class AmtrPoleBottomBlock extends BlockWithEntity {
+
+    @Override
+    protected MapCodec<? extends AmtrPoleBottomBlock> getCodec() {
+        return createCodec(AmtrPoleBottomBlock::new);
+    }
 
     public AmtrPoleBottomBlock(final Settings settings) {
         super(settings);
@@ -50,7 +56,7 @@ public final class AmtrPoleBottomBlock extends BlockWithEntity {
     @Override
     public ActionResult onUse(final BlockState state, final World world, final BlockPos pos,
                               final PlayerEntity player, final Hand hand, final BlockHitResult hit) {
-        if (!player.getStackInHand(hand).isOf(mtr.Items.BRUSH.get())) {
+        if (!player.getStackInHand(hand).isOf(org.mtr.mod.Items.BRUSH.get().data)) {
             return ActionResult.PASS;
         }
         if (world.isClient) {

@@ -301,13 +301,14 @@ public final class LiquidScannerConfigScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(final double mouseX, final double mouseY, final double amount) {
+    public boolean mouseScrolled(final double mouseX, final double mouseY, final double horizontalAmount, final double verticalAmount) {
+        final double amount = verticalAmount;
         final int max = this.maxScroll();
         if (max > 0) {
             this.scroll = (int) Math.max(0, Math.min(max, this.scroll - amount * ROW_H * 2));
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, amount);
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override

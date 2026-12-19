@@ -1,20 +1,26 @@
 
 package dev.js.mtrheadlight.xiamen.sign;
 
-import mtr.block.BlockStationNameBase;
-import mtr.block.IBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
+import org.mtr.mapping.holder.BlockEntityType;
+import org.mtr.mapping.holder.BlockPos;
+import org.mtr.mapping.holder.BlockState;
+import org.mtr.mapping.holder.Property;
+import org.mtr.mod.block.BlockStationNameBase;
+import org.mtr.mod.block.IBlock;
 
-public class WallSignBlockEntity extends BlockStationNameBase.TileEntityStationNameBase {
+public class WallSignBlockEntity extends BlockStationNameBase.BlockEntityBase {
+
+    public WallSignBlockEntity(final net.minecraft.util.math.BlockPos pos, final net.minecraft.block.BlockState state) {
+        this(new BlockPos(pos), new BlockState(state));
+    }
 
     public WallSignBlockEntity(final BlockPos pos, final BlockState state) {
-        super(WallSignObjects.entityType(), pos, state, 0.0F, 0.00625F, false);
+        super(new BlockEntityType<>(WallSignObjects.entityType()), pos, state, 0.0F, 0.00625F, false);
     }
 
     @Override
     public int getColor(final BlockState state) {
-        final int color = IBlock.getStatePropertySafe(state, BlockStationNameBase.COLOR);
+        final int color = IBlock.getStatePropertySafe(state, new Property<>(BlockStationNameBase.COLOR.data));
         return switch (color) {
             case 1 -> 0xFFAAAAAA;
             case 2 -> 0xFF000000;

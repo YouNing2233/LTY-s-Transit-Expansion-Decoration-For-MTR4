@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.dep;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
@@ -21,6 +22,11 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class DepOnWallBlock extends HorizontalFacingBlock implements BlockEntityProvider {
+
+    @Override
+    protected MapCodec<? extends DepOnWallBlock> getCodec() {
+        return createCodec(settings -> new DepOnWallBlock());
+    }
 
     private static final double MIN_X = 1.0D;
     private static final double MAX_X = 15.0D;

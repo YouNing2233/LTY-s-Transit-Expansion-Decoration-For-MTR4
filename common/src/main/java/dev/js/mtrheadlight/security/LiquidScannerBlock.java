@@ -1,5 +1,6 @@
 package dev.js.mtrheadlight.security;
 
+import com.mojang.serialization.MapCodec;
 import java.util.List;
 
 import net.minecraft.block.AbstractBlock;
@@ -41,6 +42,11 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public final class LiquidScannerBlock extends HorizontalFacingBlock implements BlockEntityProvider {
+
+    @Override
+    protected MapCodec<? extends LiquidScannerBlock> getCodec() {
+        return createCodec(settings -> new LiquidScannerBlock());
+    }
 
     public enum Result implements StringIdentifiable {
 
@@ -256,7 +262,7 @@ public final class LiquidScannerBlock extends HorizontalFacingBlock implements B
                               final PlayerEntity player, final Hand hand, final BlockHitResult hit) {
         final ItemStack held = player.getStackInHand(hand);
 
-        if (held.isOf(mtr.Items.BRUSH.get())) {
+        if (held.isOf(org.mtr.mod.Items.BRUSH.get().data)) {
 
             if (world.isClient || !(player instanceof ServerPlayerEntity serverPlayer)) {
                 return ActionResult.SUCCESS;

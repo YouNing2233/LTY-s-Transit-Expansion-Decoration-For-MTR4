@@ -30,13 +30,16 @@ public final class FuzhouMachinesClient implements ClientModInitializer {
     private static List<Integer> lineColors() {
         final Set<Integer> colors = new LinkedHashSet<>();
         try {
-            for (final mtr.data.Route route : mtr.client.ClientData.ROUTES) {
-                final int rgb = route.color & 0xFFFFFF;
-                if (rgb != 0) {
-                    colors.add(rgb);
-                }
-                if (colors.size() >= 8) {
-                    break;
+            final org.mtr.mod.client.MinecraftClientData data = dev.js.mtrheadlight.bind.Mtr4Client.data();
+            if (data != null) {
+                for (final org.mtr.core.data.Route route : data.routes.toArray(new org.mtr.core.data.Route[0])) {
+                    final int rgb = route.getColor() & 0xFFFFFF;
+                    if (rgb != 0) {
+                        colors.add(rgb);
+                    }
+                    if (colors.size() >= 8) {
+                        break;
+                    }
                 }
             }
         } catch (final Throwable ignored) {

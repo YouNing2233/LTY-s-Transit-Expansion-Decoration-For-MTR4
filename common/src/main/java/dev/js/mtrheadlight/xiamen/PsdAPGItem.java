@@ -1,8 +1,8 @@
 
 package dev.js.mtrheadlight.xiamen;
 
-import mtr.block.BlockPSDAPGDoorBase;
-import mtr.block.IBlock;
+import org.mtr.mod.block.BlockPSDAPGDoorBase;
+import org.mtr.mod.block.IBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.DoubleBlockHalf;
@@ -70,19 +70,21 @@ public class PsdAPGItem extends BlockItem {
             for (int y = 0; y < 2; y++) {
                 BlockState state = baseBlock.getDefaultState()
                         .with(Properties.HORIZONTAL_FACING, playerFacing)
-                        .with(IBlock.HALF, y == 1 ? DoubleBlockHalf.UPPER : DoubleBlockHalf.LOWER);
+                        .with(IBlock.HALF.data, y == 1 ? IBlock.DoubleBlockHalf.UPPER : IBlock.DoubleBlockHalf.LOWER);
                 if (this.kind.door) {
                     world.setBlockState(newPos.up(y), state
-                            .with(IBlock.SIDE, x == 0 ? IBlock.EnumSide.LEFT : IBlock.EnumSide.RIGHT)
-                            .with(BlockPSDAPGDoorBase.UNLOCKED, true));
+                            .with(IBlock.SIDE.data, x == 0 ? IBlock.EnumSide.LEFT : IBlock.EnumSide.RIGHT)
+                            .with(BlockPSDAPGDoorBase.UNLOCKED.data, true));
                 } else {
                     world.setBlockState(newPos.up(y),
-                            state.with(IBlock.SIDE_EXTENDED, IBlock.EnumSide.SINGLE));
+                            state.with(IBlock.SIDE_EXTENDED.data, IBlock.EnumSide.SINGLE));
                 }
             }
 
             if (this.kind.topPanel) {
-                world.setBlockState(newPos.up(2), XiamenPsdBlocks.Top.actualState(world, newPos.up(2)));
+                world.setBlockState(newPos.up(2), XiamenPsdBlocks.Top.actualState(
+                        new org.mtr.mapping.holder.BlockView(world),
+                        new org.mtr.mapping.holder.BlockPos(newPos.up(2))).data);
             }
         }
 

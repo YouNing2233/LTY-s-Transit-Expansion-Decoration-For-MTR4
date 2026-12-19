@@ -3,12 +3,14 @@ package dev.js.mtrheadlight.xiamen.pids;
 
 import java.util.Arrays;
 
-import mtr.data.IPIDS;
-import net.minecraft.block.BlockState;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.block.Blocks;
+import org.mtr.mapping.holder.BlockEntityType;
+import org.mtr.mapping.holder.BlockPos;
+import org.mtr.mapping.holder.BlockState;
+import org.mtr.mapping.holder.CompoundTag;
+import org.mtr.mod.block.BlockPIDSBase;
 
-public class PidsXiamenBlockEntity extends IPIDS.TileEntityPIDS {
+public class PidsXiamenBlockEntity extends BlockPIDSBase.BlockEntityBase {
 
     private static final String ADVERTISEMENT_INDEX_TAG = "xiamen_advertisement_index";
     private static final String AD_CATEGORIES_TAG = "xiamen_ad_categories";
@@ -22,28 +24,85 @@ public class PidsXiamenBlockEntity extends IPIDS.TileEntityPIDS {
 
     private final PidsXiamenBlock.Kind kind;
 
-    public PidsXiamenBlockEntity(final BlockPos pos, final BlockState state) {
-        super(PidsXiamenObjects.entityType(), pos, state);
-
-        this.kind = state != null && state.getBlock() instanceof PidsXiamenBlock block
-                ? block.kind() : PidsXiamenBlock.Kind.METRO;
+    public PidsXiamenBlockEntity(final net.minecraft.util.math.BlockPos pos, final net.minecraft.block.BlockState state) {
+        this(new BlockPos(pos), new BlockState(state == null ? Blocks.AIR.getDefaultState() : state), kindOf(state));
     }
 
-    protected PidsXiamenBlockEntity(final net.minecraft.block.entity.BlockEntityType<?> type,
-                                    final BlockPos pos, final BlockState state,
-                                    final PidsXiamenBlock.Kind kind) {
-        super(type, pos, state);
+    public PidsXiamenBlockEntity(final BlockPos pos, final BlockState state, final PidsXiamenBlock.Kind kind) {
+        this(new BlockEntityType<>(PidsXiamenObjects.entityType()), pos, state, kind,
+                PidsXiamenLayout.rowsOf(kind == PidsXiamenBlock.Kind.BRT));
+    }
+
+    protected PidsXiamenBlockEntity(final BlockEntityType<?> type, final BlockPos pos, final BlockState state,
+                                    final PidsXiamenBlock.Kind kind, final int maxArrivals) {
+        super(maxArrivals, PidsXiamenBlock.MAPPED_CAN_STORE, PidsXiamenBlock.MAPPED_DATA_POS, type, pos, state);
         this.kind = kind == null ? PidsXiamenBlock.Kind.METRO : kind;
     }
 
-    @Override
+    private static PidsXiamenBlock.Kind kindOf(final net.minecraft.block.BlockState state) {
+        return state != null && state.getBlock() instanceof PidsXiamenBlock block
+                ? block.kind() : PidsXiamenBlock.Kind.METRO;
+    }
+
+    public PidsXiamenBlock.Kind kind() {
+        return this.kind;
+    }
+
     public int getMaxArrivals() {
-        return PidsXiamenLayout.rowsOf(this.kind == PidsXiamenBlock.Kind.BRT);
+        return this.maxArrivals;
+    }
+
+    public int getLinesPerArrival() {
+        return PidsXiamenLayout.LINES_PER_ARRIVAL;
+    }
+
+    public long getPlatformId() {
+        try {
+            final org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongAVLTreeSet ids = this.getPlatformIds();
+            if (ids != null && !ids.isEmpty()) {
+                return ids.firstLong();
+            }
+            final org.mtr.mapping.holder.World world = this.getWorld2();
+            if (world == null) {
+                return 0L;
+            }
+            return dev.js.mtrheadlight.bind.Mtr4Client.closePlatformId(this.getPos2().data);
+        } catch (final Throwable ignored) {
+            return 0L;
+        }
     }
 
     @Override
-    public int getLinesPerArrival() {
-        return PidsXiamenLayout.LINES_PER_ARRIVAL;
+    public boolean showArrivalNumber() {
+        return true;
+    }
+
+    @Override
+    public boolean alternateLines() {
+        return false;
+    }
+
+    @Override
+    public int textColorArrived() {
+        return 0xFF9900;
+    }
+
+    @Override
+    public int textColor() {
+        return 0xFF9900;
+    }
+
+    public void syncData() {
+        try {
+            this.markDirty2();
+            final org.mtr.mapping.holder.World world = this.getWorld2();
+            if (world != null && world.data instanceof net.minecraft.world.World vanilla) {
+                final net.minecraft.block.BlockState state = this.getCachedState2().data;
+                vanilla.updateListeners(this.getPos2().data, state, state, net.minecraft.block.Block.NOTIFY_ALL);
+            }
+        } catch (Throwable ignored) {
+
+        }
     }
 
     public int getAdvertisementIndex() {
@@ -52,7 +111,7 @@ public class PidsXiamenBlockEntity extends IPIDS.TileEntityPIDS {
 
     public void setAdvertisementIndex(final int index) {
         this.advertisementIndex = Math.max(0, index);
-        this.markDirty();
+        this.markDirty2();
     }
 
     public long[] getAdCategories() {
@@ -76,7 +135,7 @@ public class PidsXiamenBlockEntity extends IPIDS.TileEntityPIDS {
         if (clean != null) {
             this.adCategories = null;
         }
-        this.markDirty();
+        this.markDirty2();
     }
 
     private boolean hasAdImage() {
@@ -115,11 +174,11 @@ public class PidsXiamenBlockEntity extends IPIDS.TileEntityPIDS {
         if (this.adCategories != null) {
             this.adImage = null;
         }
-        this.markDirty();
+        this.markDirty2();
     }
 
     @Override
-    public void readCompoundTag(final NbtCompound nbt) {
+    public void readCompoundTag(final CompoundTag nbt) {
         super.readCompoundTag(nbt);
         this.advertisementIndex = nbt.contains(ADVERTISEMENT_INDEX_TAG)
                 ? nbt.getInt(ADVERTISEMENT_INDEX_TAG) : 0;
@@ -129,7 +188,7 @@ public class PidsXiamenBlockEntity extends IPIDS.TileEntityPIDS {
     }
 
     @Override
-    public void writeCompoundTag(final NbtCompound nbt) {
+    public void writeCompoundTag(final CompoundTag nbt) {
         super.writeCompoundTag(nbt);
         nbt.putInt(ADVERTISEMENT_INDEX_TAG, this.advertisementIndex);
         if (this.adCategories != null && this.adCategories.length > 0) {

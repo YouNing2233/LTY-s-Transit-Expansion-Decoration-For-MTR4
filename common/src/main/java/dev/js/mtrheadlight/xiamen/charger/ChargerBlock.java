@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.charger;
 
+import com.mojang.serialization.MapCodec;
 import java.util.List;
 
 import dev.js.mtrheadlight.bind.MtrBalance;
@@ -33,6 +34,11 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class ChargerBlock extends HorizontalFacingBlock implements BlockEntityProvider {
+
+    @Override
+    protected MapCodec<? extends ChargerBlock> getCodec() {
+        return createCodec(settings -> new ChargerBlock(settings, this.top, this.rawModel, this.tooltipKey));
+    }
 
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
 

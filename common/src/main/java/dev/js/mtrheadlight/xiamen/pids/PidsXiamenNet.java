@@ -21,6 +21,8 @@ public final class PidsXiamenNet {
     private static final byte KIND_CATEGORIES = 2;
     private static final byte KIND_AD_IMAGE = 3;
 
+    private static final byte KIND_CONFIG = 4;
+
     private static final int MAX_AD_IMAGE = 256;
 
     private static boolean registeredServer;
@@ -37,7 +39,31 @@ public final class PidsXiamenNet {
             ServerPlayNetworking.registerGlobalReceiver(ID, (server, player, handler, buf, sender) -> {
                 try {
                     final byte kind = buf.readByte();
-                    if (kind != KIND_AD && kind != KIND_CATEGORIES && kind != KIND_AD_IMAGE) {
+                    if (kind != KIND_AD && kind != KIND_CATEGORIES && kind != KIND_AD_IMAGE
+                            && kind != KIND_CONFIG) {
+                        return;
+                    }
+                    if (kind == KIND_CONFIG) {
+                        final BlockPos dataPos = buf.readBlockPos();
+                        final BlockPos partnerPos = buf.readBlockPos();
+                        final int messageCount = Math.max(0, Math.min(buf.readVarInt(), 64));
+                        final String[] messages = new String[messageCount];
+                        for (int i = 0; i < messageCount; i++) {
+                            messages[i] = buf.readString(2048);
+                        }
+                        final int hideCount = Math.max(0, Math.min(buf.readVarInt(), 64));
+                        final boolean[] hideArrival = new boolean[hideCount];
+                        for (int i = 0; i < hideCount; i++) {
+                            hideArrival[i] = buf.readBoolean();
+                        }
+                        final int idCount = Math.max(0, Math.min(buf.readVarInt(), 256));
+                        final long[] ids = new long[idCount];
+                        for (int i = 0; i < idCount; i++) {
+                            ids[i] = buf.readLong();
+                        }
+                        final int page = Math.max(0, buf.readVarInt());
+                        server.execute(() -> applyConfig(player, dataPos, partnerPos, messages, hideArrival,
+                                ids, page));
                         return;
                     }
                     final BlockPos pos = buf.readBlockPos();
@@ -107,9 +133,34 @@ public final class PidsXiamenNet {
         }
     }
 
+    private static void applyConfig(final ServerPlayerEntity player, final BlockPos dataPos,
+                                    final BlockPos partnerPos, final String[] messages,
+                                    final boolean[] hideArrival, final long[] ids, final int page) {
+        final org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongAVLTreeSet set =
+                new org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongAVLTreeSet();
+        if (ids != null) {
+            for (final long id : ids) {
+                set.add(id);
+            }
+        }
+        for (final BlockPos each : new BlockPos[]{dataPos, partnerPos}) {
+            final PidsXiamenBlockEntity pids = reachable(player, each);
+            if (pids == null) {
+                continue;
+            }
+            try {
+                pids.setData(messages == null ? new String[0] : messages,
+                        hideArrival == null ? new boolean[0] : hideArrival, set, Math.max(0, page));
+                pids.syncData();
+            } catch (Throwable t) {
+                LteLog.LOGGER.debug("[lte] xiamen pids: could not apply the config", t);
+            }
+        }
+    }
+
     private static PidsXiamenBlockEntity reachable(final ServerPlayerEntity player, final BlockPos pos) {
         try {
-            if (player == null || player.isRemoved()) {
+            if (player == null || pos == null || player.isRemoved()) {
                 return null;
             }
             final World world = player.getServerWorld();
@@ -178,8 +229,13 @@ public final class PidsXiamenNet {
     }
 
     private static BlockPos partner(final World world, final BlockPos pos) {
-        final net.minecraft.util.math.Direction facing = mtr.block.IBlock.getStatePropertySafe(
-                world, pos, net.minecraft.block.HorizontalFacingBlock.FACING);
+        final net.minecraft.block.BlockState state = world.getBlockState(pos);
+        final net.minecraft.state.property.Property<net.minecraft.util.math.Direction> property =
+                net.minecraft.block.HorizontalFacingBlock.FACING;
+        if (!state.contains(property)) {
+            return pos;
+        }
+        final net.minecraft.util.math.Direction facing = state.get(property);
         if (facing == null) {
             return pos;
         }
@@ -230,6 +286,40 @@ public final class PidsXiamenNet {
             }
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] xiamen pids: could not send the advertisement image", t);
+        }
+    }
+
+    public static void sendConfig(final BlockPos dataPos, final BlockPos partnerPos,
+                                  final String[] messages, final boolean[] hideArrival,
+                                  final long[] platformIds, final int page) {
+        try {
+            if (!ClientPlayNetworking.canSend(ID)) {
+                return;
+            }
+            final PacketByteBuf buf = PacketByteBufs.create();
+            buf.writeByte(KIND_CONFIG);
+            buf.writeBlockPos(dataPos == null ? BlockPos.ORIGIN : dataPos);
+            buf.writeBlockPos(partnerPos == null ? (dataPos == null ? BlockPos.ORIGIN : dataPos) : partnerPos);
+            final String[] safeMessages = messages == null ? new String[0] : messages;
+            buf.writeVarInt(safeMessages.length);
+            for (final String message : safeMessages) {
+                final String value = message == null ? "" : message;
+                buf.writeString(value.length() > 2048 ? value.substring(0, 2048) : value);
+            }
+            final boolean[] safeHide = hideArrival == null ? new boolean[0] : hideArrival;
+            buf.writeVarInt(safeHide.length);
+            for (final boolean hide : safeHide) {
+                buf.writeBoolean(hide);
+            }
+            final long[] safeIds = platformIds == null ? new long[0] : platformIds;
+            buf.writeVarInt(safeIds.length);
+            for (final long id : safeIds) {
+                buf.writeLong(id);
+            }
+            buf.writeVarInt(Math.max(0, page));
+            ClientPlayNetworking.send(ID, buf);
+        } catch (Throwable t) {
+            LteLog.LOGGER.warn("[lte] xiamen pids: could not send the config", t);
         }
     }
 

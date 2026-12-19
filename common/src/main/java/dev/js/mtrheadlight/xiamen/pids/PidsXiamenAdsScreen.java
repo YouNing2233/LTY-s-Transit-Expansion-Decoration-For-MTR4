@@ -7,12 +7,12 @@ import java.util.List;
 import java.util.Set;
 
 import dev.js.mtrheadlight.LteLog;
-import mtr.client.IDrawing;
-import mtr.mappings.ScreenMapper;
-import mtr.screen.WidgetBetterCheckbox;
+import org.mtr.mapping.mapper.CheckboxWidgetExtension;
+import org.mtr.mod.client.IDrawing;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.pack.PackScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.MutableText;
@@ -20,7 +20,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
-public final class PidsXiamenAdsScreen extends ScreenMapper {
+public final class PidsXiamenAdsScreen extends Screen {
 
     private static final Identifier OPTIONS_BACKGROUND =
             new Identifier("textures/gui/options_background.png");
@@ -34,13 +34,13 @@ public final class PidsXiamenAdsScreen extends ScreenMapper {
     private static final int PAGER_W = 56;
 
     private final BlockPos dataPos;
-    private final ScreenMapper parent;
+    private final Screen parent;
 
     private final List<PidsXiamenAds.Category> categories = new ArrayList<>();
 
     private final Set<Long> selected = new LinkedHashSet<>();
 
-    private final List<WidgetBetterCheckbox> boxes = new ArrayList<>();
+    private final List<CheckboxWidgetExtension> boxes = new ArrayList<>();
     private ButtonWidget prevPage;
     private ButtonWidget nextPage;
 
@@ -48,7 +48,7 @@ public final class PidsXiamenAdsScreen extends ScreenMapper {
     private int rowsPerPage = 1;
     private int listW;
 
-    public PidsXiamenAdsScreen(final BlockPos dataPos, final ScreenMapper parent) {
+    public PidsXiamenAdsScreen(final BlockPos dataPos, final Screen parent) {
         super(tr("gui.mtrlte.pids_xiamen.select_ads"));
         this.dataPos = dataPos;
         this.parent = parent;
@@ -105,8 +105,8 @@ public final class PidsXiamenAdsScreen extends ScreenMapper {
         int y = LIST_TOP;
         for (int i = from; i < to; i++) {
             final PidsXiamenAds.Category category = this.categories.get(i);
-            final WidgetBetterCheckbox box = new WidgetBetterCheckbox(0, 0, this.listW, ROW_H,
-                    category.name() == null ? Text.literal(category.key()) : category.name(),
+            final Text label = category.name() == null ? Text.literal(category.key()) : category.name();
+            final CheckboxWidgetExtension box = new CheckboxWidgetExtension(0, 0, this.listW, ROW_H, false,
                     checked -> {
                         if (checked) {
                             this.selected.add(Long.valueOf(category.id()));
@@ -114,6 +114,7 @@ public final class PidsXiamenAdsScreen extends ScreenMapper {
                             this.selected.remove(Long.valueOf(category.id()));
                         }
                     });
+            box.setMessage2(new org.mtr.mapping.holder.Text(label.copy()));
             IDrawing.setPositionAndWidth(box, SIDE, y, this.listW);
             box.setChecked(this.selected.contains(Long.valueOf(category.id())));
             try {

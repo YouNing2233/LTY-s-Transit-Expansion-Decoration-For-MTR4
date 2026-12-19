@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.region.fuzhou;
 
+import com.mojang.serialization.MapCodec;
 import dev.js.mtrheadlight.rawmodel.RawModelJson;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -28,6 +29,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import net.minecraft.client.item.TooltipContext;
@@ -36,6 +38,11 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
 public final class FuzhouMachineBlock extends BlockWithEntity {
+
+    @Override
+    protected MapCodec<? extends FuzhouMachineBlock> getCodec() {
+        return createCodec(FuzhouMachineBlock::new);
+    }
 
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = Properties.DOUBLE_BLOCK_HALF;
@@ -136,7 +143,7 @@ public final class FuzhouMachineBlock extends BlockWithEntity {
     }
 
     @Override
-    public ItemStack getPickStack(final BlockView world, final BlockPos pos, final BlockState state) {
+    public ItemStack getPickStack(final WorldView world, final BlockPos pos, final BlockState state) {
         return new ItemStack(FuzhouMachines.item());
     }
 
@@ -158,7 +165,7 @@ public final class FuzhouMachineBlock extends BlockWithEntity {
 
         final BlockPos machinePos = isUpper(state) ? pos : pos.up();
 
-        if (player.getStackInHand(hand).isOf(mtr.Items.BRUSH.get())) {
+        if (player.getStackInHand(hand).isOf(org.mtr.mod.Items.BRUSH.get().data)) {
             if (world.isClient) {
                 return ActionResult.SUCCESS;
             }
@@ -206,7 +213,12 @@ public final class FuzhouMachineBlock extends BlockWithEntity {
 
     private static void openVanilla(final World world, final PlayerEntity player) {
         if (player instanceof final net.minecraft.server.network.ServerPlayerEntity serverPlayer) {
-            mtr.packet.PacketTrainDataGuiServer.openTicketMachineScreenS2C(world, serverPlayer);
+            final int balance = org.mtr.mod.data.TicketSystem.getBalance(
+                    new org.mtr.mapping.holder.World(world),
+                    new org.mtr.mapping.holder.PlayerEntity(player));
+            org.mtr.mod.Init.REGISTRY.sendPacketToClient(
+                    new org.mtr.mapping.holder.ServerPlayerEntity(serverPlayer),
+                    new org.mtr.mod.packet.PacketOpenTicketMachineScreen(balance));
         }
     }
 

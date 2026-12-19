@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.machine;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -19,6 +20,11 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class XiamenTicketMachineBlock extends XiamenMachineBlock {
+
+    @Override
+    protected MapCodec<? extends XiamenTicketMachineBlock> getCodec() {
+        return createCodec(XiamenTicketMachineBlock::new);
+    }
 
     public static final EnumProperty<TicketUi> UI = EnumProperty.of("ui", TicketUi.class);
 
@@ -101,7 +107,7 @@ public class XiamenTicketMachineBlock extends XiamenMachineBlock {
         }
         final BlockPos base = lowerPos(state, pos);
 
-        if (player.isHolding(mtr.Items.BRUSH.get())) {
+        if (player.isHolding(org.mtr.mod.Items.BRUSH.get().data)) {
             if (world.isClient) {
                 return ActionResult.SUCCESS;
             }
@@ -143,7 +149,12 @@ public class XiamenTicketMachineBlock extends XiamenMachineBlock {
 
     private static void openVanilla(final World world, final PlayerEntity player) {
         if (player instanceof ServerPlayerEntity serverPlayer) {
-            mtr.packet.PacketTrainDataGuiServer.openTicketMachineScreenS2C(world, serverPlayer);
+            final int balance = org.mtr.mod.data.TicketSystem.getBalance(
+                    new org.mtr.mapping.holder.World(world),
+                    new org.mtr.mapping.holder.PlayerEntity(player));
+            org.mtr.mod.Init.REGISTRY.sendPacketToClient(
+                    new org.mtr.mapping.holder.ServerPlayerEntity(serverPlayer),
+                    new org.mtr.mod.packet.PacketOpenTicketMachineScreen(balance));
         }
     }
 

@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.dep;
 
+import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,6 +26,11 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class DepOnRoofBlock extends HorizontalFacingBlock implements BlockEntityProvider {
+
+    @Override
+    protected MapCodec<? extends DepOnRoofBlock> getCodec() {
+        return createCodec(settings -> new DepOnRoofBlock());
+    }
 
     static final float MODEL_YAW_DEGREES = -45.0F;
 

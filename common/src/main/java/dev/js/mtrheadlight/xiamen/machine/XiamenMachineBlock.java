@@ -177,8 +177,8 @@ public abstract class XiamenMachineBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void onBreak(final World world, final BlockPos pos, final BlockState state,
-                        final PlayerEntity player) {
+    public BlockState onBreak(final World world, final BlockPos pos, final BlockState state,
+                              final PlayerEntity player) {
         if (!world.isClient) {
             final boolean lower = state.get(HALF) == DoubleBlockHalf.LOWER;
             final BlockPos partnerPos = lower ? pos.up() : pos.down();
@@ -190,7 +190,7 @@ public abstract class XiamenMachineBlock extends HorizontalFacingBlock {
                 dropStack(world, lower ? pos : partnerPos, new ItemStack(this));
             }
         }
-        super.onBreak(world, pos, state, player);
+        return super.onBreak(world, pos, state, player);
     }
 
     private boolean isHalf(final BlockState state, final DoubleBlockHalf half) {

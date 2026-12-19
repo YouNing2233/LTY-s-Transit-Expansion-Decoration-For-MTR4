@@ -5,23 +5,20 @@ import java.util.HashSet;
 import java.util.Set;
 
 import dev.js.mtrheadlight.LteLog;
-import mtr.client.IDrawing;
-import mtr.mappings.ScreenMapper;
-import mtr.packet.PacketTrainDataGuiClient;
-import mtr.screen.PIDSConfigScreen;
-import mtr.screen.WidgetBetterCheckbox;
-import mtr.screen.WidgetBetterTextField;
-import net.minecraft.client.gui.DrawContext;
+import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongAVLTreeSet;
+import org.mtr.mapping.mapper.CheckboxWidgetExtension;
+import org.mtr.mapping.mapper.GraphicsHolder;
+import org.mtr.mapping.mapper.ScreenExtension;
+import org.mtr.mapping.mapper.TextFieldWidgetExtension;
+import org.mtr.mapping.tool.TextCase;
+import org.mtr.mod.client.IDrawing;
+import org.mtr.mod.screen.PIDSConfigScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
-public final class PidsXiamenConfigScreen extends ScreenMapper {
-
-    private static final Identifier OPTIONS_BACKGROUND =
-            new Identifier("textures/gui/options_background.png");
+public final class PidsXiamenConfigScreen extends ScreenExtension {
 
     private static final int ROW_H = 20;
 
@@ -31,7 +28,7 @@ public final class PidsXiamenConfigScreen extends ScreenMapper {
     private final BlockPos dataPos;
     private final BlockPos partnerPos;
 
-    private final Set<Long> platformIds = new HashSet<>();
+    private final LongAVLTreeSet filterIds = new LongAVLTreeSet();
 
     private final Set<Long> initialPlatforms = new HashSet<>();
     private int displayPage;
@@ -43,14 +40,14 @@ public final class PidsXiamenConfigScreen extends ScreenMapper {
 
     private int adCount;
 
-    private WidgetBetterCheckbox selectAll;
+    private CheckboxWidgetExtension selectAll;
 
-    private WidgetBetterCheckbox lineStripBox;
-    private ButtonWidget filterButton;
+    private CheckboxWidgetExtension lineStripBox;
+    private org.mtr.mapping.mapper.ButtonWidgetExtension filterButton;
     private ButtonWidget adsButton;
 
     private ButtonWidget adImageButton;
-    private WidgetBetterTextField pageInput;
+    private TextFieldWidgetExtension pageInput;
 
     private boolean hasStation;
 
@@ -65,7 +62,7 @@ public final class PidsXiamenConfigScreen extends ScreenMapper {
     private int adsY;
 
     public PidsXiamenConfigScreen(final BlockPos dataPos, final BlockPos partnerPos) {
-        super(tr("gui.mtrlte.pids_xiamen.config_title"));
+        super(new org.mtr.mapping.holder.MutableText(tr("gui.mtrlte.pids_xiamen.config_title")));
         this.dataPos = dataPos;
         this.partnerPos = partnerPos;
         readEntity();
@@ -82,10 +79,12 @@ public final class PidsXiamenConfigScreen extends ScreenMapper {
                     || !(client.world.getBlockEntity(this.dataPos) instanceof PidsXiamenBlockEntity pids)) {
                 return;
             }
-            final Set<Long> live = pids.getPlatformIds();
+            final LongAVLTreeSet live = pids.getPlatformIds();
             if (live != null) {
-                this.platformIds.addAll(live);
-                this.initialPlatforms.addAll(live);
+                this.filterIds.addAll(live);
+                for (final long id : live.toLongArray()) {
+                    this.initialPlatforms.add(Long.valueOf(id));
+                }
             }
             this.displayPage = Math.max(0, pids.getDisplayPage());
             this.initialPage = this.displayPage;
@@ -95,14 +94,15 @@ public final class PidsXiamenConfigScreen extends ScreenMapper {
         }
     }
 
-    private WidgetBetterCheckbox selectAll() {
+    private CheckboxWidgetExtension selectAll() {
         if (this.selectAll == null) {
-            this.selectAll = new WidgetBetterCheckbox(0, 0, 0, ROW_H,
-                    tr("gui.mtr.automatically_detect_nearby_platform"), checked -> {
-                        if (checked) {
-                            this.platformIds.clear();
-                        }
-                    });
+            this.selectAll = new CheckboxWidgetExtension(0, 0, 0, ROW_H, false, checked -> {
+                if (checked) {
+                    this.filterIds.clear();
+                }
+            });
+            this.selectAll.setMessage2(new org.mtr.mapping.holder.Text(
+                    tr("gui.mtr.automatically_detect_nearby_platform")));
         }
         return this.selectAll;
     }
@@ -119,18 +119,16 @@ public final class PidsXiamenConfigScreen extends ScreenMapper {
 
     private boolean hasStation() {
         try {
-            return mtr.data.RailwayData.getStation(mtr.client.ClientData.STATIONS,
-                    mtr.client.ClientData.DATA_CACHE, this.dataPos) != null;
+            return PidsXiamenRenderer.resolveStation(this.dataPos) != null;
         } catch (Throwable t) {
             return false;
         }
     }
 
     @Override
-    protected void init() {
-
+    protected void init2() {
         if (this.pageInput != null) {
-            this.displayPage = parsePage(this.pageInput.getText(), this.displayPage);
+            this.displayPage = parsePage(this.pageInput.getText2(), this.displayPage);
         }
 
         refreshAds();
@@ -142,8 +140,10 @@ public final class PidsXiamenConfigScreen extends ScreenMapper {
         this.stripY = -1;
         if (isLcdBlock()) {
             this.stripY = y;
-            this.lineStripBox = new WidgetBetterCheckbox(0, 0, 0, ROW_H,
-                    tr("gui.mtrlte.psd_lcd.line_strip"), checked -> PidsXiamenSettings.setLineStrip(checked));
+            this.lineStripBox = new CheckboxWidgetExtension(0, 0, 0, ROW_H, false,
+                    checked -> PidsXiamenSettings.setLineStrip(checked));
+            this.lineStripBox.setMessage2(new org.mtr.mapping.holder.Text(
+                    tr("gui.mtrlte.psd_lcd.line_strip")));
             this.lineStripBox.setChecked(PidsXiamenSettings.lineStrip());
             IDrawing.setPositionAndWidth(this.lineStripBox, this.colX, y, this.colW);
             this.addDrawableChild(this.lineStripBox);
@@ -151,20 +151,19 @@ public final class PidsXiamenConfigScreen extends ScreenMapper {
         }
 
         this.platformY = y;
-        final WidgetBetterCheckbox box = selectAll();
+        final CheckboxWidgetExtension box = selectAll();
         IDrawing.setPositionAndWidth(box, this.colX, y, this.colW);
-        box.setChecked(this.platformIds.isEmpty());
+        box.setChecked(this.filterIds.isEmpty());
         this.addDrawableChild(box);
         y += 30;
 
         this.hasStation = hasStation();
         this.filterY = y;
         this.filterButton = PIDSConfigScreen.getPlatformFilterButton(
-                this.dataPos, this.selectAll, this.platformIds, this);
+                new org.mtr.mapping.holder.BlockPos(this.dataPos), selectAll(), this.filterIds, this);
         if (this.filterButton != null) {
             IDrawing.setPositionAndWidth(this.filterButton, this.colX, y, this.colW);
-            this.filterButton.setMessage(tr("gui.mtrlte.pids_xiamen.pick_platforms"));
-
+            this.filterButton.setMessage2(new org.mtr.mapping.holder.Text(tr("gui.mtrlte.pids_xiamen.pick_platforms")));
             this.filterButton.active = this.hasStation;
             this.addDrawableChild(this.filterButton);
         }
@@ -176,9 +175,8 @@ public final class PidsXiamenConfigScreen extends ScreenMapper {
         }
 
         this.pageY = y;
-        this.pageInput = new WidgetBetterTextField(
-                WidgetBetterTextField.TextFieldFilter.POSITIVE_INTEGER, "1", 3);
-        this.pageInput.setText(String.valueOf(this.displayPage + 1));
+        this.pageInput = new TextFieldWidgetExtension(0, 0, 0, ROW_H, 3, TextCase.DEFAULT, "\\D", "1");
+        this.pageInput.setText2(String.valueOf(this.displayPage + 1));
         IDrawing.setPositionAndWidth(this.pageInput, this.colX + 96, y, 56);
         this.addDrawableChild(this.pageInput);
         y += 30;
@@ -197,6 +195,13 @@ public final class PidsXiamenConfigScreen extends ScreenMapper {
         final int fy = this.height - FOOTER_H;
         this.addDrawableChild(ButtonWidget.builder(tr("gui.done"), b -> close())
                 .dimensions(this.colX, fy, this.colW, ROW_H).build());
+    }
+
+    @Override
+    public void tick2() {
+        if (this.pageInput != null) {
+            this.pageInput.tick2();
+        }
     }
 
     private MutableText adsLabel() {
@@ -218,7 +223,6 @@ public final class PidsXiamenConfigScreen extends ScreenMapper {
         try {
             this.adCategories = pids.getAdCategories();
             this.adImage = pids.getAdImage();
-
             this.adCount = pids.getAds().size();
         } catch (Throwable t) {
             this.adCategories = new long[0];
@@ -294,13 +298,21 @@ public final class PidsXiamenConfigScreen extends ScreenMapper {
         }
     }
 
+    private Set<Long> currentPlatforms() {
+        final Set<Long> out = new HashSet<>();
+        for (final long id : this.filterIds.toLongArray()) {
+            out.add(Long.valueOf(id));
+        }
+        return out;
+    }
+
     private void sendToServer() {
         try {
-            if (this.selectAll != null && this.selectAll.isChecked()) {
-                this.platformIds.clear();
+            if (this.selectAll != null && this.selectAll.isChecked2()) {
+                this.filterIds.clear();
             }
             final int page = this.pageInput == null
-                    ? this.displayPage : parsePage(this.pageInput.getText(), this.displayPage);
+                    ? this.displayPage : parsePage(this.pageInput.getText2(), this.displayPage);
             final String[] messages;
             final boolean[] hideArrival;
             final var client = net.minecraft.client.MinecraftClient.getInstance();
@@ -310,7 +322,6 @@ public final class PidsXiamenConfigScreen extends ScreenMapper {
                 final int lines = Math.max(1, pids.getLinesPerArrival());
                 messages = new String[maxArrivals * lines];
                 for (int i = 0; i < messages.length; i++) {
-
                     messages[i] = readMessage(pids, i);
                 }
                 hideArrival = new boolean[maxArrivals];
@@ -321,48 +332,54 @@ public final class PidsXiamenConfigScreen extends ScreenMapper {
                 messages = new String[0];
                 hideArrival = new boolean[0];
             }
-            PacketTrainDataGuiClient.sendPIDSConfigC2S(this.dataPos, this.partnerPos,
-                    messages, hideArrival, this.platformIds, page);
+            PidsXiamenNet.sendConfig(this.dataPos, this.partnerPos,
+                    messages, hideArrival, this.filterIds.toLongArray(), page);
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] xiamen pids: could not send the config", t);
         }
     }
 
     @Override
-    public void render(final DrawContext context, final int mouseX, final int mouseY, final float delta) {
-        context.drawTexture(OPTIONS_BACKGROUND, 0, 0, 0, 0, this.width, this.height, 32, 32);
-        context.fillGradient(0, 0, this.width, this.height, 0xC0101010, 0xD0101010);
+    public void render(final GraphicsHolder graphicsHolder, final int mouseX, final int mouseY,
+                       final float delta) {
+        renderBackground(graphicsHolder);
 
-        context.drawTextWithShadow(this.textRenderer,
-                tr("gui.mtrlte.pids_xiamen.platforms", this.platformIds.size()),
-                this.colX, this.platformY - 12, 0xB0B0B0);
+        final int count = this.selectAll != null && this.selectAll.isChecked2() ? 0 : this.filterIds.size();
+        graphicsHolder.drawText(new org.mtr.mapping.holder.MutableText(
+                        tr("gui.mtrlte.pids_xiamen.platforms", count)),
+                this.colX, this.platformY - 12, 0xFFB0B0B0, false, GraphicsHolder.getDefaultLight());
         if (!this.hasStation) {
-            context.drawTextWithShadow(this.textRenderer,
-                    tr("gui.mtrlte.pids_xiamen.no_station"), this.colX, this.noStationY, 0xFF9D9D);
+            graphicsHolder.drawText(new org.mtr.mapping.holder.MutableText(
+                            tr("gui.mtrlte.pids_xiamen.no_station")),
+                    this.colX, this.noStationY, 0xFFFF9D9D, false, GraphicsHolder.getDefaultLight());
         }
-        context.drawTextWithShadow(this.textRenderer, tr("gui.mtrlte.pids_xiamen.display_page"),
-                this.colX, this.pageY + 6, 0xFFFFFF);
+        graphicsHolder.drawText(new org.mtr.mapping.holder.MutableText(
+                        tr("gui.mtrlte.pids_xiamen.display_page")),
+                this.colX, this.pageY + 6, 0xFFFFFFFF, false, GraphicsHolder.getDefaultLight());
 
-        super.render(context, mouseX, mouseY, delta);
+        super.render(graphicsHolder, mouseX, mouseY, delta);
 
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 24, 0xFFFFFF);
-        context.drawCenteredTextWithShadow(this.textRenderer,
-                tr("gui.mtrlte.pids_xiamen.hint"), this.width / 2, 40, 0x909090);
-        context.drawCenteredTextWithShadow(this.textRenderer, tr("hint.author"),
-                this.width / 2, this.height - 14, 0xB0B0B0);
+        graphicsHolder.drawCenteredText(new org.mtr.mapping.holder.MutableText(this.title.copy()),
+                this.width / 2, 24, 0xFFFFFFFF);
+        graphicsHolder.drawCenteredText(new org.mtr.mapping.holder.MutableText(
+                        tr("gui.mtrlte.pids_xiamen.hint")),
+                this.width / 2, 40, 0xFF909090);
+        graphicsHolder.drawCenteredText(new org.mtr.mapping.holder.MutableText(
+                        tr("hint.author")),
+                this.width / 2, this.height - 14, 0xFFB0B0B0);
     }
 
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen2() {
         return false;
     }
 
     @Override
-    public void close() {
+    public void onClose2() {
         final int page = this.pageInput == null
-                ? this.displayPage : parsePage(this.pageInput.getText(), this.displayPage);
+                ? this.displayPage : parsePage(this.pageInput.getText2(), this.displayPage);
         final boolean changed = page != this.initialPage
-                || !this.platformIds.equals(this.initialPlatforms);
+                || !currentPlatforms().equals(this.initialPlatforms);
         if (changed) {
             sendToServer();
         }

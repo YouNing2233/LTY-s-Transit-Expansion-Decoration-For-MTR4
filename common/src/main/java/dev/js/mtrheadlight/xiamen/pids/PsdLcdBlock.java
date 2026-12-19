@@ -1,10 +1,9 @@
 
 package dev.js.mtrheadlight.xiamen.pids;
 
+import com.mojang.serialization.MapCodec;
 import java.util.List;
 
-import mtr.block.IBlock;
-import mtr.mappings.BlockEntityMapper;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -32,6 +31,11 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class PsdLcdBlock extends HorizontalFacingBlock implements BlockEntityProvider {
+
+    @Override
+    protected MapCodec<? extends PsdLcdBlock> getCodec() {
+        return createCodec(PsdLcdBlock::new);
+    }
 
     public static final String ID = "psd_lcd_xiamen";
 
@@ -106,14 +110,14 @@ public class PsdLcdBlock extends HorizontalFacingBlock implements BlockEntityPro
     }
 
     @Override
-    public BlockEntityMapper createBlockEntity(final BlockPos pos, final BlockState state) {
+    public org.mtr.mapping.mapper.BlockEntityExtension createBlockEntity(final BlockPos pos, final BlockState state) {
         return new PsdLcdBlockEntity(pos, state);
     }
 
     @Override
     public ActionResult onUse(final BlockState state, final World world, final BlockPos pos,
                               final PlayerEntity player, final Hand hand, final BlockHitResult hit) {
-        if (player.isHolding(mtr.Items.BRUSH.get())) {
+        if (player.isHolding(org.mtr.mod.Items.BRUSH.get().data)) {
             if (world.isClient) {
                 return ActionResult.SUCCESS;
             }
@@ -139,6 +143,11 @@ public class PsdLcdBlock extends HorizontalFacingBlock implements BlockEntityPro
         return super.onUse(state, world, pos, player, hand, hit);
     }
 
+    private static Direction stateFacing(final BlockView world, final BlockPos pos) {
+        final BlockState state = world.getBlockState(pos);
+        return state.contains(FACING) ? state.get(FACING) : null;
+    }
+
     public static boolean isLcd(final BlockState state) {
         return state.getBlock() instanceof PsdLcdBlock;
     }
@@ -148,7 +157,7 @@ public class PsdLcdBlock extends HorizontalFacingBlock implements BlockEntityPro
     }
 
     public static BlockPos anchorOf(final BlockView world, final BlockPos pos) {
-        final Direction facing = IBlock.getStatePropertySafe(world, pos, FACING);
+        final Direction facing = stateFacing(world, pos);
         if (facing == null) {
             return pos;
         }
@@ -165,7 +174,7 @@ public class PsdLcdBlock extends HorizontalFacingBlock implements BlockEntityPro
     }
 
     public static int lengthOf(final BlockView world, final BlockPos anchor) {
-        final Direction facing = IBlock.getStatePropertySafe(world, anchor, FACING);
+        final Direction facing = stateFacing(world, anchor);
         if (facing == null) {
             return 1;
         }
@@ -185,7 +194,7 @@ public class PsdLcdBlock extends HorizontalFacingBlock implements BlockEntityPro
 
     public static int indexOf(final BlockView world, final BlockPos pos) {
         final BlockPos anchor = anchorOf(world, pos);
-        final Direction facing = IBlock.getStatePropertySafe(world, pos, FACING);
+        final Direction facing = stateFacing(world, pos);
         if (facing == null) {
             return 0;
         }
@@ -200,7 +209,7 @@ public class PsdLcdBlock extends HorizontalFacingBlock implements BlockEntityPro
     }
 
     public static BlockPos partnerOf(final BlockView world, final BlockPos anchor) {
-        final Direction facing = IBlock.getStatePropertySafe(world, anchor, FACING);
+        final Direction facing = stateFacing(world, anchor);
         if (facing == null) {
             return anchor;
         }
@@ -209,7 +218,7 @@ public class PsdLcdBlock extends HorizontalFacingBlock implements BlockEntityPro
     }
 
     public static List<BlockPos> run(final BlockView world, final BlockPos anchor) {
-        final Direction facing = IBlock.getStatePropertySafe(world, anchor, FACING);
+        final Direction facing = stateFacing(world, anchor);
         if (facing == null) {
             return List.of(anchor);
         }

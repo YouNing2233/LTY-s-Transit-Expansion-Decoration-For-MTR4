@@ -1,6 +1,7 @@
 package dev.js.mtrheadlight.xiamen;
 
 import org.mtr.mapping.holder.Block;
+import org.mtr.mapping.holder.Property;
 import org.mtr.mapping.holder.BlockPos;
 import org.mtr.mapping.holder.BlockState;
 import org.mtr.mapping.holder.BlockView;
@@ -51,14 +52,14 @@ public final class XiamenPlatformDoorType {
         }
 
         return withDoorType(state, PSD)
-                .with(DirectionHelper.FACING, facing)
-                .with(PlatformHelper.SIDE, Integer.valueOf(side));
+                .with(new Property<>(DirectionHelper.FACING.data), facing.data)
+                .with(new Property<>(PlatformHelper.SIDE.data), Integer.valueOf(side));
     }
 
     private static BlockState withDoorType(final BlockState state, final String name) {
         for (final PlatformHelper.EnumDoorType candidate : PlatformHelper.EnumDoorType.values()) {
             if (name.equalsIgnoreCase(candidate.name())) {
-                return state.with(PlatformHelper.DOOR_TYPE, candidate);
+                return state.with(new Property<>(PlatformHelper.DOOR_TYPE.data), candidate);
             }
         }
         return state;

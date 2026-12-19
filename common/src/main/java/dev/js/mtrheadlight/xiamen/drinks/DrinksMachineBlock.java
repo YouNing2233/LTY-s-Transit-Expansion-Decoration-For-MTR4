@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.drinks;
 
+import com.mojang.serialization.MapCodec;
 import java.util.List;
 
 import dev.js.mtrheadlight.bind.MtrBalance;
@@ -43,6 +44,11 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class DrinksMachineBlock extends HorizontalFacingBlock implements BlockEntityProvider {
+
+    @Override
+    protected MapCodec<? extends DrinksMachineBlock> getCodec() {
+        return createCodec(settings -> new DrinksMachineBlock(settings, this.top, this.tooltipKey, this.variant));
+    }
 
     public enum Variant {
 
@@ -305,7 +311,7 @@ public class DrinksMachineBlock extends HorizontalFacingBlock implements BlockEn
 
         final ItemStack held = player.getStackInHand(hand);
 
-        if (held.isOf(mtr.Items.BRUSH.get())) {
+        if (held.isOf(org.mtr.mod.Items.BRUSH.get().data)) {
             if (world.isClient) {
                 return ActionResult.SUCCESS;
             }

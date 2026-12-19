@@ -109,7 +109,7 @@ public final class PidsAdSetNet {
         if (!allowed) {
             player.sendMessage(Text.translatable("screen.mtrlte.pids_ad_set.denied"), false);
             send(player, server);
-            LteLog.LOGGER.info("[lte] xiamen pids ad set save refused for {}", player.getEntityName());
+            LteLog.LOGGER.info("[lte] xiamen pids ad set save refused for {}", player.getName().getString());
             return;
         }
         PidsAdSetState.get(server).set(set);

@@ -13,7 +13,7 @@ public final class WallSignClient implements ClientModInitializer {
     public void onInitializeClient() {
         try {
             BlockEntityRendererRegistry.register(WallSignObjects.entityType(),
-                    context -> new WallSignRenderer(context.getRenderDispatcher()));
+                    context -> new WallSignRenderer(new org.mtr.mapping.mapper.BlockEntityRenderer.Argument(context)));
             LteLog.LOGGER.info("[lte] wall sign renderer registered: {} (MTR's RenderStationNameTiled)",
                     WallSignRenderer.class.getName());
         } catch (Throwable t) {

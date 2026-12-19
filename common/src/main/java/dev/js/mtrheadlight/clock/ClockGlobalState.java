@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.clock;
 
+import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
@@ -30,7 +31,7 @@ public final class ClockGlobalState extends PersistentState {
             return new ClockGlobalState();
         }
         return overworld.getPersistentStateManager()
-                .getOrCreate(ClockGlobalState::new, ClockGlobalState::new, ID);
+                .getOrCreate(new PersistentState.Type<>(ClockGlobalState::new, ClockGlobalState::new, DataFixTypes.LEVEL), ID);
     }
 
     public ClockGlobalConfig get() {

@@ -5,7 +5,8 @@ import dev.js.mtrheadlight.client.RenderDistance;
 import dev.js.mtrheadlight.rawmodel.RawMesh;
 import dev.js.mtrheadlight.rawmodel.RawModelJson;
 import dev.js.mtrheadlight.rawmodel.RawModelRenderer;
-import mtr.block.BlockTicketBarrier;
+import org.mtr.mod.block.BlockTicketBarrier;
+import org.mtr.mod.data.TicketSystem;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -47,7 +48,11 @@ public class XiamenTicketGateRenderer implements BlockEntityRenderer<XiamenTicke
         final String modelName;
         final boolean side;
         if (state.getBlock() instanceof XiamenTicketGate gate) {
-            final boolean open = state.contains(BlockTicketBarrier.OPEN) && state.get(BlockTicketBarrier.OPEN).isOpen();
+            final org.mtr.mapping.holder.BlockState mappedState = new org.mtr.mapping.holder.BlockState(state);
+            final TicketSystem.EnumTicketBarrierOpen openValue = org.mtr.mod.block.IBlock.getStatePropertySafe(
+                    mappedState, new org.mtr.mapping.holder.Property<>(BlockTicketBarrier.OPEN.data));
+            final boolean open = openValue == TicketSystem.EnumTicketBarrierOpen.OPEN
+                    || openValue == TicketSystem.EnumTicketBarrierOpen.OPEN_CONCESSIONARY;
             modelName = gate.rawModel() + (open ? "_open" : "_closed");
             side = false;
         } else if (state.getBlock() instanceof XiamenTicketGateSide sideBlock) {

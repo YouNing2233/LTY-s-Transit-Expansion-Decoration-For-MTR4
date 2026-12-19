@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.psl;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
@@ -33,6 +34,11 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 public class PslBlock extends HorizontalFacingBlock implements BlockEntityProvider {
+
+    @Override
+    protected MapCodec<? extends PslBlock> getCodec() {
+        return createCodec(PslBlock::new);
+    }
 
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = Properties.DOUBLE_BLOCK_HALF;
@@ -124,7 +130,7 @@ public class PslBlock extends HorizontalFacingBlock implements BlockEntityProvid
         final boolean upper = state.get(HALF) == DoubleBlockHalf.UPPER;
         final BlockPos upperPos = upper ? pos : pos.up();
 
-        if (player.isHolding(mtr.Items.BRUSH.get())) {
+        if (player.isHolding(org.mtr.mod.Items.BRUSH.get().data)) {
             if (world.isClient) {
                 return ActionResult.SUCCESS;
             }

@@ -1,8 +1,8 @@
 
 package dev.js.mtrheadlight.xiamen.fangsu;
 
-import mtr.block.IBlock;
-import mtr.mappings.BlockEntityMapper;
+import com.mojang.serialization.MapCodec;
+import org.mtr.mod.block.IBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
@@ -37,6 +37,11 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class FangsuPsdEndDoorBlock extends HorizontalFacingBlock implements BlockEntityProvider {
+
+    @Override
+    protected MapCodec<? extends FangsuPsdEndDoorBlock> getCodec() {
+        return createCodec(settings -> new FangsuPsdEndDoorBlock(this.def));
+    }
 
     public static final BooleanProperty OPEN = BooleanProperty.of("open");
 
@@ -100,7 +105,8 @@ public class FangsuPsdEndDoorBlock extends HorizontalFacingBlock implements Bloc
 
     @Override
     public BlockState getPlacementState(final ItemPlacementContext ctx) {
-        if (!IBlock.isReplaceable(ctx, Direction.UP, 2)) {
+        if (!IBlock.isReplaceable(new org.mtr.mapping.holder.ItemPlacementContext(ctx),
+                org.mtr.mapping.holder.Direction.convert(Direction.UP), 2)) {
             return null;
         }
         return getDefaultState()
@@ -133,20 +139,22 @@ public class FangsuPsdEndDoorBlock extends HorizontalFacingBlock implements Bloc
     }
 
     @Override
-    public void onBreak(final World world, final BlockPos pos, final BlockState state,
-                        final PlayerEntity player) {
+    public BlockState onBreak(final World world, final BlockPos pos, final BlockState state,
+                              final PlayerEntity player) {
         if (!world.isClient && state.get(Properties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
             final BlockPos down = pos.down();
             final BlockState lower = world.getBlockState(down);
             if (lower.isOf(this) && lower.get(Properties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER) {
                 if (player == null || player.isCreative()) {
-                    IBlock.onBreakCreative(world, player, down);
+                    IBlock.onBreakCreative(new org.mtr.mapping.holder.World(world),
+                            player == null ? null : new org.mtr.mapping.holder.PlayerEntity(player),
+                            new org.mtr.mapping.holder.BlockPos(down));
                 } else {
                     world.breakBlock(down, true, player);
                 }
             }
         }
-        super.onBreak(world, pos, state, player);
+        return super.onBreak(world, pos, state, player);
     }
 
     @Override
@@ -203,13 +211,18 @@ public class FangsuPsdEndDoorBlock extends HorizontalFacingBlock implements Bloc
         }
     }
 
-    public static class FangsuPsdEndDoorEntity extends BlockEntityMapper {
+    public static class FangsuPsdEndDoorEntity extends org.mtr.mapping.mapper.BlockEntityExtension {
 
         private final FangsuPsdProgress animation = new FangsuPsdProgress();
 
         public FangsuPsdEndDoorEntity(final BlockPos pos, final BlockState state) {
-            super(FangsuPsdBlocks.endDoorEntityType(), pos,
-                    state == null ? Blocks.AIR.getDefaultState() : state);
+            this(new org.mtr.mapping.holder.BlockPos(pos),
+                    new org.mtr.mapping.holder.BlockState(state == null ? Blocks.AIR.getDefaultState() : state));
+        }
+
+        public FangsuPsdEndDoorEntity(final org.mtr.mapping.holder.BlockPos pos,
+                                      final org.mtr.mapping.holder.BlockState state) {
+            super(new org.mtr.mapping.holder.BlockEntityType<>(FangsuPsdBlocks.endDoorEntityType()), pos, state);
         }
 
         public float progress(final BlockState state, final long ticks, final float tickDelta) {
@@ -217,7 +230,7 @@ public class FangsuPsdEndDoorBlock extends HorizontalFacingBlock implements Bloc
         }
 
         @Override
-        public void writeCompoundTag(final net.minecraft.nbt.NbtCompound nbt) {
+        public void writeCompoundTag(final org.mtr.mapping.holder.CompoundTag nbt) {
 
         }
     }

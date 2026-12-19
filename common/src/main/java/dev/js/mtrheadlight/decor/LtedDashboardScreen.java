@@ -338,7 +338,8 @@ public final class LtedDashboardScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(final double mouseX, final double mouseY, final double amount) {
+    public boolean mouseScrolled(final double mouseX, final double mouseY, final double horizontalAmount, final double verticalAmount) {
+        final double amount = verticalAmount;
         if (this.maxScroll > 0) {
             final int before = this.scroll;
             this.scroll = Math.max(0, Math.min(this.maxScroll,
@@ -348,7 +349,7 @@ public final class LtedDashboardScreen extends Screen {
             }
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, amount);
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override

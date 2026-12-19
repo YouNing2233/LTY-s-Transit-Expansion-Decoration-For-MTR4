@@ -79,7 +79,7 @@ public class ExitSignBlock extends Block {
         if (hand != Hand.MAIN_HAND) {
             return ActionResult.PASS;
         }
-        if (!player.isHolding(mtr.Items.BRUSH.get())) {
+        if (!player.isHolding(org.mtr.mod.Items.BRUSH.get().data)) {
             return ActionResult.PASS;
         }
         if (!world.isClient) {

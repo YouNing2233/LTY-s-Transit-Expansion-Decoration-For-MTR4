@@ -2,37 +2,34 @@
 package dev.js.mtrheadlight.xiamen;
 
 import dev.js.mtrheadlight.client.RenderDistance;
-
-import mtr.block.BlockPSDAPGDoorBase;
-import mtr.render.RenderPSDAPGDoor;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
+import org.mtr.mapping.holder.Vector3d;
+import org.mtr.mapping.mapper.BlockEntityRenderer;
+import org.mtr.mapping.mapper.GraphicsHolder;
+import org.mtr.mod.render.RenderPSDAPGDoor;
 
-public class RenderPsdDoor extends RenderPSDAPGDoor<BlockPSDAPGDoorBase.TileEntityPSDAPGDoorBase>
+public class RenderPsdDoor extends RenderPSDAPGDoor<XiamenPsdBlocks.TileEntityXiamenPSDDoor>
         implements IXiamenTextureNamespace {
 
+    private static final int TYPE = 0;
+
+    public RenderPsdDoor(final BlockEntityRendererFactory.Context context) {
+        super(new BlockEntityRenderer.Argument(context), TYPE);
+    }
+
     @Override
-    public boolean rendersOutsideBoundingBox(final BlockPSDAPGDoorBase.TileEntityPSDAPGDoorBase entity) {
+    public boolean rendersOutsideBoundingBox2(final XiamenPsdBlocks.TileEntityXiamenPSDDoor entity) {
         return true;
     }
 
     @Override
-    public int getRenderDistance() {
+    public int getRenderDistance2() {
         return RenderDistance.blocks();
     }
 
     @Override
-    public boolean isInRenderDistance(final BlockPSDAPGDoorBase.TileEntityPSDAPGDoorBase entity, final net.minecraft.util.math.Vec3d cameraPos) {
-        return RenderDistance.inRange(entity, cameraPos);
-    }
-
-    private static final int TYPE = 0;
-
-    public RenderPsdDoor(BlockEntityRendererFactory.Context context) {
-
-        super(context.getRenderDispatcher(), TYPE);
+    public boolean isInRenderDistance(final XiamenPsdBlocks.TileEntityXiamenPSDDoor entity, final Vector3d cameraPos) {
+        return RenderDistance.inRange(entity, cameraPos.data);
     }
 
     @Override
@@ -41,17 +38,12 @@ public class RenderPsdDoor extends RenderPSDAPGDoor<BlockPSDAPGDoorBase.TileEnti
     }
 
     @Override
-    public void render(BlockPSDAPGDoorBase.TileEntityPSDAPGDoorBase entity, float tickDelta, MatrixStack matrices,
-                       VertexConsumerProvider vertexConsumers, int light, int overlay) {
-        final String variant = XiamenObjects.textureVariantOf(entity.getCachedState().getBlock());
-
+    public void render(final XiamenPsdBlocks.TileEntityXiamenPSDDoor entity, final float tickDelta,
+                       final GraphicsHolder graphicsHolder, final int light, final int overlay) {
+        final net.minecraft.block.BlockState state = entity.getCachedState2().data;
+        final String variant = XiamenObjects.textureVariantOf(state.getBlock());
         XiamenTextures.withVariant(variant,
-                XiamenDoorLights.colorFor(entity.getCachedState().getBlock(), entity.getPos()),
-                () -> this.drawInMtr(entity, tickDelta, matrices, vertexConsumers, light, overlay));
-    }
-
-    private void drawInMtr(BlockPSDAPGDoorBase.TileEntityPSDAPGDoorBase entity, float tickDelta,
-                           MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
-        super.render(entity, tickDelta, matrices, vertexConsumers, light, overlay);
+                XiamenDoorLights.colorFor(state.getBlock(), entity.getPos()),
+                () -> super.render(entity, tickDelta, graphicsHolder, light, overlay));
     }
 }

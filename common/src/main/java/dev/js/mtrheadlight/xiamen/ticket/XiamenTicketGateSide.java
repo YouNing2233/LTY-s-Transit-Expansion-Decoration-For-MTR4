@@ -1,7 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.ticket;
 
-import mtr.block.IBlock;
+import org.mtr.mod.block.IBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockState;
@@ -64,13 +64,15 @@ public class XiamenTicketGateSide extends Block implements BlockEntityProvider {
     @Override
     public VoxelShape getOutlineShape(final BlockState state, final BlockView world, final BlockPos pos,
                                       final ShapeContext context) {
-        return IBlock.getVoxelShapeByDirection(CABINET_X1, 0.0D, 0.0D, 16.0D, OUTLINE_TOP, 16.0D, state.get(FACING));
+        return IBlock.getVoxelShapeByDirection(CABINET_X1, 0.0D, 0.0D, 16.0D, OUTLINE_TOP, 16.0D,
+                org.mtr.mapping.holder.Direction.convert(state.get(FACING))).data;
     }
 
     @Override
     public VoxelShape getCollisionShape(final BlockState state, final BlockView world, final BlockPos pos,
                                         final ShapeContext context) {
-        return IBlock.getVoxelShapeByDirection(CABINET_X1, 0.0D, 0.0D, 16.0D, COLLISION_TOP, 16.0D, state.get(FACING));
+        return IBlock.getVoxelShapeByDirection(CABINET_X1, 0.0D, 0.0D, 16.0D, COLLISION_TOP, 16.0D,
+                org.mtr.mapping.holder.Direction.convert(state.get(FACING))).data;
     }
 
     @Override

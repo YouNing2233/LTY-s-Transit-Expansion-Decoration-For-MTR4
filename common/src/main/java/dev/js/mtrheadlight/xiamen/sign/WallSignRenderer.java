@@ -2,26 +2,23 @@
 package dev.js.mtrheadlight.xiamen.sign;
 
 import dev.js.mtrheadlight.LteLog;
-
-import mtr.render.RenderStationNameTiled;
 import net.minecraft.block.BlockState;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
-import net.minecraft.client.util.math.MatrixStack;
+import org.mtr.mapping.mapper.BlockEntityRenderer;
+import org.mtr.mapping.mapper.GraphicsHolder;
+import org.mtr.mod.render.RenderStationNameTiled;
 
 public class WallSignRenderer extends RenderStationNameTiled<WallSignBlockEntity> {
 
-    public WallSignRenderer(final BlockEntityRenderDispatcher dispatcher) {
-
-        super(dispatcher, true);
+    public WallSignRenderer(final BlockEntityRenderer.Argument argument) {
+        super(argument, true);
     }
 
     @Override
-    public void render(final WallSignBlockEntity entity, final float tickDelta, final MatrixStack matrices,
-                       final VertexConsumerProvider vertexConsumers, final int light, final int overlay) {
+    public void render(final WallSignBlockEntity entity, final float tickDelta, final GraphicsHolder graphicsHolder,
+                       final int light, final int overlay) {
         WallSignLogos.push(brandOf(entity));
         try {
-            super.render(entity, tickDelta, matrices, vertexConsumers, light, overlay);
+            super.render(entity, tickDelta, graphicsHolder, light, overlay);
         } finally {
             WallSignLogos.pop();
         }

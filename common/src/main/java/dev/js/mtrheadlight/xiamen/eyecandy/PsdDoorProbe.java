@@ -5,8 +5,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-import mtr.block.BlockPSDAPGDoorBase;
-import mtr.block.BlockPSDAPGDoorBase.TileEntityPSDAPGDoorBase;
+import org.mtr.mod.block.BlockPSDAPGDoorBase;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.state.property.Property;
@@ -100,8 +99,8 @@ public final class PsdDoorProbe {
 
         if (state.getBlock() instanceof BlockPSDAPGDoorBase) {
             final BlockEntity entity = world.getBlockEntity(pos);
-            if (entity instanceof TileEntityPSDAPGDoorBase door) {
-                return Integer.valueOf(door.getOpenValue());
+            if (entity instanceof BlockPSDAPGDoorBase.BlockEntityBase door) {
+                return Integer.valueOf((int) Math.round(door.getDoorValue()));
             }
             return Integer.valueOf(0);
         }

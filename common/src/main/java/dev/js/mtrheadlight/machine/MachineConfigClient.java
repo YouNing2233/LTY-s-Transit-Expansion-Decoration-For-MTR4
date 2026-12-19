@@ -46,18 +46,14 @@ public final class MachineConfigClient {
     private static List<RouteChoice> routeChoices(final BlockPos pos) {
         final Map<Integer, RouteChoice> choices = new LinkedHashMap<>();
         try {
-            final long platformId = mtr.data.RailwayData.getClosePlatformId(
-                    mtr.client.ClientData.PLATFORMS, mtr.client.ClientData.DATA_CACHE, pos, 5, 3, 3);
-            final mtr.data.Station station = platformId == 0L ? null
-                    : mtr.client.ClientData.DATA_CACHE.platformIdToStation.get(platformId);
+            final long platformId = dev.js.mtrheadlight.bind.Mtr4Client.closePlatformId(pos, 3, 3);
+            final org.mtr.core.data.Station station = platformId == 0L ? null
+                    : dev.js.mtrheadlight.bind.Mtr4Client.stationOfPlatform(platformId);
             if (station != null) {
-                final var routes = mtr.client.ClientData.DATA_CACHE.stationIdToRoutes.get(station.id);
-                if (routes != null) {
-                    for (final var tuple : routes.values()) {
-                        final int rgb = tuple.color & 0xFFFFFF;
-                        if (rgb != 0) {
-                            choices.putIfAbsent(rgb, new RouteChoice(rgb, tuple.name));
-                        }
+                for (final org.mtr.core.data.Route route : dev.js.mtrheadlight.bind.Mtr4Client.routesOfStation(station)) {
+                    final int rgb = route.getColor() & 0xFFFFFF;
+                    if (rgb != 0) {
+                        choices.putIfAbsent(rgb, new RouteChoice(rgb, route.getName()));
                     }
                 }
             }
@@ -66,10 +62,13 @@ public final class MachineConfigClient {
         }
         if (choices.isEmpty()) {
             try {
-                for (final mtr.data.Route route : mtr.client.ClientData.ROUTES) {
-                    final int rgb = route.color & 0xFFFFFF;
-                    if (rgb != 0) {
-                        choices.putIfAbsent(rgb, new RouteChoice(rgb, route.name));
+                final org.mtr.mod.client.MinecraftClientData data = dev.js.mtrheadlight.bind.Mtr4Client.data();
+                if (data != null) {
+                    for (final org.mtr.core.data.Route route : data.routes.toArray(new org.mtr.core.data.Route[0])) {
+                        final int rgb = route.getColor() & 0xFFFFFF;
+                        if (rgb != 0) {
+                            choices.putIfAbsent(rgb, new RouteChoice(rgb, route.getName()));
+                        }
                     }
                 }
             } catch (final Throwable ignored) {

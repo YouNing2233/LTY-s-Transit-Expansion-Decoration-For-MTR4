@@ -1,10 +1,10 @@
 
 package dev.js.mtrheadlight.xiamen.fangsu;
 
+import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.List;
 
-import mtr.mappings.BlockEntityMapper;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
@@ -38,6 +38,11 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class FangsuPsdGlassBlock extends HorizontalFacingBlock implements BlockEntityProvider {
+
+    @Override
+    protected MapCodec<? extends FangsuPsdGlassBlock> getCodec() {
+        return createCodec(settings -> new FangsuPsdGlassBlock(this.def));
+    }
 
     public static final IntProperty FORM_LEFT = IntProperty.of("form_left", 0, 3);
 
@@ -387,15 +392,20 @@ public class FangsuPsdGlassBlock extends HorizontalFacingBlock implements BlockE
         return new FangsuPsdGlassEntity(pos, state);
     }
 
-    public static class FangsuPsdGlassEntity extends BlockEntityMapper {
+    public static class FangsuPsdGlassEntity extends org.mtr.mapping.mapper.BlockEntityExtension {
 
         public FangsuPsdGlassEntity(final BlockPos pos, final BlockState state) {
-            super(FangsuPsdBlocks.glassEntityType(), pos,
-                    state == null ? Blocks.AIR.getDefaultState() : state);
+            this(new org.mtr.mapping.holder.BlockPos(pos),
+                    new org.mtr.mapping.holder.BlockState(state == null ? Blocks.AIR.getDefaultState() : state));
+        }
+
+        public FangsuPsdGlassEntity(final org.mtr.mapping.holder.BlockPos pos,
+                                    final org.mtr.mapping.holder.BlockState state) {
+            super(new org.mtr.mapping.holder.BlockEntityType<>(FangsuPsdBlocks.glassEntityType()), pos, state);
         }
 
         @Override
-        public void writeCompoundTag(final net.minecraft.nbt.NbtCompound nbt) {
+        public void writeCompoundTag(final org.mtr.mapping.holder.CompoundTag nbt) {
 
         }
     }

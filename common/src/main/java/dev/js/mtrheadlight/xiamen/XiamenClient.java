@@ -29,7 +29,8 @@ public final class XiamenClient implements ClientModInitializer {
         try {
             BlockEntityRendererRegistry.register(XiamenObjects.psdTopEntityType(), context ->
                     (BlockEntityRenderer<XiamenPsdBlocks.TileEntityXiamenPSDTop>) (Object)
-                            new XiamenPsdTopRenderer(context.getRenderDispatcher()));
+                            new XiamenPsdTopRenderer(
+                                    new org.mtr.mapping.mapper.BlockEntityRenderer.Argument(context)));
         } catch (Throwable t) {
             LteLog.LOGGER.error("[lte] could not register the xiamen psd top renderer", t);
         }
@@ -47,7 +48,8 @@ public final class XiamenClient implements ClientModInitializer {
         try {
             BlockEntityRendererRegistry.register(XiamenObjects.apgGlassEntityType(), context ->
                     (BlockEntityRenderer<XiamenPsdBlocks.TileEntityXiamenAPGGlass>) (Object)
-                            new XiamenApgGlassRenderer(context.getRenderDispatcher()));
+                            new XiamenApgGlassRenderer(
+                                    new org.mtr.mapping.mapper.BlockEntityRenderer.Argument(context)));
             LteLog.LOGGER.info("[lte] xiamen apg glass route map renderer registered: {}",
                     XiamenApgGlassRenderer.class.getName());
         } catch (Throwable t) {

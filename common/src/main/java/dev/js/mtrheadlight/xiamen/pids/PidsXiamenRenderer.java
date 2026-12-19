@@ -15,24 +15,17 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 import dev.js.mtrheadlight.LteLog;
+import dev.js.mtrheadlight.bind.Mtr4Client;
 import dev.js.mtrheadlight.bind.PidsStationResolver;
-import mtr.MTRClient;
-import mtr.client.ClientData;
-import mtr.data.Platform;
-import mtr.data.RailwayData;
-import mtr.data.Route;
-import mtr.data.ScheduleEntry;
-import mtr.data.Station;
-import mtr.data.TrainClient;
-import mtr.mappings.BlockEntityRendererMapper;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
-import mtr.render.MoreRenderLayers;
 import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.state.property.Property;
@@ -42,8 +35,17 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.world.World;
+import org.mtr.core.data.Platform;
+import org.mtr.core.data.Route;
+import org.mtr.core.data.Station;
+import org.mtr.core.operation.ArrivalResponse;
+import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongAVLTreeSet;
+import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongArrayList;
+import org.mtr.mod.client.MinecraftClientData;
+import org.mtr.mod.data.ArrivalsCacheClient;
+import org.mtr.mod.render.MoreRenderLayers;
 
-public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBlockEntity> {
+public class PidsXiamenRenderer implements BlockEntityRenderer<PidsXiamenBlockEntity> {
 
     @Override
     public boolean isInRenderDistance(final PidsXiamenBlockEntity entity, final net.minecraft.util.math.Vec3d cameraPos) {
@@ -66,7 +68,10 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
     }
 
     public PidsXiamenRenderer(final BlockEntityRendererFactory.Context context) {
-        super(context.getRenderDispatcher());
+    }
+
+    static RenderLayer lightLayer(final Identifier id, final boolean emissive) {
+        return MoreRenderLayers.getLight(new org.mtr.mapping.holder.Identifier(id), emissive).data;
     }
 
     @Override
@@ -119,13 +124,13 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
         final PidsXiamenBlock.Kind kind = block.kind();
         final boolean partner = world.getBlockState(pos.offset(facing)).getBlock() instanceof PidsXiamenBlock;
 
-        final List<ScheduleEntry> schedules = schedulesFor(entity, pos);
-        final long gameTick = (long) MTRClient.getGameTick();
+        final List<ArrivalEntry> schedules = schedulesFor(entity, pos);
+        final long gameTick = countTick();
 
         final List<PidsXiamenAds.Ad> ads = PidsXiamenSettings.applyAdOverride(entity.getAds(), entity.hasOwnAdSelection());
 
         final int cars = kind == PidsXiamenBlock.Kind.METRO
-                ? consistOf(resolveStation(pos), schedules.isEmpty() ? 0L : schedules.get(0).routeId)
+                ? consistOf(schedules.isEmpty() ? null : schedules.get(0))
                 : 0;
         final Screen screen = new Screen(kind, schedules, entity.getDisplayPage(),
                 slideOf(client.textRenderer, kind, gameTick, entity.getAdvertisementIndex(), ads),
@@ -161,7 +166,7 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
             applyScreenTransform(matrices, screenFacing, cellDx, cellDz);
 
             step("base", () -> drawQuad(matrices,
-                    vertexConsumers.getBuffer(MoreRenderLayers.getLight(kind.screenTexture(), false)),
+                    vertexConsumers.getBuffer(lightLayer(kind.screenTexture(), false)),
                     0.0F, 0.0F, PidsXiamenLayout.SCREEN_WIDTH, PidsXiamenLayout.SCREEN_HEIGHT));
 
             step("consist", () -> renderConsist(matrices, vertexConsumers, screen));
@@ -263,7 +268,7 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
         try {
             matrices.translate(0.0F, 0.0F, -CONSIST_LAYER_BLOCKS * PidsXiamenLayout.SCREEN_SCALE_DIVISOR);
 
-            drawQuad(matrices, vertexConsumers.getBuffer(MoreRenderLayers.getLight(id, true)),
+            drawQuad(matrices, vertexConsumers.getBuffer(lightLayer(id, true)),
                     strip[0], strip[1], strip[2], strip[3]);
         } finally {
             matrices.pop();
@@ -339,8 +344,8 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
             final PidsXiamenLayout.Rect card = row.card();
             final PidsXiamenColumns.Columns cols = PidsXiamenColumns.of(
                     card.x0() + row.labelXInset(), labelW, rowGlyph, card.x1() - gap);
-            final ScheduleEntry entry = entryAt(screen, i);
-            final Route route = entry == null ? null : ClientData.DATA_CACHE.routeIdMap.get(entry.routeId);
+            final ArrivalEntry entry = entryAt(screen, i);
+            final Route route = entry == null ? null : Mtr4Client.routeById(entry.routeId());
 
             if (entry == null || route == null) {
                 continue;
@@ -371,14 +376,14 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
         for (int i = 0; i < rows.length; i++) {
             final PidsXiamenLayout.BrtRow row = rows[i];
             final PidsXiamenLayout.Rect card = row.card();
-            final ScheduleEntry entry = entryAt(screen, i);
-            final Route route = entry == null ? null : ClientData.DATA_CACHE.routeIdMap.get(entry.routeId);
+            final ArrivalEntry entry = entryAt(screen, i);
+            final Route route = entry == null ? null : Mtr4Client.routeById(entry.routeId());
             if (entry == null || route == null) {
                 continue;
             }
 
             final String destination = destinations(route, entry)[0];
-            final String routeName = firstPart(route.name);
+            final String routeName = firstPart(route.getName());
             final Countdown countdown = countdown(entry);
 
             drawFlow(matrices, textRenderer, immediate, card, row.padRatio(), row.gapRatio(),
@@ -422,10 +427,10 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
     }
 
     private static int routeColor(final Route route) {
-        if (route == null || (route.color & 0xFFFFFF) == 0) {
+        if (route == null || (route.getColor() & 0xFFFFFF) == 0) {
             return PidsXiamenLayout.COLOR_WHITE;
         }
-        return 0xFF000000 | (route.color & 0xFFFFFF);
+        return 0xFF000000 | (route.getColor() & 0xFFFFFF);
     }
 
     private Line countLine(final PidsXiamenLayout.TextStyle count, final PidsXiamenLayout.TextStyle unit,
@@ -525,8 +530,7 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
             }
         }
         drawQuad(matrices,
-                vertexConsumers.getBuffer(MoreRenderLayers.getLight(
-
+                vertexConsumers.getBuffer(lightLayer(
                         AdAnimations.frameOf(ad.image(), Math.max(0L, slide.tick()) * 50L), false)),
                 box.x0() + (box.w() - width) * 0.5F,
                 box.y0() + (box.h() - height) * 0.5F,
@@ -663,7 +667,17 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
         };
     }
 
-    private record Screen(PidsXiamenBlock.Kind kind, List<ScheduleEntry> schedules, int displayPage,
+    public record ArrivalEntry(long routeId, long platformId, long arrivalMillis, String destination,
+                               String routeName, int routeColor, int carCount, long departureIndex,
+                               boolean terminating) implements Comparable<ArrivalEntry> {
+
+        @Override
+        public int compareTo(final ArrivalEntry other) {
+            return Long.compare(this.arrivalMillis, other.arrivalMillis);
+        }
+    }
+
+    private record Screen(PidsXiamenBlock.Kind kind, List<ArrivalEntry> schedules, int displayPage,
                           Slide slide, long gameTick, String clock, String dateIso, String dateBrt,
                           int cars) {
     }
@@ -671,17 +685,19 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
     record Countdown(String number, String unit) {
     }
 
-    static Countdown countdown(final ScheduleEntry entry) {
+    static Countdown countdown(final ArrivalEntry entry) {
         return countdown(entry, false);
     }
 
-    static Countdown countdown(final ScheduleEntry entry, final boolean psdLcd) {
-        final long remainingSeconds = (entry.arrivalMillis - System.currentTimeMillis()) / 1000L;
+    static Countdown countdown(final ArrivalEntry entry, final boolean psdLcd) {
+        if (entry == null) {
+            return new Countdown("", "");
+        }
+        final long remainingSeconds = (entry.arrivalMillis() - System.currentTimeMillis()) / 1000L;
         final ArrivalCountdown.State state =
                 ArrivalCountdown.state(remainingSeconds, PidsXiamenSettings.arriving());
         final String stateKey = ArrivalCountdown.stateKey(state, psdLcd);
         if (stateKey != null) {
-
             return new Countdown(Text.translatable(stateKey).getString(), "");
         }
         final String unitKey = ArrivalCountdown.unitKey(state);
@@ -689,16 +705,16 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
                 unitKey == null ? "" : Text.translatable(unitKey).getString());
     }
 
-    private static ScheduleEntry entryAt(final Screen screen, final int row) {
+    private static ArrivalEntry entryAt(final Screen screen, final int row) {
         final int index = row + screen.displayPage()
                 * PidsXiamenLayout.rowsOf(screen.kind() == PidsXiamenBlock.Kind.BRT);
         return index >= 0 && index < screen.schedules().size() ? screen.schedules().get(index) : null;
     }
 
-    static String[] destinations(final Route route, final ScheduleEntry entry) {
+    static String[] destinations(final Route route, final ArrivalEntry entry) {
         try {
-            final String[] parts = ClientData.DATA_CACHE
-                    .getFormattedRouteDestination(route, entry.currentStationIndex, "").split("\\|", -1);
+            final String destination = entry == null || entry.destination() == null ? "" : entry.destination();
+            final String[] parts = destination.split("\\|", -1);
             final String first = firstPart(parts.length > 0 ? parts[0] : "");
             final String second = parts.length > 1 ? firstPart(parts[1]) : "";
             return new String[]{first, second};
@@ -718,18 +734,29 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
 
     static Station resolveStation(final BlockPos pos) {
         try {
-            return PidsStationResolver.resolve(ClientData.STATIONS, ClientData.DATA_CACHE, pos).station();
+            final MinecraftClientData data = Mtr4Client.data();
+            if (data == null) {
+                return null;
+            }
+            final Set<Station> stations = new HashSet<>();
+            for (final Station station : data.stations.toArray(new Station[0])) {
+                if (station != null) {
+                    stations.add(station);
+                }
+            }
+            final PidsStationResolver.Result result = PidsStationResolver.resolve(stations, pos);
+            return result == null ? null : result.station();
         } catch (Throwable t) {
             return null;
         }
     }
 
-    private record SchedulesCache(long at, List<ScheduleEntry> list) {
+    private record SchedulesCache(long at, List<ArrivalEntry> list) {
     }
 
     private static final java.util.Map<Long, SchedulesCache> SCHEDULES = new java.util.HashMap<>();
 
-    static List<ScheduleEntry> schedulesFor(final PidsXiamenBlockEntity entity, final BlockPos pos) {
+    static List<ArrivalEntry> schedulesFor(final PidsXiamenBlockEntity entity, final BlockPos pos) {
         final long now = System.currentTimeMillis();
         final long id = pos.asLong();
         final SchedulesCache hit = SCHEDULES.get(id);
@@ -737,8 +764,8 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
             return hit.list;
         }
         final Station station = resolveStation(pos);
-        final List<ScheduleEntry> list = station == null ? Collections.emptyList()
-                : getSchedules(entity, station, pos, new HashMap<>());
+        final List<ArrivalEntry> list = station == null ? Collections.emptyList()
+                : getSchedules(entity, station, pos);
         if (SCHEDULES.size() > 256) {
             SCHEDULES.clear();
         }
@@ -748,36 +775,9 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
 
     private static boolean carsWarned;
 
-    private static int consistOf(final Station station, final long routeId) {
-        try {
-            int atStationAny = 0;
-            int onRouteAny = 0;
-            for (final TrainClient train : ClientData.TRAINS) {
-                if (train == null || train.trainCars <= 0) {
-                    continue;
-                }
-                final Route route = train.getThisRoute();
-                final boolean onRoute = routeId > 0L && route != null && route.id == routeId;
-                if (onRoute && train.trainCars > onRouteAny) {
-                    onRouteAny = train.trainCars;
-                }
-                if (station == null || train.getThisStation() == null
-                        || train.getThisStation().id != station.id) {
-                    continue;
-                }
-                if (onRoute) {
-                    return train.trainCars;
-                }
-                atStationAny = Math.max(atStationAny, train.trainCars);
-            }
-            if (atStationAny > 0) {
-                return atStationAny;
-            }
-            if (onRouteAny > 0) {
-                return onRouteAny;
-            }
-        } catch (final Throwable t) {
-
+    private static int consistOf(final ArrivalEntry entry) {
+        if (entry != null && entry.carCount() > 0) {
+            return entry.carCount();
         }
         if (!carsWarned) {
             carsWarned = true;
@@ -787,47 +787,82 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
         return 0;
     }
 
-    static List<ScheduleEntry> getSchedules(final PidsXiamenBlockEntity entity, final Station station,
-                                                    final BlockPos pos, final Map<Long, String> platformIdToName) {
-        final Map<Long, Platform> stationIdToPlatforms =
-                ClientData.DATA_CACHE.requestStationIdToPlatforms(station.id);
-        if (stationIdToPlatforms == null || stationIdToPlatforms.isEmpty()) {
+    static List<ArrivalEntry> getSchedules(final PidsXiamenBlockEntity entity, final Station station,
+                                           final BlockPos pos) {
+        if (station == null) {
+            return Collections.emptyList();
+        }
+        final LongArrayList stationPlatformIds = new LongArrayList();
+        try {
+            for (final Platform platform : station.savedRails.toArray(new Platform[0])) {
+                if (platform != null) {
+                    stationPlatformIds.add(platform.getId());
+                }
+            }
+        } catch (final Throwable ignored) {
+
+        }
+        if (stationPlatformIds.isEmpty()) {
             return Collections.emptyList();
         }
 
-        final Set<Long> configured = entity.getPlatformIds();
-        final Set<Long> targets;
+        final LongArrayList targets = new LongArrayList();
+        final LongAVLTreeSet configured = entity.getPlatformIds();
         if (configured == null || configured.isEmpty()) {
-            final long close = RailwayData.getClosePlatformId(
-                    new HashSet<>(stationIdToPlatforms.values()), ClientData.DATA_CACHE, pos);
-            targets = close == 0L ? Collections.emptySet() : Collections.singleton(close);
+            final long close = Mtr4Client.closePlatformId(pos);
+            if (close != 0L && stationPlatformIds.contains(close)) {
+                targets.add(close);
+            }
         } else {
-            targets = configured;
-        }
-
-        final Set<ScheduleEntry> entries = new HashSet<>();
-        for (final Platform platform : stationIdToPlatforms.values()) {
-            if (!targets.contains(platform.id)) {
-                continue;
-            }
-            final Set<ScheduleEntry> platformEntries = ClientData.SCHEDULES_FOR_PLATFORM.get(platform.id);
-            if (platformEntries == null) {
-                continue;
-            }
-            for (final ScheduleEntry entry : platformEntries) {
-                final Route route = ClientData.DATA_CACHE.routeIdMap.get(entry.routeId);
-                if (route != null && entry.currentStationIndex < route.platformIds.size() - 1) {
-                    entries.add(entry);
-                    platformIdToName.put(platform.id, platform.name);
+            for (final long platformId : stationPlatformIds.toLongArray()) {
+                if (configured.contains(platformId)) {
+                    targets.add(platformId);
                 }
             }
+        }
+        if (targets.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        final List<ArrivalEntry> entries = new ArrayList<>();
+        try {
+            final java.util.List<ArrivalResponse> responses =
+                    ArrivalsCacheClient.INSTANCE.requestArrivals(targets);
+            if (responses == null || responses.isEmpty()) {
+                return Collections.emptyList();
+            }
+            final Set<String> seen = new HashSet<>();
+            for (final ArrivalResponse response : responses) {
+                if (response == null || !targets.contains(response.getPlatformId())) {
+                    continue;
+                }
+                if (response.getIsTerminating()) {
+                    continue;
+                }
+                final ArrivalEntry item = new ArrivalEntry(
+                        response.getRouteId(),
+                        response.getPlatformId(),
+                        response.getArrival(),
+                        response.getDestination(),
+                        response.getRouteName(),
+                        response.getRouteColor(),
+                        response.getCarCount(),
+                        response.getDepartureIndex(),
+                        response.getIsTerminating());
+                final String key = item.routeId() + "|" + item.platformId() + "|" + item.arrivalMillis()
+                        + "|" + item.destination();
+                if (seen.add(key)) {
+                    entries.add(item);
+                }
+            }
+        } catch (final Throwable ignored) {
+
         }
         if (entries.isEmpty()) {
             return Collections.emptyList();
         }
-        final List<ScheduleEntry> sorted = new ArrayList<>(entries);
-        Collections.sort(sorted);
-        return sorted;
+        Collections.sort(entries);
+        return entries;
     }
 
     static String formatTime(final World world) {
@@ -862,9 +897,13 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
                 date.getMonthValue(), date.getDayOfMonth(), weekday).getString();
     }
 
+    private static long countTick() {
+        return System.currentTimeMillis() / 50L;
+    }
+
     private static void countDraw(final BlockPos pos, final PidsXiamenBlock.Kind kind,
                                   final Direction facing, final boolean partner) {
-        final long tick = (long) MTRClient.getGameTick();
+        final long tick = countTick();
         if (tick != countedTick) {
             countedTick = tick;
             DRAWN_THIS_TICK.clear();
@@ -906,7 +945,9 @@ public class PidsXiamenRenderer extends BlockEntityRendererMapper<PidsXiamenBloc
 
         static Direction of(final World world, final BlockPos pos) {
             try {
-                return mtr.block.IBlock.getStatePropertySafe(world, pos, FACING);
+                final BlockState state = world.getBlockState(pos);
+                final Property<Direction> property = HorizontalFacingBlock.FACING;
+                return state.contains(property) ? state.get(property) : null;
             } catch (Throwable t) {
                 return null;
             }
