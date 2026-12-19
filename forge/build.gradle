@@ -82,3 +82,86 @@ processResources {
         expand "version": project.version
     }
 }
+
+def patchForgeRefmap = tasks.register("patchForgeRefmap") {
+    dependsOn tasks.named("remapJar")
+    outputs.upToDateWhen { false }
+    doLast {
+        def jarFile = tasks.named("remapJar").get().archiveFile.get().asFile
+        def mappingsFile = loom.mappingConfiguration.tinyMappingsWithSrg
+        println "patchForgeRefmap mappings: " + mappingsFile
+        def lines = java.nio.file.Files.readAllLines(mappingsFile, java.nio.charset.StandardCharsets.UTF_8)
+        def header = lines[0].split("\t")
+        if (header.length < 4 || header[0] != "tiny" || header[1] != "2") {
+            throw new GradleException("Unsupported mappings header: " + lines[0])
+        }
+        def namespaces = header[3..-1].toList()
+        println "patchForgeRefmap namespaces: " + namespaces
+        int iNamed = namespaces.indexOf("named")
+        int iSrg = namespaces.indexOf("srg")
+        if (iNamed < 0 || iSrg < 0) {
+            throw new GradleException("Missing named or srg namespace in " + namespaces)
+        }
+        def classMap = [:]
+        def doItemPickSrg = null
+        def currentNamed = null
+        for (int i = 1; i < lines.size(); i++) {
+            def line = lines[i]
+            if (line.startsWith("c\t")) {
+                def parts = line.split("\t")
+                currentNamed = parts[1 + iNamed]
+                classMap[currentNamed] = parts[1 + iSrg]
+            } else if (currentNamed == "net/minecraft/client/MinecraftClient" && line.startsWith("\tm\t")) {
+                def parts = line.split("\t")
+                if (parts[2] == "()V" && parts[3 + iNamed] == "doItemPick") {
+                    doItemPickSrg = parts[3 + iSrg]
+                }
+            }
+        }
+        def pickOwner = classMap["net/minecraft/client/MinecraftClient"]
+        def identifierOwner = classMap["net/minecraft/util/Identifier"]
+        if (pickOwner == null || identifierOwner == null || doItemPickSrg == null) {
+            throw new GradleException("Unable to resolve mixin targets: " + pickOwner + " " + identifierOwner + " " + doItemPickSrg)
+        }
+        def doItemPickTarget = "L" + pickOwner + ";" + doItemPickSrg + "()V"
+        def identifierKey = "Lnet/minecraft/util/Identifier;<init>(Ljava/lang/String;Ljava/lang/String;)V"
+        def identifierTarget = "L" + identifierOwner + ";<init>(Ljava/lang/String;Ljava/lang/String;)V"
+        def pickEntry = "      \"dev/js/mtrheadlight/mixin/mtr/MinecraftClientPickMixin\": {\n        \"doItemPick\": \"" + doItemPickTarget + "\"\n      },\n"
+        def logoEntry = "      \"dev/js/mtrheadlight/mixin/mtr/StationNameEntranceLogoMixin\": {\n        \"" + identifierKey + "\": \"" + identifierTarget + "\"\n      }\n"
+        def refmap = "{\n  \"mappings\": {\n" + pickEntry + logoEntry + "  },\n  \"data\": {\n    \"searge\": {\n" + pickEntry + logoEntry + "    }\n  }\n}\n"
+        println "patchForgeRefmap doItemPick: " + doItemPickTarget
+        println "patchForgeRefmap identifier: " + identifierTarget
+        def tmpFile = new File(jarFile.parentFile, jarFile.name + ".patchtmp")
+        def zip = new java.util.zip.ZipFile(jarFile)
+        try {
+            def out = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(tmpFile))
+            try {
+                zip.entries().each { entry ->
+                    def newEntry = new java.util.zip.ZipEntry(entry.name)
+                    newEntry.time = entry.time
+                    out.putNextEntry(newEntry)
+                    if (entry.name == "mtrlte.refmap.json") {
+                        out.write(refmap.getBytes("UTF-8"))
+                    } else if (!entry.directory) {
+                        def stream = zip.getInputStream(entry)
+                        try {
+                            out.write(stream.bytes)
+                        } finally {
+                            stream.close()
+                        }
+                    }
+                    out.closeEntry()
+                }
+            } finally {
+                out.close()
+            }
+        } finally {
+            zip.close()
+        }
+        java.nio.file.Files.move(tmpFile.toPath(), jarFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+}
+
+tasks.named("build") {
+    dependsOn patchForgeRefmap
+}
