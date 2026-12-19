@@ -2,7 +2,6 @@
 package dev.js.mtrheadlight.region.fuzhou;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.api.ClientModInitializer;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import net.minecraft.client.MinecraftClient;
 
@@ -11,9 +10,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-public final class FuzhouMachinesClient implements ClientModInitializer {
+public final class FuzhouMachinesClient {
 
-    @Override
     public void onInitializeClient() {
         try {
             final var type = FuzhouMachines.entityType();

@@ -2,14 +2,12 @@
 package dev.js.mtrheadlight.xiamen.charger;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.api.ClientModInitializer;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import dev.architectury.registry.client.level.entity.EntityRendererRegistry;
 import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 
-public final class ChargerClient implements ClientModInitializer {
+public final class ChargerClient {
 
-    @Override
     public void onInitializeClient() {
         try {
             BlockEntityRendererRegistry.register(ChargerObjects.blockEntityType(), ChargerRenderer::new);

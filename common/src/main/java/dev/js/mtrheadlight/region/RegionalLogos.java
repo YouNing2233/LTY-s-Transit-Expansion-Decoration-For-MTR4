@@ -1,6 +1,8 @@
 
 package dev.js.mtrheadlight.region;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -9,7 +11,6 @@ import java.util.Map;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.logo.LogoBlock;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.item.BlockItem;
@@ -127,9 +128,7 @@ public final class RegionalLogos {
     public static void pinRegionalTabOrder() {
         for (final Map.Entry<Identifier, List<Identifier>> tab : TAB_FRONT.entrySet()) {
             try {
-                ItemGroupEvents.modifyEntriesEvent(
-                                RegistryKey.of(RegistryKeys.ITEM_GROUP, tab.getKey()))
-                        .register(entries -> {
+                CreativeTabs.modify(tab.getKey(), entries -> {
                             final List<ItemStack> stacks = entries.getDisplayStacks();
                             final List<ItemStack> front = new ArrayList<>(tab.getValue().size());
                             for (final Identifier id : tab.getValue()) {
@@ -147,7 +146,7 @@ public final class RegionalLogos {
 
     private static void remember(final List<ItemStack> stacks, final Identifier id,
                                  final List<ItemStack> out) {
-        final Item item = Registries.ITEM.get(id);
+        final Item item = RegistryCompat.get(Registries.ITEM, id);
         if (item == null || item == Items.AIR) {
 
             return;
@@ -163,8 +162,7 @@ public final class RegionalLogos {
 
     private static void addToTab(final Identifier tabId, final Item item) {
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, tabId))
-                    .register(entries -> entries.add(item));
+            CreativeTabs.modify(tabId, entries -> entries.add(item));
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] regional logos: could not add {} to {}", item, tabId, t);
         }
@@ -176,10 +174,10 @@ public final class RegionalLogos {
                 .requiresTool()
                 .hardness(2.0F)
                 .luminance(state -> 10));
-        return Registry.register(Registries.BLOCK, id, block);
+        return RegistryCompat.register(Registries.BLOCK, id, block);
     }
 
     private static Item registerItem(final Identifier id, final LogoBlock block) {
-        return Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
+        return RegistryCompat.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
     }
 }

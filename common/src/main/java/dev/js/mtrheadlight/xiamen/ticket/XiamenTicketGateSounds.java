@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.ticket;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
 import net.minecraft.registry.Registries;
@@ -29,8 +30,8 @@ public final class XiamenTicketGateSounds {
         }
         registered = true;
 
-        CRT_TICKET = Registry.register(Registries.SOUND_EVENT, CRT_TICKET_ID, SoundEvent.of(CRT_TICKET_ID));
-        CRT_TICKET_ERROR = Registry.register(Registries.SOUND_EVENT, CRT_TICKET_ERROR_ID,
+        CRT_TICKET = RegistryCompat.register(Registries.SOUND_EVENT, CRT_TICKET_ID, SoundEvent.of(CRT_TICKET_ID));
+        CRT_TICKET_ERROR = RegistryCompat.register(Registries.SOUND_EVENT, CRT_TICKET_ERROR_ID,
                 SoundEvent.of(CRT_TICKET_ERROR_ID));
 
         LteLog.LOGGER.info("[lte] ticket gate sounds: {} / {}", CRT_TICKET_ID, CRT_TICKET_ERROR_ID);

@@ -15,13 +15,12 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public final class PoleClient implements net.fabricmc.api.ClientModInitializer {
+public final class PoleClient {
 
     private static final String LABEL_KEY = "gui.mtrlte.amtr_pole.color";
 
     private static boolean registered;
 
-    @Override
     public void onInitializeClient() {
         register();
     }

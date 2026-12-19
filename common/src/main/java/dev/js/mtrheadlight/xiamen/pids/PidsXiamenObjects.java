@@ -1,10 +1,10 @@
 
 package dev.js.mtrheadlight.xiamen.pids;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntityType;
@@ -80,17 +80,16 @@ public final class PidsXiamenObjects {
         brt = register(PidsXiamenBlock.Kind.BRT);
         brtItem = registerItem(PidsXiamenBlock.Kind.BRT, brt);
 
-        pole = Registry.register(Registries.BLOCK, new Identifier(NAMESPACE, POLE_ID),
+        pole = RegistryCompat.register(Registries.BLOCK, new Identifier(NAMESPACE, POLE_ID),
                 new PidsXiamenPoleBlock(AbstractBlock.Settings.create().strength(1.0F)));
-        poleItem = Registry.register(Registries.ITEM, new Identifier(NAMESPACE, POLE_ID),
+        poleItem = RegistryCompat.register(Registries.ITEM, new Identifier(NAMESPACE, POLE_ID),
                 new BlockItem(pole, new Item.Settings()));
 
-        entityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, ENTITY_ID,
-                FabricBlockEntityTypeBuilder.create(PidsXiamenBlockEntity::new, metro, brt).build());
+        entityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, ENTITY_ID,
+                BlockEntityType.Builder.create(PidsXiamenBlockEntity::new, metro, brt).build(null));
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, XiamenObjects.CORE_TAB_ID))
-                    .register(entries -> {
+            CreativeTabs.modify(XiamenObjects.CORE_TAB_ID, entries -> {
                         entries.add(metroItem);
                         entries.add(brtItem);
                         entries.add(poleItem);
@@ -108,11 +107,11 @@ public final class PidsXiamenObjects {
 
     private static PidsXiamenBlock register(final PidsXiamenBlock.Kind kind) {
         final Identifier id = new Identifier(NAMESPACE, kind.id());
-        return Registry.register(Registries.BLOCK, id, new PidsXiamenBlock(kind));
+        return RegistryCompat.register(Registries.BLOCK, id, new PidsXiamenBlock(kind));
     }
 
     private static Item registerItem(final PidsXiamenBlock.Kind kind, final PidsXiamenBlock block) {
         final Identifier id = new Identifier(NAMESPACE, kind.id());
-        return Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
+        return RegistryCompat.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
     }
 }

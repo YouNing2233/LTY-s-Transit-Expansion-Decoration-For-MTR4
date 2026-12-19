@@ -5,9 +5,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.js.mtrheadlight.decor.LtedDashboardScreen;
 import dev.js.mtrheadlight.xiamen.dep.DepOnWallDebug;
 import dev.js.mtrheadlight.xiamen.dep.DepOnWallOrient;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import dev.architectury.event.events.client.ClientCommandRegistrationEvent;
 import net.minecraft.text.Text;
 
 public final class Commands {
@@ -20,42 +18,42 @@ public final class Commands {
     }
 
     public static void register() {
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-            dispatcher.register(root(ClientCommandManager.literal(NAME)));
-            dispatcher.register(root(ClientCommandManager.literal(LEGACY_NAME)));
+        ClientCommandRegistrationEvent.EVENT.register((dispatcher, registryAccess) -> {
+            dispatcher.register(root(ClientCommandRegistrationEvent.literal(NAME)));
+            dispatcher.register(root(ClientCommandRegistrationEvent.literal(LEGACY_NAME)));
             LteLog.LOGGER.info("[lte] commands registered: /{} dep={{}}", NAME);
         });
     }
 
-    private static LiteralArgumentBuilder<FabricClientCommandSource> root(
-            final LiteralArgumentBuilder<FabricClientCommandSource> root) {
+    private static LiteralArgumentBuilder<ClientCommandRegistrationEvent.ClientCommandSourceStack> root(
+            final LiteralArgumentBuilder<ClientCommandRegistrationEvent.ClientCommandSourceStack> root) {
         return root
                 .executes(context -> openDashboard(context.getSource()))
 
-                .then(ClientCommandManager.literal("dep")
+                .then(ClientCommandRegistrationEvent.literal("dep")
                         .executes(context -> depNext(context.getSource()))
-                        .then(ClientCommandManager.literal("status")
+                        .then(ClientCommandRegistrationEvent.literal("status")
                                 .executes(context -> depStatus(context.getSource())))
-                        .then(ClientCommandManager.literal("next")
+                        .then(ClientCommandRegistrationEvent.literal("next")
                                 .executes(context -> depNext(context.getSource())))
-                        .then(ClientCommandManager.literal("normal")
+                        .then(ClientCommandRegistrationEvent.literal("normal")
                                 .executes(context -> depSet(context.getSource(), "normal")))
-                        .then(ClientCommandManager.literal("mirror")
+                        .then(ClientCommandRegistrationEvent.literal("mirror")
                                 .executes(context -> depSet(context.getSource(), "mirror")))
-                        .then(ClientCommandManager.literal("flip")
+                        .then(ClientCommandRegistrationEvent.literal("flip")
                                 .executes(context -> depSet(context.getSource(), "flip")))
-                        .then(ClientCommandManager.literal("rotate")
+                        .then(ClientCommandRegistrationEvent.literal("rotate")
                                 .executes(context -> depSet(context.getSource(), "rotate")))
 
-                        .then(ClientCommandManager.literal("debug")
+                        .then(ClientCommandRegistrationEvent.literal("debug")
                                 .executes(context -> depDebugStatus(context.getSource()))
-                                .then(ClientCommandManager.literal("status")
+                                .then(ClientCommandRegistrationEvent.literal("status")
                                         .executes(context -> depDebugStatus(context.getSource())))
-                                .then(ClientCommandManager.literal("on")
+                                .then(ClientCommandRegistrationEvent.literal("on")
                                         .executes(context -> setDepDebug(context.getSource(), true)))
-                                .then(ClientCommandManager.literal("off")
+                                .then(ClientCommandRegistrationEvent.literal("off")
                                         .executes(context -> setDepDebug(context.getSource(), false)))
-                                .then(ClientCommandManager.argument("state",
+                                .then(ClientCommandRegistrationEvent.argument("state",
                                                 StringArgumentType.word())
                                         .suggests((context, builder) -> builder
                                                 .suggest("on")
@@ -65,7 +63,7 @@ public final class Commands {
                                                 "on".equalsIgnoreCase(
                                                         StringArgumentType.getString(context,
                                                                 "state"))))))
-                        .then(ClientCommandManager.argument("mode", StringArgumentType.word())
+                        .then(ClientCommandRegistrationEvent.argument("mode", StringArgumentType.word())
                                 .suggests((context, builder) -> builder
                                         .suggest("normal")
                                         .suggest("mirror")
@@ -76,56 +74,56 @@ public final class Commands {
                                         StringArgumentType.getString(context, "mode")))));
     }
 
-    private static int openDashboard(final FabricClientCommandSource source) {
+    private static int openDashboard(final ClientCommandRegistrationEvent.ClientCommandSourceStack source) {
 
         LtedDashboardScreen.openAsync(failure -> {
             if (failure == null) {
-                source.sendFeedback(Text.literal("LTED：已打开仪表板"));
+                source.arch$sendSuccess(() -> Text.literal("LTED：已打开仪表板"), false);
             } else {
-                source.sendFeedback(Text.literal("LTED：打开失败 —— " + failure
-                        + "（详细堆栈见 logs/latest.log 的 [lte] 行）"));
+                source.arch$sendSuccess(() -> Text.literal("LTED：打开失败 —— " + failure
+                        + "（详细堆栈见 logs/latest.log 的 [lte] 行）"), false);
             }
         });
         return 1;
     }
 
-    private static int depNext(final FabricClientCommandSource source) {
+    private static int depNext(final ClientCommandRegistrationEvent.ClientCommandSourceStack source) {
         final DepOnWallOrient.Mode mode = DepOnWallOrient.cycle();
-        source.sendFeedback(Text.literal("LTED：倒数器方向 → " + mode.id() + "（" + mode.label()
-                + "）— 屏幕面积不变，只有数字的朝向变；再执行一次 /mtr_lte dep 继续翻"));
+        source.arch$sendSuccess(() -> Text.literal("LTED：倒数器方向 → " + mode.id() + "（" + mode.label()
+                + "）— 屏幕面积不变，只有数字的朝向变；再执行一次 /mtr_lte dep 继续翻"), false);
         return 1;
     }
 
-    private static int depStatus(final FabricClientCommandSource source) {
-        source.sendFeedback(Text.literal(DepOnWallOrient.statusLine()
+    private static int depStatus(final ClientCommandRegistrationEvent.ClientCommandSourceStack source) {
+        source.arch$sendSuccess(() -> Text.literal(DepOnWallOrient.statusLine()
                 + "；取证：" + (DepOnWallDebug.enabled() ? "on" : "off")
-                + "（/mtr_lte dep debug on|off）"));
+                + "（/mtr_lte dep debug on|off）"), false);
         return 1;
     }
 
-    private static int depSet(final FabricClientCommandSource source, final String raw) {
+    private static int depSet(final ClientCommandRegistrationEvent.ClientCommandSourceStack source, final String raw) {
         final DepOnWallOrient.Mode mode = DepOnWallOrient.Mode.byId(raw);
         if (mode == null) {
-            source.sendFeedback(Text.literal("LTED：不认识的方向 \"" + raw
-                    + "\"，可用：normal / mirror / flip / rotate"));
+            source.arch$sendSuccess(() -> Text.literal("LTED：不认识的方向 \"" + raw
+                    + "\"，可用：normal / mirror / flip / rotate"), false);
             return 0;
         }
         DepOnWallOrient.set(mode);
-        source.sendFeedback(Text.literal("LTED：倒数器方向 = " + mode.id() + "（" + mode.label() + "）"));
+        source.arch$sendSuccess(() -> Text.literal("LTED：倒数器方向 = " + mode.id() + "（" + mode.label() + "）"), false);
         return 1;
     }
 
-    private static int depDebugStatus(final FabricClientCommandSource source) {
-        source.sendFeedback(Text.literal(DepOnWallDebug.statusLine()));
+    private static int depDebugStatus(final ClientCommandRegistrationEvent.ClientCommandSourceStack source) {
+        source.arch$sendSuccess(() -> Text.literal(DepOnWallDebug.statusLine()), false);
         return 1;
     }
 
-    private static int setDepDebug(final FabricClientCommandSource source, final boolean on) {
+    private static int setDepDebug(final ClientCommandRegistrationEvent.ClientCommandSourceStack source, final boolean on) {
         DepOnWallDebug.set(on);
-        source.sendFeedback(Text.literal("LTED：倒数器取证 = " + (on ? "on" : "off")
+        source.arch$sendSuccess(() -> Text.literal("LTED：倒数器取证 = " + (on ? "on" : "off")
                 + (on
                         ? "（每块牌子每秒一行 [lte] dep: …，看 firstArrival / sec / dwell / phase）"
-                        : "（已停止打点）")));
+                        : "（已停止打点）")), false);
         return 1;
     }
 }

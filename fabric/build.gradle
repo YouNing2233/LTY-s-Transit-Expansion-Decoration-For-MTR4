@@ -39,6 +39,9 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    modCompileOnly("com.terraformersmc:modmenu:9.2.0") {
+        exclude group: "eu.pb4"
+    }
 
     modImplementation "dev.architectury:architectury-fabric:${project.architectury_version}"
     compileOnly files("../libs/MTR-fabric-${project.minecraft_version}-4.0.5.jar")

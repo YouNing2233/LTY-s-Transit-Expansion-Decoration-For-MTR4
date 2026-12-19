@@ -1,15 +1,15 @@
 
 package dev.js.mtrheadlight.xiamen;
 
+import dev.js.mtrheadlight.platform.CreativeTabEntries;
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import java.util.EnumMap;
 import java.util.Map;
 
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.TabIcons;
 import dev.js.mtrheadlight.server.RegistrySelfCheck;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
@@ -227,36 +227,27 @@ public final class XiamenObjects {
         logo = registerLogo(LOGO_ID);
         registerShenzhenPlainGlass();
 
-        psdDoorEntityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, PSD_DOOR_BE_ID,
-                FabricBlockEntityTypeBuilder.create(XiamenPsdBlocks.TileEntityXiamenPSDDoor::new,
-                        blocksOf(s -> s.door)).build());
-        psdTopEntityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, PSD_TOP_BE_ID,
-                FabricBlockEntityTypeBuilder.create(XiamenPsdBlocks.TileEntityXiamenPSDTop::new,
-                        blocksOf(s -> s.top)).build());
-        apgDoorEntityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, APG_DOOR_BE_ID,
-                FabricBlockEntityTypeBuilder.create(XiamenPsdBlocks.TileEntityXiamenAPGDoor::new,
-                        blocksOf(s -> s.apgDoor)).build());
-        apgGlassEntityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, APG_GLASS_BE_ID,
-                FabricBlockEntityTypeBuilder.create(XiamenPsdBlocks.TileEntityXiamenAPGGlass::new,
-                        apgGlassBlocks()).build());
+        psdDoorEntityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, PSD_DOOR_BE_ID,
+                BlockEntityType.Builder.create(XiamenPsdBlocks.TileEntityXiamenPSDDoor::new,
+                        blocksOf(s -> s.door)).build(null));
+        psdTopEntityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, PSD_TOP_BE_ID,
+                BlockEntityType.Builder.create(XiamenPsdBlocks.TileEntityXiamenPSDTop::new,
+                        blocksOf(s -> s.top)).build(null));
+        apgDoorEntityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, APG_DOOR_BE_ID,
+                BlockEntityType.Builder.create(XiamenPsdBlocks.TileEntityXiamenAPGDoor::new,
+                        blocksOf(s -> s.apgDoor)).build(null));
+        apgGlassEntityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, APG_GLASS_BE_ID,
+                BlockEntityType.Builder.create(XiamenPsdBlocks.TileEntityXiamenAPGGlass::new,
+                        apgGlassBlocks()).build(null));
 
         TabIcons.register();
 
-        Registry.register(Registries.ITEM_GROUP, CORE_TAB_ID,
-                FabricItemGroup.builder()
-                        .displayName(Text.translatable("itemGroup.mtrlte.core"))
-                        .icon(() -> new ItemStack(TabIcons.core()))
-                        .build());
+        CreativeTabs.create(CORE_TAB_ID, Text.translatable("itemGroup.mtrlte.core"), () -> new ItemStack(TabIcons.core()));
 
-        Registry.register(Registries.ITEM_GROUP, GENERIC_DECOR_TAB_ID,
-                FabricItemGroup.builder()
-                        .displayName(Text.translatable("itemGroup.mtrlte.generic_decor"))
-                        .icon(() -> new ItemStack(Registries.ITEM.get(
-                                new Identifier(NAMESPACE, "eyecandy_shared_bike_luotianyi"))))
-                        .build());
+        CreativeTabs.create(GENERIC_DECOR_TAB_ID, Text.translatable("itemGroup.mtrlte.generic_decor"), () -> new ItemStack(RegistryCompat.get(Registries.ITEM, 
+                                new Identifier(NAMESPACE, "eyecandy_shared_bike_luotianyi"))));
 
-        ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, CORE_TAB_ID))
-                .register(entries -> {
+        CreativeTabs.modify(CORE_TAB_ID, entries -> {
                     entries.add(logo);
                     for (final XiamenLine line : XiamenLine.values()) {
                         if (!"xiamen".equals(line.brand)) {
@@ -267,10 +258,7 @@ public final class XiamenObjects {
                 });
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(net.minecraft.registry.RegistryKey.of(
-                            net.minecraft.registry.RegistryKeys.ITEM_GROUP,
-                            dev.js.mtrheadlight.region.RegionalTabs.SHENZHEN_TAB_ID))
-                    .register(entries -> addSet(entries, set(XiamenLine.SZ)));
+            CreativeTabs.modify(dev.js.mtrheadlight.region.RegionalTabs.SHENZHEN_TAB_ID, entries -> addSet(entries, set(XiamenLine.SZ)));
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] shenzhen psd: could not add to the Shenzhen tab", t);
         }
@@ -283,7 +271,7 @@ public final class XiamenObjects {
         }
     }
 
-    private static void addSet(final net.minecraft.item.ItemGroup.Entries entries,
+    private static void addSet(final CreativeTabEntries entries,
                                final LineSet set) {
         entries.add(set.door);
         entries.add(set.glass);
@@ -301,8 +289,8 @@ public final class XiamenObjects {
         try {
 
             plainApgGlass = new XiamenPsdBlocks.ApgGlass(XiamenLine.SZ, true);
-            Registry.register(Registries.BLOCK, PLAIN_APG_GLASS_ID, plainApgGlass);
-            plainApgGlassItem = Registry.register(Registries.ITEM, PLAIN_APG_GLASS_ID,
+            RegistryCompat.register(Registries.BLOCK, PLAIN_APG_GLASS_ID, plainApgGlass);
+            plainApgGlassItem = RegistryCompat.register(Registries.ITEM, PLAIN_APG_GLASS_ID,
                     new PsdAPGItem(plainApgGlass, PsdAPGItem.Kind.APG_GLASS, new Item.Settings()));
             LteLog.LOGGER.info("[lte] shenzhen plain apg glass: {}", PLAIN_APG_GLASS_ID);
         } catch (final Throwable t) {
@@ -336,36 +324,36 @@ public final class XiamenObjects {
         final LineSet set = set(line);
 
         set.door = new XiamenPsdBlocks.Door(line);
-        Registry.register(Registries.BLOCK, set.doorId, set.door);
-        set.doorItem = Registry.register(Registries.ITEM, set.doorId,
+        RegistryCompat.register(Registries.BLOCK, set.doorId, set.door);
+        set.doorItem = RegistryCompat.register(Registries.ITEM, set.doorId,
                 new PsdAPGItem(set.door, PsdAPGItem.Kind.DOOR, new Item.Settings()));
 
         set.glass = new XiamenPsdBlocks.Glass(line);
-        Registry.register(Registries.BLOCK, set.glassId, set.glass);
-        set.glassItem = Registry.register(Registries.ITEM, set.glassId,
+        RegistryCompat.register(Registries.BLOCK, set.glassId, set.glass);
+        set.glassItem = RegistryCompat.register(Registries.ITEM, set.glassId,
                 new PsdAPGItem(set.glass, PsdAPGItem.Kind.GLASS, new Item.Settings()));
 
         set.end = new XiamenPsdBlocks.GlassEnd(line);
-        Registry.register(Registries.BLOCK, set.endId, set.end);
-        set.endItem = Registry.register(Registries.ITEM, set.endId,
+        RegistryCompat.register(Registries.BLOCK, set.endId, set.end);
+        set.endItem = RegistryCompat.register(Registries.ITEM, set.endId,
                 new PsdAPGItem(set.end, PsdAPGItem.Kind.END, new Item.Settings()));
 
         set.top = new XiamenPsdBlocks.Top(line);
-        Registry.register(Registries.BLOCK, set.topId, set.top);
+        RegistryCompat.register(Registries.BLOCK, set.topId, set.top);
 
         set.apgDoor = new XiamenPsdBlocks.ApgDoor(line);
-        Registry.register(Registries.BLOCK, set.apgDoorId, set.apgDoor);
-        set.apgDoorItem = Registry.register(Registries.ITEM, set.apgDoorId,
+        RegistryCompat.register(Registries.BLOCK, set.apgDoorId, set.apgDoor);
+        set.apgDoorItem = RegistryCompat.register(Registries.ITEM, set.apgDoorId,
                 new PsdAPGItem(set.apgDoor, PsdAPGItem.Kind.APG_DOOR, new Item.Settings()));
 
         set.apgGlass = new XiamenPsdBlocks.ApgGlass(line);
-        Registry.register(Registries.BLOCK, set.apgGlassId, set.apgGlass);
-        set.apgGlassItem = Registry.register(Registries.ITEM, set.apgGlassId,
+        RegistryCompat.register(Registries.BLOCK, set.apgGlassId, set.apgGlass);
+        set.apgGlassItem = RegistryCompat.register(Registries.ITEM, set.apgGlassId,
                 new PsdAPGItem(set.apgGlass, PsdAPGItem.Kind.APG_GLASS, new Item.Settings()));
 
         set.apgEnd = new XiamenPsdBlocks.ApgEnd(line);
-        Registry.register(Registries.BLOCK, set.apgEndId, set.apgEnd);
-        set.apgEndItem = Registry.register(Registries.ITEM, set.apgEndId,
+        RegistryCompat.register(Registries.BLOCK, set.apgEndId, set.apgEnd);
+        set.apgEndItem = RegistryCompat.register(Registries.ITEM, set.apgEndId,
                 new PsdAPGItem(set.apgEnd, PsdAPGItem.Kind.APG_END, new Item.Settings()));
     }
 
@@ -375,12 +363,12 @@ public final class XiamenObjects {
                 .requiresTool()
                 .hardness(2.0F)
                 .luminance(state -> 10));
-        Registry.register(Registries.BLOCK, id, block);
-        Registry.register(Registries.ITEM, id, new net.minecraft.item.BlockItem(block, new Item.Settings()));
+        RegistryCompat.register(Registries.BLOCK, id, block);
+        RegistryCompat.register(Registries.ITEM, id, new net.minecraft.item.BlockItem(block, new Item.Settings()));
         return block;
     }
 
     public static ItemGroup tab() {
-        return Registries.ITEM_GROUP.get(CORE_TAB_ID);
+        return RegistryCompat.get(Registries.ITEM_GROUP, CORE_TAB_ID);
     }
 }

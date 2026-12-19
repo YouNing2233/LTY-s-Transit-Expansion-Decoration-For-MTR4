@@ -1,12 +1,12 @@
 
 package dev.js.mtrheadlight.xiamen.psl;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.event.events.client.ClientTickEvent;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.entity.BlockEntityType;
@@ -48,19 +48,17 @@ public final class PslObjects {
         }
         registered = true;
 
-        block = Registry.register(Registries.BLOCK, ID, new PslBlock(AbstractBlock.Settings.create()
+        block = RegistryCompat.register(Registries.BLOCK, ID, new PslBlock(AbstractBlock.Settings.create()
                 .mapColor(MapColor.IRON_GRAY)
                 .strength(2.0F, 6.0F)
                 .nonOpaque()
                 .sounds(BlockSoundGroup.METAL)));
-        final Item item = Registry.register(Registries.ITEM, ID, new BlockItem(block, new Item.Settings()));
-        entityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, ID,
-                FabricBlockEntityTypeBuilder.create(PslBlockEntity::new, block).build());
+        final Item item = RegistryCompat.register(Registries.ITEM, ID, new BlockItem(block, new Item.Settings()));
+        entityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, ID,
+                BlockEntityType.Builder.create(PslBlockEntity::new, block).build(null));
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,
-                            XiamenObjects.CORE_TAB_ID))
-                    .register(entries -> entries.add(item));
+            CreativeTabs.modify(XiamenObjects.CORE_TAB_ID, entries -> entries.add(item));
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] psl could not be added to the Xiamen tab", t);
         }

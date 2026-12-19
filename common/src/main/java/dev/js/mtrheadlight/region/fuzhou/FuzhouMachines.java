@@ -1,10 +1,10 @@
 
 package dev.js.mtrheadlight.region.fuzhou;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.region.RegionalTabs;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.entity.BlockEntityType;
@@ -49,16 +49,14 @@ public final class FuzhouMachines {
         }
         registered = true;
 
-        block = Registry.register(Registries.BLOCK, ID, new FuzhouMachineBlock(machineSettings()));
-        item = Registry.register(Registries.ITEM, ID, new BlockItem(block, new Item.Settings()));
+        block = RegistryCompat.register(Registries.BLOCK, ID, new FuzhouMachineBlock(machineSettings()));
+        item = RegistryCompat.register(Registries.ITEM, ID, new BlockItem(block, new Item.Settings()));
 
-        entityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, ID,
-                FabricBlockEntityTypeBuilder.create(FuzhouMachineBlockEntity::new, block).build());
+        entityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, ID,
+                BlockEntityType.Builder.create(FuzhouMachineBlockEntity::new, block).build(null));
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,
-                            RegionalTabs.FUZHOU_TAB_ID))
-                    .register(entries -> entries.add(item));
+            CreativeTabs.modify(RegionalTabs.FUZHOU_TAB_ID, entries -> entries.add(item));
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] fuzhou machine could not be added to its tab", t);
         }

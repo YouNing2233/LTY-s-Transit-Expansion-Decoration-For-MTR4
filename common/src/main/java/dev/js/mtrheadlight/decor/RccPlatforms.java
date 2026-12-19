@@ -1,9 +1,9 @@
 
 package dev.js.mtrheadlight.decor;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
@@ -75,14 +75,9 @@ public final class RccPlatforms {
         indentedItem = registerItem(INDENTED_ID, indented);
         quartzItem = registerItem(QUARTZ_ID, quartz);
 
-        Registry.register(Registries.ITEM_GROUP, TAB_ID,
-                FabricItemGroup.builder()
-                        .displayName(Text.translatable("itemGroup.mtrlte.rcc_platform"))
-                        .icon(() -> new ItemStack(platformItem))
-                        .build());
+        CreativeTabs.create(TAB_ID, Text.translatable("itemGroup.mtrlte.rcc_platform"), () -> new ItemStack(platformItem));
 
-        ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, TAB_ID))
-                .register(entries -> {
+        CreativeTabs.modify(TAB_ID, entries -> {
                     entries.add(platformItem);
                     entries.add(indentedItem);
                     entries.add(quartzItem);
@@ -94,7 +89,7 @@ public final class RccPlatforms {
 
     private static RccPlatformBlock registerBlock(final Identifier id, final boolean isIndented,
                                                   final MapColor mapColor) {
-        final RccPlatformBlock block = Registry.register(Registries.BLOCK, id,
+        final RccPlatformBlock block = RegistryCompat.register(Registries.BLOCK, id,
                 new RccPlatformBlock(AbstractBlock.Settings.create()
                         .mapColor(mapColor)
                         .requiresTool()
@@ -104,10 +99,10 @@ public final class RccPlatforms {
     }
 
     private static Item registerItem(final Identifier id, final Block block) {
-        return Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
+        return RegistryCompat.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
     }
 
     public static ItemGroup tab() {
-        return Registries.ITEM_GROUP.get(TAB_ID);
+        return RegistryCompat.get(Registries.ITEM_GROUP, TAB_ID);
     }
 }

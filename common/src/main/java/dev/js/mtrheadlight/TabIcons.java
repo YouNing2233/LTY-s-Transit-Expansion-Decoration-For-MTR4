@@ -1,5 +1,6 @@
 package dev.js.mtrheadlight;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -29,10 +30,10 @@ public final class TabIcons {
             return;
         }
         registered = true;
-        core = Registry.register(Registries.ITEM, CORE_ID, new Item(new Item.Settings()));
-        fuzhou = Registry.register(Registries.ITEM, FUZHOU_ID, new Item(new Item.Settings()));
-        shenzhen = Registry.register(Registries.ITEM, SHENZHEN_ID, new Item(new Item.Settings()));
-        mtrHk = Registry.register(Registries.ITEM, MTR_HK_ID, new Item(new Item.Settings()));
+        core = RegistryCompat.register(Registries.ITEM, CORE_ID, new Item(new Item.Settings()));
+        fuzhou = RegistryCompat.register(Registries.ITEM, FUZHOU_ID, new Item(new Item.Settings()));
+        shenzhen = RegistryCompat.register(Registries.ITEM, SHENZHEN_ID, new Item(new Item.Settings()));
+        mtrHk = RegistryCompat.register(Registries.ITEM, MTR_HK_ID, new Item(new Item.Settings()));
     }
 
     public static Item core() {

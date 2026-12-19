@@ -1,14 +1,12 @@
 
 package dev.js.mtrheadlight.decor;
 
-import net.fabricmc.api.ClientModInitializer;
 import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.RenderLayer;
 
-public final class DecorClient implements ClientModInitializer {
+public final class DecorClient {
 
-    @Override
     public void onInitializeClient() {
         try {
             putCutout(DecorBlocks.marblePlatform());

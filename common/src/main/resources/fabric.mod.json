@@ -34,10 +34,10 @@
   ],
   "entrypoints": {
     "main": [
-      "dev.js.mtrheadlight.server.LteServerDecor"
+      "dev.js.mtrheadlight.fabric.LtedFabricMod"
     ],
     "client": [
-      "dev.js.mtrheadlight.LtedClient"
+      "dev.js.mtrheadlight.fabric.LtedFabricClient"
     ],
     "modmenu": [
       "dev.js.mtrheadlight.ModMenuIntegration"
@@ -48,6 +48,7 @@
     "minecraft": "~1.20.4",
     "java": ">=17",
     "fabric-api": "*",
+    "architectury": ">=11.0.0",
     "mtr": "*"
   },
   "contact": {

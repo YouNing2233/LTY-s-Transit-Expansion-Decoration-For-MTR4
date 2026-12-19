@@ -2,11 +2,9 @@ package dev.js.mtrheadlight.server;
 
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.decor.DecorConfig;
-import net.fabricmc.api.ModInitializer;
 
-public final class LteServerDecor implements ModInitializer {
+public final class LteServerDecor {
 
-    @Override
     public void onInitialize() {
 
         try {
@@ -89,6 +87,8 @@ public final class LteServerDecor implements ModInitializer {
         blockModule("fangsu psd doors", dev.js.mtrheadlight.xiamen.fangsu.FangsuPsdBlocks::register);
 
         module("generic decor order", dev.js.mtrheadlight.decor.GenericDecorOrder::pin);
+
+        module("registry flush", dev.js.mtrheadlight.platform.RegistryCompat::flush);
     }
 
     static void module(final String name, final Runnable body) {

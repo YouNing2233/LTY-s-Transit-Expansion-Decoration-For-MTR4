@@ -1,6 +1,9 @@
 
 package dev.js.mtrheadlight.xiamen.eyecandy;
 
+import dev.js.mtrheadlight.platform.CreativeTabEntries;
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -16,8 +19,6 @@ import dev.js.mtrheadlight.rawmodel.RawMesh;
 import dev.js.mtrheadlight.rawmodel.RawObjParser;
 import dev.js.mtrheadlight.server.RegistrySelfCheck;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
@@ -412,9 +413,9 @@ public final class EyecandyBlocks {
                         .strength(0.8F)
                         .sounds(BlockSoundGroup.STONE)
                         .nonOpaque(), entry, boxes, !hasNoCollision(entry.key()));
-                Registry.register(Registries.BLOCK, entry.blockId(), block);
+                RegistryCompat.register(Registries.BLOCK, entry.blockId(), block);
 
-                final Item item = Registry.register(Registries.ITEM, entry.blockId(),
+                final Item item = RegistryCompat.register(Registries.ITEM, entry.blockId(),
                         new BlockItem(block, new Item.Settings()));
                 blocks.add(block);
                 BLOCKS.put(entry.key(), block);
@@ -425,15 +426,12 @@ public final class EyecandyBlocks {
             }
         }
 
-        entityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, ENTITY_ID,
-                FabricBlockEntityTypeBuilder.create(EyecandyBlockEntity::new, blocks.toArray(new Block[0])).build());
+        entityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, ENTITY_ID,
+                BlockEntityType.Builder.create(EyecandyBlockEntity::new, blocks.toArray(new Block[0])).build(null));
 
-        ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,
-                        XiamenObjects.GENERIC_DECOR_TAB_ID))
-                .register(entries -> addAllWhere(entries, EyecandyEntry.Pack.XIAMEN, true));
+        CreativeTabs.modify(XiamenObjects.GENERIC_DECOR_TAB_ID, entries -> addAllWhere(entries, EyecandyEntry.Pack.XIAMEN, true));
 
-        ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, XiamenObjects.CORE_TAB_ID))
-                .register(entries -> {
+        CreativeTabs.modify(XiamenObjects.CORE_TAB_ID, entries -> {
                     addAllWhere(entries, EyecandyEntry.Pack.XIAMEN, false);
                     addAll(entries, EyecandyEntry.Pack.NANPUTUO);
                 });
@@ -455,10 +453,10 @@ public final class EyecandyBlocks {
     }
 
     public static ItemGroup tab(final Identifier id) {
-        return Registries.ITEM_GROUP.get(id);
+        return RegistryCompat.get(Registries.ITEM_GROUP, id);
     }
 
-    private static void addAll(final ItemGroup.Entries entries, final EyecandyEntry.Pack pack) {
+    private static void addAll(final CreativeTabEntries entries, final EyecandyEntry.Pack pack) {
         for (final EyecandyEntry entry : ENTRIES) {
             if (entry.pack() != pack) {
                 continue;
@@ -470,7 +468,7 @@ public final class EyecandyBlocks {
         }
     }
 
-    private static void addAllWhere(final ItemGroup.Entries entries, final EyecandyEntry.Pack pack,
+    private static void addAllWhere(final CreativeTabEntries entries, final EyecandyEntry.Pack pack,
                                     final boolean generic) {
         for (final EyecandyEntry entry : ENTRIES) {
             if (entry.pack() != pack || isGeneric(entry) != generic) {

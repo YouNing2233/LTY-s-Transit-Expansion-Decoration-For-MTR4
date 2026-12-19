@@ -1,8 +1,9 @@
 package dev.js.mtrheadlight.decor;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -29,13 +30,11 @@ public final class LtedCoreItems {
             return;
         }
         registered = true;
-        dashboard = Registry.register(Registries.ITEM, LTED_DASHBOARD_ID,
+        dashboard = RegistryCompat.register(Registries.ITEM, LTED_DASHBOARD_ID,
                 new LtedDashboardItem(new Item.Settings().maxCount(1)));
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,
-                            XiamenObjects.GENERIC_DECOR_TAB_ID))
-                    .register(entries -> entries.add(dashboard));
+            CreativeTabs.modify(XiamenObjects.GENERIC_DECOR_TAB_ID, entries -> entries.add(dashboard));
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] lted dashboard: could not add it to the generic decor tab", t);
         }

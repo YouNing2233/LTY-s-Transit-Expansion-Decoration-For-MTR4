@@ -2,16 +2,14 @@
 package dev.js.mtrheadlight.xiamen;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.api.ClientModInitializer;
 import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 
-public final class XiamenClient implements ClientModInitializer {
+public final class XiamenClient {
 
-    @Override
     @SuppressWarnings("unchecked")
     public void onInitializeClient() {
 

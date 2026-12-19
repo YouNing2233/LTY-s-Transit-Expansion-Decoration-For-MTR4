@@ -1,6 +1,9 @@
 
 package dev.js.mtrheadlight.xiamen.fangsu;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
+import dev.js.mtrheadlight.platform.CreativeTabEntries;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -12,9 +15,6 @@ import dev.js.mtrheadlight.rawmodel.RawMesh;
 import dev.js.mtrheadlight.rawmodel.RawObjParser;
 import dev.js.mtrheadlight.server.RegistrySelfCheck;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroupEntries;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.item.BlockItem;
@@ -113,14 +113,14 @@ public final class FangsuPsdBlocks {
 
                 if (def.kind() == FangsuPsdDef.Kind.END_DOOR) {
                     final FangsuPsdEndDoorBlock endDoor = new FangsuPsdEndDoorBlock(def);
-                    Registry.register(Registries.BLOCK, id, endDoor);
+                    RegistryCompat.register(Registries.BLOCK, id, endDoor);
                     item = registerItem(id, endDoor);
                     endDoor.setItem(item);
                     manualBlocks.add(endDoor);
                     block = endDoor;
                 } else {
                     final FangsuPsdDoorBlock autoDoor = new FangsuPsdDoorBlock(def);
-                    Registry.register(Registries.BLOCK, id, autoDoor);
+                    RegistryCompat.register(Registries.BLOCK, id, autoDoor);
                     item = registerItem(id, autoDoor);
                     autoDoor.setItem(item);
                     autoBlocks.add(autoDoor);
@@ -141,7 +141,7 @@ public final class FangsuPsdBlocks {
             try {
                 final Identifier id = new Identifier(NAMESPACE, def.id());
                 final FangsuPsdGlassBlock block = new FangsuPsdGlassBlock(def);
-                Registry.register(Registries.BLOCK, id, block);
+                RegistryCompat.register(Registries.BLOCK, id, block);
                 final Item item = registerItem(id, block);
                 block.setItem(item);
                 GLASS_BLOCKS.put(id, block);
@@ -160,27 +160,24 @@ public final class FangsuPsdBlocks {
         }
 
         if (!autoBlocks.isEmpty()) {
-            entityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, ENTITY_ID,
-                    FabricBlockEntityTypeBuilder.create(FangsuPsdDoorBlock.FangsuPsdDoorEntity::new,
-                            autoBlocks.toArray(new Block[0])).build());
+            entityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, ENTITY_ID,
+                    BlockEntityType.Builder.create(FangsuPsdDoorBlock.FangsuPsdDoorEntity::new,
+                            autoBlocks.toArray(new Block[0])).build(null));
         }
         if (!manualBlocks.isEmpty()) {
-            endDoorEntityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, END_DOOR_ENTITY_ID,
-                    FabricBlockEntityTypeBuilder.create(FangsuPsdEndDoorBlock.FangsuPsdEndDoorEntity::new,
-                            manualBlocks.toArray(new Block[0])).build());
+            endDoorEntityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, END_DOOR_ENTITY_ID,
+                    BlockEntityType.Builder.create(FangsuPsdEndDoorBlock.FangsuPsdEndDoorEntity::new,
+                            manualBlocks.toArray(new Block[0])).build(null));
         }
         if (!glassBlocks.isEmpty()) {
-            glassEntityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, GLASS_ENTITY_ID,
-                    FabricBlockEntityTypeBuilder.create(FangsuPsdGlassBlock.FangsuPsdGlassEntity::new,
-                            glassBlocks.toArray(new Block[0])).build());
+            glassEntityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, GLASS_ENTITY_ID,
+                    BlockEntityType.Builder.create(FangsuPsdGlassBlock.FangsuPsdGlassEntity::new,
+                            glassBlocks.toArray(new Block[0])).build(null));
         }
 
-        ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,
-                        XiamenObjects.GENERIC_DECOR_TAB_ID))
-                .register(entries -> addDoorItems(entries, true));
+        CreativeTabs.modify(XiamenObjects.GENERIC_DECOR_TAB_ID, entries -> addDoorItems(entries, true));
 
-        ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, XiamenObjects.CORE_TAB_ID))
-                .register(entries -> addDoorItems(entries, false));
+        CreativeTabs.modify(XiamenObjects.CORE_TAB_ID, entries -> addDoorItems(entries, false));
 
         LteLog.LOGGER.info("[lte] fangsu psd doors: {} auto + {} manual doors + {} glass panels registered ({} / {} / {})",
                 autoBlocks.size(), manualBlocks.size(), GLASS_DEFS.size(),
@@ -188,14 +185,14 @@ public final class FangsuPsdBlocks {
     }
 
     private static Item registerItem(final Identifier id, final Block block) {
-        return Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
+        return RegistryCompat.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
     }
 
     private static boolean isGenericDoor(final FangsuPsdDef def) {
         return def.kind() == FangsuPsdDef.Kind.END_DOOR && !def.id().contains("brtduanmen");
     }
 
-    private static void addDoorItems(final FabricItemGroupEntries entries,
+    private static void addDoorItems(final CreativeTabEntries entries,
                                      final boolean generic) {
         final List<Item> mine = new ArrayList<>(9);
         for (final FangsuPsdDef def : DEFS) {

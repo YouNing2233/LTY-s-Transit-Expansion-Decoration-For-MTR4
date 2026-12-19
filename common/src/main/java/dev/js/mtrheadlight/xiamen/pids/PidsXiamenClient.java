@@ -7,7 +7,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.api.ClientModInitializer;
 import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import dev.architectury.registry.ReloadListenerRegistry;
@@ -18,11 +17,10 @@ import net.minecraft.resource.ResourceType;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.profiler.Profiler;
 
-public final class PidsXiamenClient implements ClientModInitializer {
+public final class PidsXiamenClient {
 
     private static final Identifier RELOAD_ID = new Identifier(PidsXiamenObjects.NAMESPACE, "pids_xiamen_ads");
 
-    @Override
     public void onInitializeClient() {
         try {
             BlockEntityRendererRegistry.register(PidsXiamenObjects.entityType(), PidsXiamenRenderer::new);

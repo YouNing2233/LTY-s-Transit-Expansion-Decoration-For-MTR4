@@ -18,27 +18,49 @@ configurations {
         canBeResolved = true
         canBeConsumed = false
     }
+    shadowCommon {
+        canBeResolved = true
+        canBeConsumed = false
+    }
     compileClasspath.extendsFrom common
     runtimeClasspath.extendsFrom common
     developmentForge.extendsFrom common
 }
 
 repositories {
-    mavenLocal()
     mavenCentral()
     maven { url = "https://maven.architectury.dev/" }
-    maven { url = "https://files.minecraftforge.net/maven/" }
+    maven { url = "https://maven.minecraftforge.net/" }
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    mappings loom.officialMojangMappings()
     forge "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
 
     modImplementation "dev.architectury:architectury-forge:${project.architectury_version}"
     compileOnly files("../libs/MTR-forge-${project.minecraft_version}-4.0.5.jar")
+    compileOnly files("../libs/Minecraft-Mappings-common-0.0.1.jar")
+    compileOnly files("../libs/Transport-Simulation-Core-0.0.1.jar")
+    compileOnly files("../libs/Shadow-Libraries-net-0.0.1.jar")
+    compileOnly files("../libs/Shadow-Libraries-util-0.0.1.jar")
+    compileOnly files("../libs/Minecraft-Mod-API-Tools-0.0.1.jar")
+    compileOnly "com.google.code.findbugs:jsr305:3.0.2"
+    compileOnly files("../libs/thirdparty-stubs.jar")
 
     common(project(path: ":common", configuration: "namedElements")) { transitive false }
+    shadowCommon(project(path: ":common", configuration: "namedElements")) { transitive false }
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowCommon]
+    archiveClassifier = "dev-shadow"
+}
+
+remapJar {
+    inputFile.set shadowJar.archiveFile
+    dependsOn shadowJar
+    archiveClassifier = null
 }
 
 processResources {

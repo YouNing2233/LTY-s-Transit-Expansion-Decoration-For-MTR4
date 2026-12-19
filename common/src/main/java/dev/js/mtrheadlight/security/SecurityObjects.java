@@ -1,9 +1,9 @@
 package dev.js.mtrheadlight.security;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
@@ -44,20 +44,18 @@ public final class SecurityObjects {
         }
         registered = true;
 
-        liquidScanner = Registry.register(Registries.BLOCK, LIQUID_SCANNER_ID, new LiquidScannerBlock());
+        liquidScanner = RegistryCompat.register(Registries.BLOCK, LIQUID_SCANNER_ID, new LiquidScannerBlock());
 
-        liquidScannerItem = Registry.register(Registries.ITEM, LIQUID_SCANNER_ID,
+        liquidScannerItem = RegistryCompat.register(Registries.ITEM, LIQUID_SCANNER_ID,
                 new LiquidScannerItem(liquidScanner, new Item.Settings()));
 
-        liquidScannerEntityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, LIQUID_SCANNER_ID,
-                FabricBlockEntityTypeBuilder.create(LiquidScannerBlockEntity::new, liquidScanner).build());
+        liquidScannerEntityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, LIQUID_SCANNER_ID,
+                BlockEntityType.Builder.create(LiquidScannerBlockEntity::new, liquidScanner).build(null));
 
         LiquidScannerNet.register();
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,
-                            XiamenObjects.GENERIC_DECOR_TAB_ID))
-                    .register(entries -> entries.add(liquidScannerItem));
+            CreativeTabs.modify(XiamenObjects.GENERIC_DECOR_TAB_ID, entries -> entries.add(liquidScannerItem));
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] liquid scanner could not be added to the generic decor tab", t);
         }

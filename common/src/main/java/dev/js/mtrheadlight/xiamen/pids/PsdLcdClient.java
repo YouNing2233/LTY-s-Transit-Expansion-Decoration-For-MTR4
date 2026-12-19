@@ -2,14 +2,12 @@
 package dev.js.mtrheadlight.xiamen.pids;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.api.ClientModInitializer;
 import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import net.minecraft.client.render.RenderLayer;
 
-public final class PsdLcdClient implements ClientModInitializer {
+public final class PsdLcdClient {
 
-    @Override
     public void onInitializeClient() {
         try {
             BlockEntityRendererRegistry.register(PsdLcdObjects.entityType(), PsdLcdRenderer::new);

@@ -2,12 +2,10 @@
 package dev.js.mtrheadlight.xiamen.fangsu;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.api.ClientModInitializer;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 
-public final class FangsuPsdClient implements ClientModInitializer {
+public final class FangsuPsdClient {
 
-    @Override
     public void onInitializeClient() {
         if (FangsuPsdBlocks.entityType() != null) {
             try {

@@ -1,10 +1,10 @@
 
 package dev.js.mtrheadlight.clock;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
@@ -45,19 +45,17 @@ public final class ClockObjects {
         }
         registered = true;
 
-        clock = Registry.register(Registries.BLOCK, CLOCK_ID, new ClockBlock());
-        clockItem = Registry.register(Registries.ITEM, CLOCK_ID, new ClockItem(clock, new Item.Settings()));
-        entityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, CLOCK_ID,
-                FabricBlockEntityTypeBuilder.create(ClockBlockEntity::new, clock).build());
+        clock = RegistryCompat.register(Registries.BLOCK, CLOCK_ID, new ClockBlock());
+        clockItem = RegistryCompat.register(Registries.ITEM, CLOCK_ID, new ClockItem(clock, new Item.Settings()));
+        entityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, CLOCK_ID,
+                BlockEntityType.Builder.create(ClockBlockEntity::new, clock).build(null));
 
         ClockNet.register();
 
         ClockGlobalNet.register();
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,
-                            XiamenObjects.GENERIC_DECOR_TAB_ID))
-                    .register(entries -> entries.add(clockItem));
+            CreativeTabs.modify(XiamenObjects.GENERIC_DECOR_TAB_ID, entries -> entries.add(clockItem));
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] clock could not be added to the generic decor tab", t);
         }

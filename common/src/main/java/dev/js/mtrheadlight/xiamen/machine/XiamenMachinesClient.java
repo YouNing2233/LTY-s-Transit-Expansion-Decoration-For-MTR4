@@ -2,12 +2,10 @@
 package dev.js.mtrheadlight.xiamen.machine;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.api.ClientModInitializer;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 
-public final class XiamenMachinesClient implements ClientModInitializer {
+public final class XiamenMachinesClient {
 
-    @Override
     public void onInitializeClient() {
         dev.js.mtrheadlight.machine.MachineConfigClient.init();
 

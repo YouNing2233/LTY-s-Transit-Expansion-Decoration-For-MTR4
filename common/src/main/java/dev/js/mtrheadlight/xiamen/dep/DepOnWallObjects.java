@@ -1,10 +1,10 @@
 
 package dev.js.mtrheadlight.xiamen.dep;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
@@ -48,15 +48,14 @@ public final class DepOnWallObjects {
         }
         registered = true;
 
-        block = Registry.register(Registries.BLOCK, IDENTIFIER, new DepOnWallBlock());
-        item = Registry.register(Registries.ITEM, IDENTIFIER, new BlockItem(block, new Item.Settings()));
+        block = RegistryCompat.register(Registries.BLOCK, IDENTIFIER, new DepOnWallBlock());
+        item = RegistryCompat.register(Registries.ITEM, IDENTIFIER, new BlockItem(block, new Item.Settings()));
 
-        entityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, IDENTIFIER,
-                FabricBlockEntityTypeBuilder.create(DepOnWallBlockEntity::new, block).build());
+        entityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, IDENTIFIER,
+                BlockEntityType.Builder.create(DepOnWallBlockEntity::new, block).build(null));
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, XiamenObjects.GENERIC_DECOR_TAB_ID))
-                    .register(entries -> entries.add(item));
+            CreativeTabs.modify(XiamenObjects.GENERIC_DECOR_TAB_ID, entries -> entries.add(item));
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] dep on wall: could not add the creative tab entry", t);
         }

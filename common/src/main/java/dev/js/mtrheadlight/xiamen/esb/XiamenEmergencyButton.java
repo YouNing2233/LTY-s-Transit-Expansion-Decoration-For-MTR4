@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.esb;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -45,7 +46,7 @@ public class XiamenEmergencyButton extends HorizontalFacingBlock {
             return;
         }
         soundRegistered = true;
-        BELL = net.minecraft.registry.Registry.register(Registries.SOUND_EVENT, BELL_ID,
+        BELL = dev.js.mtrheadlight.platform.RegistryCompat.register(Registries.SOUND_EVENT, BELL_ID,
                 SoundEvent.of(BELL_ID));
     }
 

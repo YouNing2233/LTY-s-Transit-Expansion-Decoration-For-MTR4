@@ -1,9 +1,10 @@
 
 package dev.js.mtrheadlight.xiamen.esb;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.item.BlockItem;
@@ -47,18 +48,16 @@ public final class XiamenEsbObjects {
 
         XiamenEmergencyButton.registerSound();
 
-        block = Registry.register(Registries.BLOCK, ID, new XiamenEmergencyButton(AbstractBlock.Settings
+        block = RegistryCompat.register(Registries.BLOCK, ID, new XiamenEmergencyButton(AbstractBlock.Settings
                 .create()
                 .mapColor(MapColor.IRON_GRAY)
                 .strength(1.0F, 3.0F)
                 .nonOpaque()
                 .sounds(BlockSoundGroup.METAL)));
-        final Item item = Registry.register(Registries.ITEM, ID, new BlockItem(block, new Item.Settings()));
+        final Item item = RegistryCompat.register(Registries.ITEM, ID, new BlockItem(block, new Item.Settings()));
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,
-                            XiamenObjects.CORE_TAB_ID))
-                    .register(entries -> entries.add(item));
+            CreativeTabs.modify(XiamenObjects.CORE_TAB_ID, entries -> entries.add(item));
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] emergency button could not be added to the Xiamen tab", t);
         }

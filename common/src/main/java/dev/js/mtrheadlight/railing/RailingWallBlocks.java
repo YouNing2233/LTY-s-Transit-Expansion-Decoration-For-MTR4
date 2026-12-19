@@ -1,12 +1,13 @@
 
 package dev.js.mtrheadlight.railing;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import java.util.ArrayList;
 import java.util.List;
 
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.server.RegistrySelfCheck;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.item.BlockItem;
@@ -74,17 +75,16 @@ public final class RailingWallBlocks {
 
             try {
                 final Identifier id = new Identifier("mtrlte", variant.id());
-                final RailingWallBlock block = Registry.register(Registries.BLOCK, id,
+                final RailingWallBlock block = RegistryCompat.register(Registries.BLOCK, id,
                         new RailingWallBlock(settings(), variant.boxes()));
-                ITEMS.add(Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings())));
+                ITEMS.add(RegistryCompat.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings())));
             } catch (Throwable t) {
                 LteLog.LOGGER.error("[lte] railing wall variant {} failed to register - skipping it", variant.id(), t);
                 RegistrySelfCheck.purgePending("railing wall " + variant.id());
             }
         }
 
-        ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, GENERIC_DECOR_TAB_ID))
-                .register(entries -> ITEMS.forEach(entries::add));
+        CreativeTabs.modify(GENERIC_DECOR_TAB_ID, entries -> ITEMS.forEach(entries::add));
 
         LteLog.LOGGER.info("[lte] railing wall: {} variants ({} .. {})",
                 VARIANTS.size(), VARIANTS.get(0).id(), VARIANTS.get(VARIANTS.size() - 1).id());

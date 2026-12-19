@@ -18,11 +18,9 @@ import dev.js.mtrheadlight.xiamen.machine.XiamenMachinesClient;
 import dev.js.mtrheadlight.xiamen.pids.PidsXiamenClient;
 import dev.js.mtrheadlight.xiamen.pids.PsdLcdClient;
 import dev.js.mtrheadlight.xiamen.sign.WallSignClient;
-import net.fabricmc.api.ClientModInitializer;
 
-public final class LtedClient implements ClientModInitializer {
+public final class LtedClient {
 
-    @Override
     public void onInitializeClient() {
 
         DecorConfig.load();
@@ -70,6 +68,8 @@ public final class LtedClient implements ClientModInitializer {
                     dev.js.mtrheadlight.xiamen.pids.PsdLcdTextures.sweep();
                     dev.js.mtrheadlight.xiamen.pids.PidsXiamenConsistTextures.sweep();
                 });
+
+        dev.js.mtrheadlight.platform.RegistryCompat.flush();
     }
 
     private static boolean PENDING_CLEAR;

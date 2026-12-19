@@ -1,11 +1,11 @@
 package dev.js.mtrheadlight.decor;
 
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import java.util.Comparator;
 import java.util.List;
 
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
@@ -26,9 +26,7 @@ public final class GenericDecorOrder {
 
     public static void pin() {
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,
-                            XiamenObjects.GENERIC_DECOR_TAB_ID))
-                    .register(entries -> {
+            CreativeTabs.modify(XiamenObjects.GENERIC_DECOR_TAB_ID, entries -> {
                         final List<ItemStack> stacks = entries.getDisplayStacks();
                         stacks.sort(Comparator.comparingInt(GenericDecorOrder::bucketOf));
                     });

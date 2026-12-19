@@ -1,13 +1,14 @@
 
 package dev.js.mtrheadlight.logo;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.item.BlockItem;
@@ -78,16 +79,13 @@ public final class LogoObjects {
 
         try {
 
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,
-                            XiamenObjects.GENERIC_DECOR_TAB_ID))
-                    .register(entries -> {
+            CreativeTabs.modify(XiamenObjects.GENERIC_DECOR_TAB_ID, entries -> {
                         final List<ItemStack> stacks = entries.getDisplayStacks();
                         stacks.removeIf(s -> s.isOf(lteItem));
                         stacks.add(0, new ItemStack(lteItem));
                     });
 
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, XiamenObjects.CORE_TAB_ID))
-                    .register(entries -> {
+            CreativeTabs.modify(XiamenObjects.CORE_TAB_ID, entries -> {
                         final Item xiamenItem = XiamenObjects.logo().asItem();
                         final List<ItemStack> stacks = entries.getDisplayStacks();
                         stacks.removeIf(s -> s.isOf(xiamenItem) || s.isOf(jiaomeiItem));
@@ -103,8 +101,7 @@ public final class LogoObjects {
 
     public static void pinCoreTabOrder() {
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, XiamenObjects.CORE_TAB_ID))
-                    .register(entries -> {
+            CreativeTabs.modify(XiamenObjects.CORE_TAB_ID, entries -> {
                         final List<ItemStack> stacks = entries.getDisplayStacks();
                         final List<ItemStack> front = new ArrayList<>(CORE_TAB_FRONT.size());
                         for (final Identifier id : CORE_TAB_FRONT) {
@@ -128,7 +125,7 @@ public final class LogoObjects {
     }
 
     private static void remember(final List<ItemStack> stacks, final Identifier id, final List<ItemStack> out) {
-        final Item item = Registries.ITEM.get(id);
+        final Item item = RegistryCompat.get(Registries.ITEM, id);
         if (item == null || item == Items.AIR) {
 
             return;
@@ -148,10 +145,10 @@ public final class LogoObjects {
                 .requiresTool()
                 .hardness(2.0F)
                 .luminance(state -> 10));
-        return Registry.register(Registries.BLOCK, id, block);
+        return RegistryCompat.register(Registries.BLOCK, id, block);
     }
 
     private static Item registerItem(final Identifier id, final LogoBlock block) {
-        return Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
+        return RegistryCompat.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
     }
 }

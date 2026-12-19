@@ -1,0 +1,41 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+issueTrackerURL="https://github.com/YouNing2233/LTY-s-Transit-Expansion-Decoration-For-MTR4/issues"
+
+[[mods]]
+modId="mtrlte"
+version="${version}"
+displayName="LTY's Transit Expansion Decoration"
+authors="厦航在拍车的无名机长 (kigurumiLTY), __Lingxii__ (lingxii)"
+displayTest="IGNORE_ALL_VERSION"
+logoFile="icon.png"
+description='''LTY's Transit Expansion Decoration (LTED) for Minecraft Transit Railway 4 on Forge 1.20.4.'''
+
+[[dependencies.mtrlte]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.mtrlte]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.4]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.mtrlte]]
+modId="mtr"
+mandatory=true
+versionRange="[4.0.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.mtrlte]]
+modId="architectury"
+mandatory=true
+versionRange="[11.0.0,)"
+ordering="NONE"
+side="BOTH"

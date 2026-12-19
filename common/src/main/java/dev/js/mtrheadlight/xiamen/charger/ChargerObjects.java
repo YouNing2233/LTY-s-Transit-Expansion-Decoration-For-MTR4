@@ -1,11 +1,10 @@
 
 package dev.js.mtrheadlight.xiamen.charger;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.entity.BlockEntityType;
@@ -73,31 +72,29 @@ public final class ChargerObjects {
         }
         registered = true;
 
-        top = Registry.register(Registries.BLOCK, TOP_ID,
+        top = RegistryCompat.register(Registries.BLOCK, TOP_ID,
                 new ChargerBlock(settings(true), true, "charger_top", "tooltip.mtrlte.charger_top"));
-        topItem = Registry.register(Registries.ITEM, TOP_ID, new BlockItem(top, new Item.Settings()));
+        topItem = RegistryCompat.register(Registries.ITEM, TOP_ID, new BlockItem(top, new Item.Settings()));
 
-        bottom = Registry.register(Registries.BLOCK, BOTTOM_ID,
+        bottom = RegistryCompat.register(Registries.BLOCK, BOTTOM_ID,
                 new ChargerBlock(settings(false), false, "charger_bottom", null));
-        bottomItem = Registry.register(Registries.ITEM, BOTTOM_ID, new BlockItem(bottom, new Item.Settings()));
+        bottomItem = RegistryCompat.register(Registries.ITEM, BOTTOM_ID, new BlockItem(bottom, new Item.Settings()));
 
-        blockEntityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, BE_ID,
-                FabricBlockEntityTypeBuilder.create(ChargerBlockEntity::new, top, bottom).build());
+        blockEntityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, BE_ID,
+                BlockEntityType.Builder.create(ChargerBlockEntity::new, top, bottom).build(null));
 
-        powerBank = Registry.register(Registries.ITEM, POWER_BANK_ID,
+        powerBank = RegistryCompat.register(Registries.ITEM, POWER_BANK_ID,
                 new PowerBankItem(new Item.Settings().maxCount(1)));
 
-        projectileType = Registry.register(Registries.ENTITY_TYPE, PROJECTILE_ID,
-                FabricEntityTypeBuilder.<PowerBankProjectileEntity>create(SpawnGroup.MISC,
-                                PowerBankProjectileEntity::new)
-                        .dimensions(EntityDimensions.fixed(0.25F, 0.25F))
-                        .trackRangeBlocks(4)
-                        .trackedUpdateRate(10)
-                        .build());
+        projectileType = RegistryCompat.register(Registries.ENTITY_TYPE, PROJECTILE_ID,
+                EntityType.Builder.<PowerBankProjectileEntity>create(PowerBankProjectileEntity::new, SpawnGroup.MISC)
+                        .setDimensions(0.25F, 0.25F)
+                        .maxTrackingRange(4)
+                        .trackingTickInterval(10)
+                        .build(PROJECTILE_ID.toString()));
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, XiamenObjects.GENERIC_DECOR_TAB_ID))
-                    .register(entries -> {
+            CreativeTabs.modify(XiamenObjects.GENERIC_DECOR_TAB_ID, entries -> {
                         entries.add(topItem);
                         entries.add(bottomItem);
                         entries.add(powerBank);

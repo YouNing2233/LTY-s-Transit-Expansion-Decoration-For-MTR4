@@ -1,10 +1,10 @@
 
 package dev.js.mtrheadlight.xiamen.machine;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
@@ -57,18 +57,17 @@ public final class XiamenMachines {
         registered = true;
         dev.js.mtrheadlight.machine.MachineConfigNet.register();
 
-        ticket = Registry.register(Registries.BLOCK, TICKET_ID, new XiamenTicketMachineBlock(settings()));
-        ticketItem = Registry.register(Registries.ITEM, TICKET_ID, new BlockItem(ticket, new Item.Settings()));
+        ticket = RegistryCompat.register(Registries.BLOCK, TICKET_ID, new XiamenTicketMachineBlock(settings()));
+        ticketItem = RegistryCompat.register(Registries.ITEM, TICKET_ID, new BlockItem(ticket, new Item.Settings()));
 
-        balance = Registry.register(Registries.BLOCK, BALANCE_ID, new XiamenBalanceMachineBlock(settings()));
-        balanceItem = Registry.register(Registries.ITEM, BALANCE_ID, new BlockItem(balance, new Item.Settings()));
+        balance = RegistryCompat.register(Registries.BLOCK, BALANCE_ID, new XiamenBalanceMachineBlock(settings()));
+        balanceItem = RegistryCompat.register(Registries.ITEM, BALANCE_ID, new BlockItem(balance, new Item.Settings()));
 
-        balanceEntityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, BALANCE_ENTITY_ID,
-                FabricBlockEntityTypeBuilder.create(XiamenBalanceMachineBlockEntity::new, balance).build());
+        balanceEntityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, BALANCE_ENTITY_ID,
+                BlockEntityType.Builder.create(XiamenBalanceMachineBlockEntity::new, balance).build(null));
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, XiamenObjects.CORE_TAB_ID))
-                    .register(entries -> {
+            CreativeTabs.modify(XiamenObjects.CORE_TAB_ID, entries -> {
                         entries.add(ticketItem);
                         entries.add(balanceItem);
                     });

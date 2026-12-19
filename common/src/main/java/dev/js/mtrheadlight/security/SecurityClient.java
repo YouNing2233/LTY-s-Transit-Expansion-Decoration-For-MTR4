@@ -2,7 +2,6 @@
 package dev.js.mtrheadlight.security;
 
 import dev.architectury.networking.NetworkManager;
-import net.fabricmc.api.ClientModInitializer;
 import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.util.Identifier;
@@ -12,9 +11,8 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-public final class SecurityClient implements ClientModInitializer {
+public final class SecurityClient {
 
-    @Override
     public void onInitializeClient() {
         try {
             final LiquidScannerBlock block = SecurityObjects.liquidScanner();

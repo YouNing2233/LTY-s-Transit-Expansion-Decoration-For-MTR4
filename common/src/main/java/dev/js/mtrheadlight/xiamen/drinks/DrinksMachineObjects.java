@@ -1,10 +1,10 @@
 
 package dev.js.mtrheadlight.xiamen.drinks;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.entity.BlockEntityType;
@@ -85,31 +85,30 @@ public final class DrinksMachineObjects {
         }
         registered = true;
 
-        top = Registry.register(Registries.BLOCK, TOP_ID,
+        top = RegistryCompat.register(Registries.BLOCK, TOP_ID,
                 new DrinksMachineBlock(settings(DrinksMachineBlock.TOP_LUMINANCE), true,
                         "tooltip.mtrlte.drinks_machine_top", DrinksMachineBlock.Variant.SINGLE));
 
-        bottom = Registry.register(Registries.BLOCK, BOTTOM_ID,
+        bottom = RegistryCompat.register(Registries.BLOCK, BOTTOM_ID,
                 new DrinksMachineBlock(settings(DrinksMachineBlock.BOTTOM_LUMINANCE), false,
                         "tooltip.mtrlte.drinks_machine_bottom", DrinksMachineBlock.Variant.SINGLE));
-        item = Registry.register(Registries.ITEM, BOTTOM_ID, new BlockItem(bottom, new Item.Settings()));
+        item = RegistryCompat.register(Registries.ITEM, BOTTOM_ID, new BlockItem(bottom, new Item.Settings()));
 
-        doubleTop = Registry.register(Registries.BLOCK, DOUBLE_TOP_ID,
+        doubleTop = RegistryCompat.register(Registries.BLOCK, DOUBLE_TOP_ID,
                 new DrinksMachineBlock(settings(DrinksMachineBlock.TOP_LUMINANCE), true,
                         "tooltip.mtrlte.drinks_machine_top", DrinksMachineBlock.Variant.DOUBLE));
-        doubleBottom = Registry.register(Registries.BLOCK, DOUBLE_BOTTOM_ID,
+        doubleBottom = RegistryCompat.register(Registries.BLOCK, DOUBLE_BOTTOM_ID,
                 new DrinksMachineBlock(settings(DrinksMachineBlock.BOTTOM_LUMINANCE), false,
                         "tooltip.mtrlte.drinks_machine_bottom", DrinksMachineBlock.Variant.DOUBLE));
-        doubleItem = Registry.register(Registries.ITEM, DOUBLE_BOTTOM_ID,
+        doubleItem = RegistryCompat.register(Registries.ITEM, DOUBLE_BOTTOM_ID,
                 new BlockItem(doubleBottom, new Item.Settings()));
 
-        blockEntityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, BE_ID,
-                FabricBlockEntityTypeBuilder.create(DrinksMachineBlockEntity::new,
-                        top, bottom, doubleTop, doubleBottom).build());
+        blockEntityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, BE_ID,
+                BlockEntityType.Builder.create(DrinksMachineBlockEntity::new,
+                        top, bottom, doubleTop, doubleBottom).build(null));
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, XiamenObjects.GENERIC_DECOR_TAB_ID))
-                    .register(entries -> {
+            CreativeTabs.modify(XiamenObjects.GENERIC_DECOR_TAB_ID, entries -> {
                         entries.add(item);
                         entries.add(doubleItem);
                     });

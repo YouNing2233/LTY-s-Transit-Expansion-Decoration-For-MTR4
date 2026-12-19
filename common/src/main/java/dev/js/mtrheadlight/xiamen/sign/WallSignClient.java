@@ -2,14 +2,12 @@
 package dev.js.mtrheadlight.xiamen.sign;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.api.ClientModInitializer;
 import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import net.minecraft.client.render.RenderLayer;
 
-public final class WallSignClient implements ClientModInitializer {
+public final class WallSignClient {
 
-    @Override
     public void onInitializeClient() {
         try {
             BlockEntityRendererRegistry.register(WallSignObjects.entityType(),

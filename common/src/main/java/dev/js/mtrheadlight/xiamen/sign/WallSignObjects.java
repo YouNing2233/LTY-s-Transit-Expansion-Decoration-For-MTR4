@@ -1,13 +1,13 @@
 
 package dev.js.mtrheadlight.xiamen.sign;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import java.util.ArrayList;
 import java.util.List;
 
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.item.BlockItem;
@@ -73,11 +73,11 @@ public final class WallSignObjects {
                 dev.js.mtrheadlight.region.RegionalTabs.MTR_HK_TAB_ID);
 
         try {
-            entityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(NAMESPACE, "wall_sign_xiamen"),
-                    FabricBlockEntityTypeBuilder.create(WallSignBlockEntity::new,
+            entityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(NAMESPACE, "wall_sign_xiamen"),
+                    BlockEntityType.Builder.create(WallSignBlockEntity::new,
                             xiamen.block(), jiaomei.block(), lte.block(),
                             fuzhou.block(), shenzhen.block(), mtrHk.block(),
-                            shenzhenNew.block(), mtrCorp.block(), kcr.block()).build());
+                            shenzhenNew.block(), mtrCorp.block(), kcr.block()).build(null));
         } catch (Throwable t) {
             LteLog.LOGGER.error("[lte] wall sign: could not register the block entity type", t);
         }
@@ -85,8 +85,7 @@ public final class WallSignObjects {
         for (final Entry entry : ENTRIES) {
             try {
                 final Identifier tab = entry.tab();
-                ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, tab))
-                        .register(entries -> entries.add(entry.item()));
+                CreativeTabs.modify(tab, entries -> entries.add(entry.item()));
             } catch (Throwable t) {
                 LteLog.LOGGER.warn("[lte] wall sign: could not add the creative tab entry for {}", entry.id(), t);
             }
@@ -104,8 +103,8 @@ public final class WallSignObjects {
                 .requiresTool()
                 .strength(2.0F)
                 .nonOpaque(), logo);
-        Registry.register(Registries.BLOCK, identifier, block);
-        final Item item = Registry.register(Registries.ITEM, identifier,
+        RegistryCompat.register(Registries.BLOCK, identifier, block);
+        final Item item = RegistryCompat.register(Registries.ITEM, identifier,
                 new BlockItem(block, new Item.Settings()));
         final Entry entry = new Entry(id, logo, tab, block, item);
         ENTRIES.add(entry);

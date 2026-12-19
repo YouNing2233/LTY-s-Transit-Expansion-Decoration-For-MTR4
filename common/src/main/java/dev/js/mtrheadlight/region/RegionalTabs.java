@@ -1,10 +1,10 @@
 
 package dev.js.mtrheadlight.region;
 
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.TabIcons;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -44,10 +44,6 @@ public final class RegionalTabs {
 
     private static void register(final Identifier id, final String titleKey,
                                  final net.minecraft.item.Item icon) {
-        Registry.register(Registries.ITEM_GROUP, id,
-                FabricItemGroup.builder()
-                        .displayName(Text.translatable(titleKey))
-                        .icon(() -> new ItemStack(icon))
-                        .build());
+        CreativeTabs.create(id, Text.translatable(titleKey), () -> new ItemStack(icon));
     }
 }

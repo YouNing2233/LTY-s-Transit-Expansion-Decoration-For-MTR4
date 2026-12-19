@@ -2,14 +2,12 @@
 package dev.js.mtrheadlight.xiamen.dep;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.api.ClientModInitializer;
 import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import net.minecraft.client.render.RenderLayer;
 
-public final class DepOnWallClient implements ClientModInitializer {
+public final class DepOnWallClient {
 
-    @Override
     public void onInitializeClient() {
         try {
             BlockEntityRendererRegistry.register(DepOnWallObjects.entityType(), DepOnWallRenderer::new);

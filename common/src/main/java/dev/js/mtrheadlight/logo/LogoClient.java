@@ -2,14 +2,12 @@
 package dev.js.mtrheadlight.logo;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.api.ClientModInitializer;
 import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.RenderLayer;
 
-public final class LogoClient implements ClientModInitializer {
+public final class LogoClient {
 
-    @Override
     public void onInitializeClient() {
         put(LogoObjects.lteLogo(), "lte logo");
         put(LogoObjects.jiaomeiLogo(), "jiaomei logo");

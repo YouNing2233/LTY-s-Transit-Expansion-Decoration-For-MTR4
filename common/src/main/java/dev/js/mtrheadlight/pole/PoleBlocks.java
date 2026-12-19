@@ -1,10 +1,10 @@
 
 package dev.js.mtrheadlight.pole;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
@@ -62,24 +62,22 @@ public final class PoleBlocks {
         }
         registered = true;
 
-        bottom = Registry.register(Registries.BLOCK, BOTTOM_ID,
+        bottom = RegistryCompat.register(Registries.BLOCK, BOTTOM_ID,
                 new AmtrPoleBottomBlock(poleSettings()));
-        middle = Registry.register(Registries.BLOCK, MIDDLE_ID, new Block(poleSettings()));
+        middle = RegistryCompat.register(Registries.BLOCK, MIDDLE_ID, new Block(poleSettings()));
 
-        bottomItem = Registry.register(Registries.ITEM, BOTTOM_ID,
+        bottomItem = RegistryCompat.register(Registries.ITEM, BOTTOM_ID,
                 new AmtrPoleBottomItem(bottom, new Item.Settings()));
-        middleItem = Registry.register(Registries.ITEM, MIDDLE_ID,
+        middleItem = RegistryCompat.register(Registries.ITEM, MIDDLE_ID,
                 new BlockItem(middle, new Item.Settings()));
 
-        bottomEntityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, BOTTOM_ID,
-                FabricBlockEntityTypeBuilder.create(AmtrPoleBottomBlockEntity::new, bottom).build());
+        bottomEntityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, BOTTOM_ID,
+                BlockEntityType.Builder.create(AmtrPoleBottomBlockEntity::new, bottom).build(null));
 
         PoleNet.register();
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,
-                            XiamenObjects.CORE_TAB_ID))
-                    .register(entries -> {
+            CreativeTabs.modify(XiamenObjects.CORE_TAB_ID, entries -> {
                         entries.add(bottomItem);
                         entries.add(middleItem);
                     });

@@ -1,10 +1,10 @@
 
 package dev.js.mtrheadlight.region.hk;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.region.RegionalTabs;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.entity.BlockEntityType;
@@ -44,15 +44,13 @@ public final class HkMosaicTiles {
         }
         registered = true;
 
-        block = Registry.register(Registries.BLOCK, ID, new MosaicTileBlock(settings()));
-        final Item item = Registry.register(Registries.ITEM, ID, new BlockItem(block, new Item.Settings()));
-        entityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, ID,
-                FabricBlockEntityTypeBuilder.create(MosaicTileBlockEntity::new, block).build());
+        block = RegistryCompat.register(Registries.BLOCK, ID, new MosaicTileBlock(settings()));
+        final Item item = RegistryCompat.register(Registries.ITEM, ID, new BlockItem(block, new Item.Settings()));
+        entityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, ID,
+                BlockEntityType.Builder.create(MosaicTileBlockEntity::new, block).build(null));
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,
-                            RegionalTabs.MTR_HK_TAB_ID))
-                    .register(entries -> entries.add(item));
+            CreativeTabs.modify(RegionalTabs.MTR_HK_TAB_ID, entries -> entries.add(item));
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] mosaic tile could not be added to the MTR HK tab", t);
         }

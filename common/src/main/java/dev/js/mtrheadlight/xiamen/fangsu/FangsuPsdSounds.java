@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.fangsu;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
 import dev.js.mtrheadlight.LteLog;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -25,7 +26,7 @@ public final class FangsuPsdSounds {
         }
         registered = true;
 
-        BRT_DOOR = Registry.register(Registries.SOUND_EVENT, BRT_DOOR_ID, SoundEvent.of(BRT_DOOR_ID));
+        BRT_DOOR = RegistryCompat.register(Registries.SOUND_EVENT, BRT_DOOR_ID, SoundEvent.of(BRT_DOOR_ID));
 
         LteLog.LOGGER.info("[lte] fangsu psd door sound: {}", BRT_DOOR_ID);
     }

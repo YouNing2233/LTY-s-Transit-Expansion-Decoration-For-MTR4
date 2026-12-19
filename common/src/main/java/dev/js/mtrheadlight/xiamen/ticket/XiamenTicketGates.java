@@ -1,12 +1,12 @@
 
 package dev.js.mtrheadlight.xiamen.ticket;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import java.util.List;
 
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.item.BlockItem;
@@ -119,27 +119,26 @@ public final class XiamenTicketGates {
         int cursor = 0;
         for (final Gate gate : GATES) {
 
-            gate.block = Registry.register(Registries.BLOCK, gate.id,
+            gate.block = RegistryCompat.register(Registries.BLOCK, gate.id,
                     new XiamenTicketGate(gate.entrance, gate.rawModel));
             blocks[cursor++] = gate.block;
 
-            gate.item = Registry.register(Registries.ITEM, gate.id, new BlockItem(gate.block, new Item.Settings()));
+            gate.item = RegistryCompat.register(Registries.ITEM, gate.id, new BlockItem(gate.block, new Item.Settings()));
         }
         for (final Side side : SIDES) {
 
-            side.block = Registry.register(Registries.BLOCK, side.id,
+            side.block = RegistryCompat.register(Registries.BLOCK, side.id,
                     new XiamenTicketGateSide(Block.Settings.create().strength(2.0F).requiresTool().nonOpaque(),
                             side.rawModel));
             blocks[cursor++] = side.block;
-            side.item = Registry.register(Registries.ITEM, side.id, new BlockItem(side.block, new Item.Settings()));
+            side.item = RegistryCompat.register(Registries.ITEM, side.id, new BlockItem(side.block, new Item.Settings()));
         }
 
-        entityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, ENTITY_ID,
-                FabricBlockEntityTypeBuilder.create(XiamenTicketGateBlockEntity::new, blocks).build());
+        entityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, ENTITY_ID,
+                BlockEntityType.Builder.create(XiamenTicketGateBlockEntity::new, blocks).build(null));
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, XiamenObjects.CORE_TAB_ID))
-                    .register(entries -> {
+            CreativeTabs.modify(XiamenObjects.CORE_TAB_ID, entries -> {
                         for (final Gate gate : GATES) {
                             entries.add(gate.item);
                         }

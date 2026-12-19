@@ -20,7 +20,7 @@ jobs:
         run: |
           cd libs
           curl -sL --retry 3 -o MTR-fabric-1.20.4-4.0.5.jar "https://cdn.modrinth.com/data/XKPAmI6u/versions/Xurz5xWy/MTR-fabric-4.0.5%2B1.20.4.jar"
-          ls -lh MTR-fabric-1.20.4-4.0.5.jar
+          ls -lh
 
       - name: Provision bootstrap-dev
         run: |
@@ -34,15 +34,15 @@ jobs:
       - name: Prepare wrapper
         run: chmod +x gradlew
 
-      - name: Build common
+      - name: Build platforms
         run: |
           set +e
-          ./gradlew :common:compileJava --no-daemon --console=plain > build.log 2>&1
+          ./gradlew :fabric:build --no-daemon --console=plain > build.log 2>&1
           code=$?
           total=$(grep -c 'error:' build.log)
           echo "=== total error lines: $total ==="
           if [ "$total" -gt 0 ]; then
-            grep -E "error:" build.log | head -48 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E "error:|error\b" build.log | head -48 | while IFS= read -r line; do echo "::error::$line"; done
           else
             n=$(grep -n "What went wrong" build.log | head -1 | cut -d: -f1)
             if [ -n "$n" ]; then sed -n "${n},$((n+25))p" build.log | while IFS= read -r line; do echo "::error::$line"; done; fi

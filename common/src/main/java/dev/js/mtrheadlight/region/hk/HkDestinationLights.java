@@ -1,10 +1,10 @@
 
 package dev.js.mtrheadlight.region.hk;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.region.RegionalTabs;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.entity.BlockEntityType;
@@ -47,24 +47,20 @@ public final class HkDestinationLights {
         }
         registered = true;
 
-        block = Registry.register(Registries.BLOCK, ID, new HkDestinationLightBlock(settings()));
-        item = Registry.register(Registries.ITEM, ID, new BlockItem(block, new Item.Settings()));
-        fullBlock = Registry.register(Registries.BLOCK, FULL_ID,
+        block = RegistryCompat.register(Registries.BLOCK, ID, new HkDestinationLightBlock(settings()));
+        item = RegistryCompat.register(Registries.ITEM, ID, new BlockItem(block, new Item.Settings()));
+        fullBlock = RegistryCompat.register(Registries.BLOCK, FULL_ID,
                 new HkDestinationLightFullBlock(settings()));
-        final Item fullItem = Registry.register(Registries.ITEM, FULL_ID,
+        final Item fullItem = RegistryCompat.register(Registries.ITEM, FULL_ID,
                 new BlockItem(fullBlock, new Item.Settings()));
 
-        entityType = Registry.register(Registries.BLOCK_ENTITY_TYPE, ID,
-                FabricBlockEntityTypeBuilder.create(HkDestinationLightBlockEntity::new, block, fullBlock)
-                        .build());
+        entityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, ID,
+                BlockEntityType.Builder.create(HkDestinationLightBlockEntity::new, block, fullBlock)
+                        .build(null));
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,
-                            RegionalTabs.MTR_HK_TAB_ID))
-                    .register(entries -> entries.add(item));
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,
-                            RegionalTabs.MTR_HK_TAB_ID))
-                    .register(entries -> entries.add(fullItem));
+            CreativeTabs.modify(RegionalTabs.MTR_HK_TAB_ID, entries -> entries.add(item));
+            CreativeTabs.modify(RegionalTabs.MTR_HK_TAB_ID, entries -> entries.add(fullItem));
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] destination light could not be added to the MTR HK tab", t);
         }

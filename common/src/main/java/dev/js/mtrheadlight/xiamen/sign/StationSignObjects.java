@@ -1,12 +1,13 @@
 
 package dev.js.mtrheadlight.xiamen.sign;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import java.util.ArrayList;
 import java.util.List;
 
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.item.BlockItem;
@@ -56,8 +57,7 @@ public final class StationSignObjects {
         final Entry poleJiaomei = add("station_sign_pole_jiaomei", false, "jiaomei");
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, XiamenObjects.CORE_TAB_ID))
-                    .register(entries -> {
+            CreativeTabs.modify(XiamenObjects.CORE_TAB_ID, entries -> {
                         entries.add(wallXiamen.item());
                         entries.add(poleXiamen.item());
                         entries.add(wallJiaomei.item());
@@ -83,8 +83,8 @@ public final class StationSignObjects {
 
                 .luminance(state -> 15)
                 .nonOpaque(), wallMounted);
-        Registry.register(Registries.BLOCK, identifier, block);
-        final Item item = Registry.register(Registries.ITEM, identifier,
+        RegistryCompat.register(Registries.BLOCK, identifier, block);
+        final Item item = RegistryCompat.register(Registries.ITEM, identifier,
                 new BlockItem(block, new Item.Settings()));
         final Entry entry = new Entry(id, wallMounted, texture, block, item);
         ENTRIES.add(entry);

@@ -1,9 +1,10 @@
 
 package dev.js.mtrheadlight.decor;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
@@ -55,24 +56,22 @@ public final class DecorBlocks {
         }
         registered = true;
 
-        marbleFloor = Registry.register(Registries.BLOCK, MARBLE_FLOOR_ID,
+        marbleFloor = RegistryCompat.register(Registries.BLOCK, MARBLE_FLOOR_ID,
                 new Block(stoneSettings()));
-        marbleFloorItem = Registry.register(Registries.ITEM, MARBLE_FLOOR_ID,
+        marbleFloorItem = RegistryCompat.register(Registries.ITEM, MARBLE_FLOOR_ID,
                 new BlockItem(marbleFloor, new Item.Settings()));
 
-        marblePlatform = Registry.register(Registries.BLOCK, MARBLE_PLATFORM_ID,
+        marblePlatform = RegistryCompat.register(Registries.BLOCK, MARBLE_PLATFORM_ID,
                 new MarblePlatformBlock(AbstractBlock.Settings.create()
                         .mapColor(MapColor.STONE_GRAY)
                         .requiresTool()
                         .strength(2.0F, 6.0F)
                         .sounds(BlockSoundGroup.STONE)));
-        marblePlatformItem = Registry.register(Registries.ITEM, MARBLE_PLATFORM_ID,
+        marblePlatformItem = RegistryCompat.register(Registries.ITEM, MARBLE_PLATFORM_ID,
                 new BlockItem(marblePlatform, new Item.Settings()));
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,
-                            XiamenObjects.GENERIC_DECOR_TAB_ID))
-                    .register(entries -> {
+            CreativeTabs.modify(XiamenObjects.GENERIC_DECOR_TAB_ID, entries -> {
                         entries.add(marbleFloorItem);
                         entries.add(marblePlatformItem);
                     });

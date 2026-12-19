@@ -1,9 +1,10 @@
 
 package dev.js.mtrheadlight.region;
 
+import dev.js.mtrheadlight.platform.RegistryCompat;
+import dev.js.mtrheadlight.platform.CreativeTabs;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.item.BlockItem;
@@ -38,15 +39,13 @@ public final class RegionalMachines {
         }
         registered = true;
 
-        ticket = Registry.register(Registries.BLOCK, MTR_TICKET_ID,
+        ticket = RegistryCompat.register(Registries.BLOCK, MTR_TICKET_ID,
                 new MtrTicketMachineBlock(settings()));
-        ticketItem = Registry.register(Registries.ITEM, MTR_TICKET_ID,
+        ticketItem = RegistryCompat.register(Registries.ITEM, MTR_TICKET_ID,
                 new BlockItem(ticket, new Item.Settings()));
 
         try {
-            ItemGroupEvents.modifyEntriesEvent(
-                            RegistryKey.of(RegistryKeys.ITEM_GROUP, RegionalTabs.MTR_HK_TAB_ID))
-                    .register(entries -> entries.add(ticketItem));
+            CreativeTabs.modify(RegionalTabs.MTR_HK_TAB_ID, entries -> entries.add(ticketItem));
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] mtr ticket machine: could not add the creative tab entry", t);
         }

@@ -2,12 +2,10 @@
 package dev.js.mtrheadlight.xiamen.drinks;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.api.ClientModInitializer;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 
-public final class DrinksMachineClient implements ClientModInitializer {
+public final class DrinksMachineClient {
 
-    @Override
     public void onInitializeClient() {
         try {
             BlockEntityRendererRegistry.register(DrinksMachineObjects.blockEntityType(), DrinksMachineRenderer::new);

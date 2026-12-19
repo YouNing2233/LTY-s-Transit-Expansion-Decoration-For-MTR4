@@ -2,14 +2,12 @@
 package dev.js.mtrheadlight.region;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.api.ClientModInitializer;
 import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.RenderLayer;
 
-public final class RegionalLogosClient implements ClientModInitializer {
+public final class RegionalLogosClient {
 
-    @Override
     public void onInitializeClient() {
         for (final Block block : RegionalLogos.all()) {
             put(block, "regional logo");
