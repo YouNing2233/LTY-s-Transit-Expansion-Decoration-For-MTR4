@@ -1,10 +1,10 @@
 
 package dev.js.mtrheadlight.pole;
 
+import dev.architectury.networking.NetworkManager;
 import dev.js.mtrheadlight.ColorPickerScreen;
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
@@ -59,7 +59,8 @@ public final class PoleClient implements net.fabricmc.api.ClientModInitializer {
 
     private static void registerReceiver() {
         try {
-            ClientPlayNetworking.registerGlobalReceiver(PoleNet.ID, (client, handler, buf, sender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.S2C, PoleNet.ID, (buf, context) -> {
+                final net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
                 final byte kind;
                 final BlockPos pos;
                 final int mode;
@@ -77,7 +78,7 @@ public final class PoleClient implements net.fabricmc.api.ClientModInitializer {
                     return;
                 }
 
-                client.execute(() -> {
+                context.queue(() -> {
                     if (kind == PoleNet.KIND_OPEN) {
                         openPicker(client, pos, rgb);
                     } else {
@@ -115,10 +116,10 @@ public final class PoleClient implements net.fabricmc.api.ClientModInitializer {
 
     public static void sendSet(final BlockPos pos, final int rgb) {
         try {
-            if (!ClientPlayNetworking.canSend(PoleNet.ID)) {
+            if (!NetworkManager.canServerReceive(PoleNet.ID)) {
                 return;
             }
-            ClientPlayNetworking.send(PoleNet.ID, PoleNet.setPacket(pos, rgb));
+            NetworkManager.sendToServer(PoleNet.ID, PoleNet.setPacket(pos, rgb));
         } catch (final Throwable ignored) {
 
         }
@@ -126,10 +127,10 @@ public final class PoleClient implements net.fabricmc.api.ClientModInitializer {
 
     public static void sendReset(final BlockPos pos) {
         try {
-            if (!ClientPlayNetworking.canSend(PoleNet.ID)) {
+            if (!NetworkManager.canServerReceive(PoleNet.ID)) {
                 return;
             }
-            ClientPlayNetworking.send(PoleNet.ID, PoleNet.resetPacket(pos));
+            NetworkManager.sendToServer(PoleNet.ID, PoleNet.resetPacket(pos));
         } catch (final Throwable ignored) {
 
         }
@@ -137,10 +138,10 @@ public final class PoleClient implements net.fabricmc.api.ClientModInitializer {
 
     public static void sendCopy(final BlockPos pos) {
         try {
-            if (!ClientPlayNetworking.canSend(PoleNet.ID)) {
+            if (!NetworkManager.canServerReceive(PoleNet.ID)) {
                 return;
             }
-            ClientPlayNetworking.send(PoleNet.ID, PoleNet.copyPacket(pos));
+            NetworkManager.sendToServer(PoleNet.ID, PoleNet.copyPacket(pos));
         } catch (final Throwable ignored) {
 
         }

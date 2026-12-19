@@ -1,9 +1,9 @@
 
 package dev.js.mtrheadlight.xiamen.pids;
 
+import dev.architectury.networking.NetworkManager;
 import java.util.List;
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 public final class PidsAdSetCache {
 
@@ -32,8 +32,8 @@ public final class PidsAdSetCache {
         final PidsAdSet copy = set == null ? new PidsAdSet() : set.copy();
         current = copy;
         try {
-            if (ClientPlayNetworking.canSend(PidsAdSetNet.ID)) {
-                ClientPlayNetworking.send(PidsAdSetNet.ID, PidsAdSetNet.savePacket(copy));
+            if (NetworkManager.canServerReceive(PidsAdSetNet.ID)) {
+                NetworkManager.sendToServer(PidsAdSetNet.ID, PidsAdSetNet.savePacket(copy));
             }
         } catch (final Throwable ignored) {
 

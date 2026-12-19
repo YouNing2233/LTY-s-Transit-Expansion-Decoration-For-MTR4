@@ -3,8 +3,8 @@ package dev.js.mtrheadlight.xiamen.dep;
 
 import dev.js.mtrheadlight.LteLog;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import dev.architectury.registry.client.rendering.RenderTypeRegistry;
+import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import net.minecraft.client.render.RenderLayer;
 
 public final class DepOnWallClient implements ClientModInitializer {
@@ -36,13 +36,13 @@ public final class DepOnWallClient implements ClientModInitializer {
         }
 
         try {
-            BlockRenderLayerMap.INSTANCE.putBlock(DepOnWallObjects.block(), RenderLayer.getCutout());
+            RenderTypeRegistry.register(RenderLayer.getCutout(), DepOnWallObjects.block());
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] could not set the cutout layer for the dep on wall block", t);
         }
 
         try {
-            BlockRenderLayerMap.INSTANCE.putBlock(DepOnRoofObjects.block(), RenderLayer.getCutout());
+            RenderTypeRegistry.register(RenderLayer.getCutout(), DepOnRoofObjects.block());
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] could not set the cutout layer for the dep on roof block", t);
         }

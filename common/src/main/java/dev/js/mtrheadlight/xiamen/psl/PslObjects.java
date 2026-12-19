@@ -1,9 +1,10 @@
 
 package dev.js.mtrheadlight.xiamen.psl;
 
+import dev.architectury.networking.NetworkManager;
+import dev.architectury.event.events.client.ClientTickEvent;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.XiamenObjects;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
@@ -73,7 +74,7 @@ public final class PslObjects {
     public static void registerClient() {
 
         try {
-            net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            ClientTickEvent.CLIENT_POST.register(client -> {
                 if (client.world == null || ++clientReapply % 10 != 0) {
                     return;
                 }
@@ -88,8 +89,8 @@ public final class PslObjects {
         }
 
         try {
-            ClientPlayNetworking.registerGlobalReceiver(PslNet.CHANNEL_DOORS,
-                    (client, handler, buf, sender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.S2C, PslNet.CHANNEL_DOORS, (buf, context) -> {
+                final net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
                         final int count = buf.readVarInt();
                         final java.util.List<net.minecraft.util.math.BlockPos> positions = new java.util.ArrayList<>();
                         final java.util.List<Boolean> states = new java.util.ArrayList<>();
@@ -97,7 +98,7 @@ public final class PslObjects {
                             positions.add(buf.readBlockPos());
                             states.add(buf.readBoolean());
                         }
-                        client.execute(() -> {
+                        context.queue(() -> {
                             final net.minecraft.client.world.ClientWorld world =
                                     net.minecraft.client.MinecraftClient.getInstance().world;
                             if (world == null) {
@@ -120,8 +121,8 @@ public final class PslObjects {
         }
         clientRegistered = true;
         try {
-            ClientPlayNetworking.registerGlobalReceiver(PslNet.CHANNEL_OPEN,
-                    (client, handler, buf, responseSender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.S2C, PslNet.CHANNEL_OPEN, (buf, context) -> {
+                final net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
                         final var pos = buf.readBlockPos();
                         final boolean isolated = buf.readBoolean();
                         final long platformId = buf.readLong();
@@ -133,7 +134,7 @@ public final class PslObjects {
                             ids[i] = buf.readLong();
                             names[i] = buf.readString(96);
                         }
-                        client.execute(() -> MinecraftClient.getInstance().setScreen(
+                        context.queue(() -> MinecraftClient.getInstance().setScreen(
                                 new PslScreen(pos, isolated, platformId, desiredOpen, ids, names)));
                     });
         } catch (final Throwable t) {

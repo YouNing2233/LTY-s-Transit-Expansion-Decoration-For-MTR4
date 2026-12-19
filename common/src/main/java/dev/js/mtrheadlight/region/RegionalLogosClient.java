@@ -3,7 +3,7 @@ package dev.js.mtrheadlight.region;
 
 import dev.js.mtrheadlight.LteLog;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.RenderLayer;
 
@@ -21,7 +21,7 @@ public final class RegionalLogosClient implements ClientModInitializer {
             return;
         }
         try {
-            BlockRenderLayerMap.INSTANCE.putBlock(block, RenderLayer.getCutout());
+            RenderTypeRegistry.register(RenderLayer.getCutout(), block);
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] could not set the cutout layer for the {} block", what, t);
         }

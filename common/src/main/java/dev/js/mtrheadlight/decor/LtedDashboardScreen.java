@@ -1,7 +1,6 @@
 package dev.js.mtrheadlight.decor;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -315,16 +314,9 @@ public final class LtedDashboardScreen extends Screen {
     }
 
     private Text versionText() {
-        String version = "?";
-        try {
-            version = FabricLoader.getInstance().getModContainer("mtrlte")
-                    .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?");
-        } catch (Throwable ignored) {
-
-        }
-        return tr("screen.mtrlte.lted.version", version,
-                FabricLoader.getInstance().getModContainer("minecraft")
-                        .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?"));
+        return tr("screen.mtrlte.lted.version",
+                dev.js.mtrheadlight.platform.LoaderCompat.modVersion("mtrlte"),
+                dev.js.mtrheadlight.platform.LoaderCompat.modVersion("minecraft"));
     }
 
     private void drawVanillaBackground(final DrawContext context) {

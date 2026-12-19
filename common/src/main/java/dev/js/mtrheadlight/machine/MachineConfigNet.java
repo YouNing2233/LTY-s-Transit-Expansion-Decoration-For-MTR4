@@ -1,10 +1,9 @@
 
 package dev.js.mtrheadlight.machine;
 
+import dev.architectury.networking.NetworkManager;
 import dev.js.mtrheadlight.LteLog;
 import dev.js.mtrheadlight.xiamen.machine.XiamenTicketMachineBlock;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.PacketByteBuf;
@@ -28,8 +27,9 @@ public final class MachineConfigNet {
         }
         registered = true;
         try {
-            ServerPlayNetworking.registerGlobalReceiver(CHANNEL_SAVE,
-                    (server, player, handler, buf, responseSender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.C2S, CHANNEL_SAVE, (buf, context) -> {
+                final net.minecraft.server.network.ServerPlayerEntity player = (net.minecraft.server.network.ServerPlayerEntity) context.getPlayer();
+                final net.minecraft.server.MinecraftServer server = player.getServer();
                         final BlockPos pos = buf.readBlockPos();
                         final int mode = buf.readVarInt();
                         final int source = buf.readVarInt();
@@ -37,7 +37,7 @@ public final class MachineConfigNet {
                         final int line = buf.readInt();
                         final String text = buf.readString(128);
                         final boolean scroll = buf.readBoolean();
-                        server.execute(() -> apply(player, pos, new MachineConfig(mode, source, custom,
+                        context.queue(() -> apply(player, pos, new MachineConfig(mode, source, custom,
                                 line, text, scroll, 0)));
                     });
         } catch (final Throwable t) {
@@ -65,7 +65,7 @@ public final class MachineConfigNet {
             } else {
                 return;
             }
-            final PacketByteBuf buf = PacketByteBufs.create();
+            final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
             buf.writeBlockPos(pos);
             buf.writeVarInt(config.mode());
             buf.writeVarInt(config.colorSource());
@@ -74,7 +74,7 @@ public final class MachineConfigNet {
             buf.writeString(config.text(), 128);
             buf.writeBoolean(config.scroll());
             buf.writeVarInt(config.caps());
-            ServerPlayNetworking.send(player, CHANNEL_OPEN, buf);
+            NetworkManager.sendToPlayer(player, CHANNEL_OPEN, buf);
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] machine config panel could not open at {}", pos, t);
         }

@@ -1,9 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.pids;
 
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import dev.architectury.networking.NetworkManager;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
@@ -36,7 +34,9 @@ public final class PidsXiamenNet {
         }
         registeredServer = true;
         try {
-            ServerPlayNetworking.registerGlobalReceiver(ID, (server, player, handler, buf, sender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.C2S, ID, (buf, context) -> {
+                final net.minecraft.server.network.ServerPlayerEntity player = (net.minecraft.server.network.ServerPlayerEntity) context.getPlayer();
+                final net.minecraft.server.MinecraftServer server = player.getServer();
                 try {
                     final byte kind = buf.readByte();
                     if (kind != KIND_AD && kind != KIND_CATEGORIES && kind != KIND_AD_IMAGE
@@ -62,7 +62,7 @@ public final class PidsXiamenNet {
                             ids[i] = buf.readLong();
                         }
                         final int page = Math.max(0, buf.readVarInt());
-                        server.execute(() -> applyConfig(player, dataPos, partnerPos, messages, hideArrival,
+                        context.queue(() -> applyConfig(player, dataPos, partnerPos, messages, hideArrival,
                                 ids, page));
                         return;
                     }
@@ -70,13 +70,13 @@ public final class PidsXiamenNet {
                     if (kind == KIND_AD_IMAGE) {
                         final String image = buf.readString(MAX_AD_IMAGE);
 
-                        server.execute(() -> applyAdImage(player, pos, image));
+                        context.queue(() -> applyAdImage(player, pos, image));
                         return;
                     }
                     if (kind == KIND_AD) {
                         final int index = buf.readVarInt();
 
-                        server.execute(() -> applyAdIndex(player, pos, index));
+                        context.queue(() -> applyAdIndex(player, pos, index));
                         return;
                     }
                     final int count = buf.readVarInt();
@@ -84,7 +84,7 @@ public final class PidsXiamenNet {
                     for (int i = 0; i < ids.length; i++) {
                         ids[i] = buf.readLong();
                     }
-                    server.execute(() -> applyCategories(player, pos, ids));
+                    context.queue(() -> applyCategories(player, pos, ids));
                 } catch (Throwable t) {
                     LteLog.LOGGER.warn("[lte] xiamen pids: bad config packet", t);
                 }
@@ -218,14 +218,14 @@ public final class PidsXiamenNet {
 
     private static void send(final ServerPlayerEntity player, final BlockPos dataPos,
                              final BlockPos partnerPos) {
-        if (!ServerPlayNetworking.canSend(player, ID)) {
+        if (!NetworkManager.canPlayerReceive(player, ID)) {
             return;
         }
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_OPEN);
         buf.writeBlockPos(dataPos);
         buf.writeBlockPos(partnerPos == null ? dataPos : partnerPos);
-        ServerPlayNetworking.send(player, ID, buf);
+        NetworkManager.sendToPlayer(player, ID, buf);
     }
 
     private static BlockPos partner(final World world, final BlockPos pos) {
@@ -251,7 +251,7 @@ public final class PidsXiamenNet {
     }
 
     public static PacketByteBuf ad(final BlockPos pos, final int index) {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_AD);
         buf.writeBlockPos(pos);
         buf.writeVarInt(Math.max(0, index));
@@ -259,7 +259,7 @@ public final class PidsXiamenNet {
     }
 
     public static PacketByteBuf categories(final BlockPos pos, final long[] ids) {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_CATEGORIES);
         buf.writeBlockPos(pos);
         final int count = ids == null ? 0 : ids.length;
@@ -271,7 +271,7 @@ public final class PidsXiamenNet {
     }
 
     public static PacketByteBuf adImage(final BlockPos pos, final String image) {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_AD_IMAGE);
         buf.writeBlockPos(pos);
         final String value = image == null ? "" : image;
@@ -281,8 +281,8 @@ public final class PidsXiamenNet {
 
     public static void sendAdImage(final BlockPos pos, final String image) {
         try {
-            if (ClientPlayNetworking.canSend(ID)) {
-                ClientPlayNetworking.send(ID, adImage(pos, image));
+            if (NetworkManager.canServerReceive(ID)) {
+                NetworkManager.sendToServer(ID, adImage(pos, image));
             }
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] xiamen pids: could not send the advertisement image", t);
@@ -293,10 +293,10 @@ public final class PidsXiamenNet {
                                   final String[] messages, final boolean[] hideArrival,
                                   final long[] platformIds, final int page) {
         try {
-            if (!ClientPlayNetworking.canSend(ID)) {
+            if (!NetworkManager.canServerReceive(ID)) {
                 return;
             }
-            final PacketByteBuf buf = PacketByteBufs.create();
+            final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
             buf.writeByte(KIND_CONFIG);
             buf.writeBlockPos(dataPos == null ? BlockPos.ORIGIN : dataPos);
             buf.writeBlockPos(partnerPos == null ? (dataPos == null ? BlockPos.ORIGIN : dataPos) : partnerPos);
@@ -317,7 +317,7 @@ public final class PidsXiamenNet {
                 buf.writeLong(id);
             }
             buf.writeVarInt(Math.max(0, page));
-            ClientPlayNetworking.send(ID, buf);
+            NetworkManager.sendToServer(ID, buf);
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] xiamen pids: could not send the config", t);
         }

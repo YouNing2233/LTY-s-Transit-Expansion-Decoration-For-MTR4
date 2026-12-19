@@ -1,5 +1,7 @@
 package dev.js.mtrheadlight;
 
+import dev.architectury.event.events.client.ClientTickEvent;
+import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.js.mtrheadlight.decor.DecorClient;
 import dev.js.mtrheadlight.decor.DecorConfig;
 import dev.js.mtrheadlight.logo.LogoClient;
@@ -34,7 +36,7 @@ public final class LtedClient implements ClientModInitializer {
         dev.js.mtrheadlight.xiamen.psl.PslObjects.registerClient();
         dev.js.mtrheadlight.xiamen.esb.XiamenEsbObjects.registerClient();
         dev.js.mtrheadlight.xiamen.exit.ExitSignObjects.registerClient();
-        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
+        dev.architectury.registry.client.rendering.BlockEntityRendererRegistry.register(
                 dev.js.mtrheadlight.region.hk.HkDestinationLights.entityType(),
                 context -> new dev.js.mtrheadlight.region.hk.HkDestinationLightRenderer());
         new WallSignClient().onInitializeClient();
@@ -51,9 +53,9 @@ public final class LtedClient implements ClientModInitializer {
         new SecurityClient().onInitializeClient();
         new FangsuPsdClient().onInitializeClient();
 
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT
-                .register((handler, client) -> PENDING_CLEAR = true);
-        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT
+                .register(client -> PENDING_CLEAR = true);
+        ClientTickEvent.CLIENT_POST
                 .register(client -> {
                     if (PENDING_CLEAR) {
                         PENDING_CLEAR = false;

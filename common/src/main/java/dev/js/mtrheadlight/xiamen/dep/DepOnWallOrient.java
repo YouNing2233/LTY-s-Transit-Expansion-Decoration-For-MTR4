@@ -12,7 +12,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.util.math.MatrixStack;
 
 public final class DepOnWallOrient {
@@ -114,7 +113,7 @@ public final class DepOnWallOrient {
     }
 
     private static Path path() {
-        return FabricLoader.getInstance().getConfigDir().resolve(FILE_NAME);
+        return dev.js.mtrheadlight.platform.LoaderCompat.getConfigDir().resolve(FILE_NAME);
     }
 
     private static Mode read() {

@@ -1,9 +1,9 @@
 
 package dev.js.mtrheadlight.security;
 
+import dev.architectury.networking.NetworkManager;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -19,15 +19,15 @@ public final class SecurityClient implements ClientModInitializer {
         try {
             final LiquidScannerBlock block = SecurityObjects.liquidScanner();
             if (block != null) {
-                BlockRenderLayerMap.INSTANCE.putBlock(block, RenderLayer.getCutout());
+                RenderTypeRegistry.register(RenderLayer.getCutout(), block);
             }
         } catch (Throwable ignored) {
 
         }
 
         try {
-            ClientPlayNetworking.registerGlobalReceiver(LiquidScannerNet.ID,
-                    (client, handler, buf, sender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.S2C, LiquidScannerNet.ID, (buf, context) -> {
+                final net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
                         final BlockPos pos;
                         final boolean configured;
                         final Set<Identifier> ids = new LinkedHashSet<>();
@@ -48,7 +48,7 @@ public final class SecurityClient implements ClientModInitializer {
                             return;
                         }
 
-                        client.execute(() -> client.setScreen(
+                        context.queue(() -> client.setScreen(
                                 new LiquidScannerConfigScreen(pos, configured, ids)));
                     });
         } catch (Throwable ignored) {
@@ -58,10 +58,10 @@ public final class SecurityClient implements ClientModInitializer {
 
     public static void sendSave(final BlockPos pos, final Collection<Identifier> ids) {
         try {
-            if (!ClientPlayNetworking.canSend(LiquidScannerNet.ID)) {
+            if (!NetworkManager.canServerReceive(LiquidScannerNet.ID)) {
                 return;
             }
-            ClientPlayNetworking.send(LiquidScannerNet.ID, LiquidScannerNet.savePacket(pos, ids));
+            NetworkManager.sendToServer(LiquidScannerNet.ID, LiquidScannerNet.savePacket(pos, ids));
         } catch (Throwable ignored) {
 
         }

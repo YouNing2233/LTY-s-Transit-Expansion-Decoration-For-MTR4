@@ -1,11 +1,9 @@
 
 package dev.js.mtrheadlight.clock;
 
+import dev.architectury.networking.NetworkManager;
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import dev.architectury.event.events.common.PlayerEvent;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -37,7 +35,9 @@ public final class ClockGlobalNet {
         registered = true;
 
         try {
-            ServerPlayNetworking.registerGlobalReceiver(ID, (server, player, handler, buf, sender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.C2S, ID, (buf, context) -> {
+                final net.minecraft.server.network.ServerPlayerEntity player = (net.minecraft.server.network.ServerPlayerEntity) context.getPlayer();
+                final net.minecraft.server.MinecraftServer server = player.getServer();
                 final byte kind;
                 final ClockGlobalConfig cfg;
                 try {
@@ -46,7 +46,7 @@ public final class ClockGlobalNet {
                 } catch (Throwable bad) {
                     return;
                 }
-                server.execute(() -> {
+                context.queue(() -> {
                     if (kind == KIND_SAVE) {
                         applySave(server, player, cfg);
                     } else if (kind == KIND_PREVIEW) {
@@ -59,9 +59,9 @@ public final class ClockGlobalNet {
         }
 
         try {
-            ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            PlayerEvent.PLAYER_JOIN.register(player -> {
                 try {
-                    send(handler.player, server);
+                    send(player, player.getServer());
                 } catch (Throwable ignored) {
 
                 }
@@ -72,17 +72,17 @@ public final class ClockGlobalNet {
     }
 
     public static PacketByteBuf snapshotPacket(final ClockGlobalConfig cfg) {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_SNAPSHOT);
         cfg.writeBuf(buf);
         return buf;
     }
 
     public static void send(final ServerPlayerEntity player, final MinecraftServer server) {
-        if (player == null || !ServerPlayNetworking.canSend(player, ID)) {
+        if (player == null || !NetworkManager.canPlayerReceive(player, ID)) {
             return;
         }
-        ServerPlayNetworking.send(player, ID, snapshotPacket(ClockGlobalState.get(server).get()));
+        NetworkManager.sendToPlayer(player, ID, snapshotPacket(ClockGlobalState.get(server).get()));
     }
 
     public static void broadcast(final MinecraftServer server, final ClockGlobalConfig cfg) {
@@ -90,22 +90,22 @@ public final class ClockGlobalNet {
             return;
         }
         final ClockGlobalConfig copy = cfg.copy();
-        for (final ServerPlayerEntity player : PlayerLookup.all(server)) {
-            if (ServerPlayNetworking.canSend(player, ID)) {
-                ServerPlayNetworking.send(player, ID, snapshotPacket(copy));
+        for (final ServerPlayerEntity player : dev.js.mtrheadlight.platform.Net.all(server)) {
+            if (NetworkManager.canPlayerReceive(player, ID)) {
+                NetworkManager.sendToPlayer(player, ID, snapshotPacket(copy));
             }
         }
     }
 
     public static PacketByteBuf savePacket(final ClockGlobalConfig cfg) {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_SAVE);
         cfg.writeBuf(buf);
         return buf;
     }
 
     public static PacketByteBuf previewPacket() {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_PREVIEW);
         return buf;
     }

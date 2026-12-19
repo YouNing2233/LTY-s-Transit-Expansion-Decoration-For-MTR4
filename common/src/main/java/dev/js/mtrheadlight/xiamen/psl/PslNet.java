@@ -1,9 +1,8 @@
 
 package dev.js.mtrheadlight.xiamen.psl;
 
+import dev.architectury.networking.NetworkManager;
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -38,21 +37,23 @@ public final class PslNet {
         }
         registered = true;
         try {
-            ServerPlayNetworking.registerGlobalReceiver(CHANNEL_ACTION,
-                    (server, player, handler, buf, responseSender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.C2S, CHANNEL_ACTION, (buf, context) -> {
+                final net.minecraft.server.network.ServerPlayerEntity player = (net.minecraft.server.network.ServerPlayerEntity) context.getPlayer();
+                final net.minecraft.server.MinecraftServer server = player.getServer();
                         final BlockPos pos = buf.readBlockPos();
                         final int action = buf.readVarInt();
-                        server.execute(() -> apply(player, pos, action));
+                        context.queue(() -> apply(player, pos, action));
                     });
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] psl action channel unavailable", t);
         }
         try {
-            ServerPlayNetworking.registerGlobalReceiver(CHANNEL_SET_PLATFORM,
-                    (server, player, handler, buf, responseSender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.C2S, CHANNEL_SET_PLATFORM, (buf, context) -> {
+                final net.minecraft.server.network.ServerPlayerEntity player = (net.minecraft.server.network.ServerPlayerEntity) context.getPlayer();
+                final net.minecraft.server.MinecraftServer server = player.getServer();
                         final BlockPos pos = buf.readBlockPos();
                         final long platformId = buf.readLong();
-                        server.execute(() -> {
+                        context.queue(() -> {
                             if (player.getWorld().getBlockEntity(pos) instanceof final PslBlockEntity psl) {
                                 psl.setPlatformId(platformId);
                                 player.sendMessage(Text.translatable(
@@ -71,7 +72,7 @@ public final class PslNet {
             if (!(entity instanceof final PslBlockEntity psl)) {
                 return;
             }
-            final PacketByteBuf buf = PacketByteBufs.create();
+            final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
             buf.writeBlockPos(pos);
             buf.writeBoolean(psl.isolated());
             buf.writeLong(psl.platformId());
@@ -80,7 +81,7 @@ public final class PslNet {
             final List<long[]> platforms = new ArrayList<>();
             platforms.sort(Comparator.comparing(p0 -> ""));
             buf.writeVarInt(platforms.size());
-            ServerPlayNetworking.send(player, CHANNEL_OPEN, buf);
+            NetworkManager.sendToPlayer(player, CHANNEL_OPEN, buf);
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] psl panel could not open at {}", pos, t);
         }
@@ -91,7 +92,7 @@ public final class PslNet {
         if (doors.isEmpty()) {
             return;
         }
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         if (open == null) {
             buf.writeVarInt(0);
         } else {
@@ -103,7 +104,7 @@ public final class PslNet {
         }
         for (final ServerPlayerEntity player : world.getPlayers()) {
             if (player.getWorld() == world) {
-                ServerPlayNetworking.send(player, CHANNEL_DOORS, buf);
+                NetworkManager.sendToPlayer(player, CHANNEL_DOORS, buf);
             }
         }
     }

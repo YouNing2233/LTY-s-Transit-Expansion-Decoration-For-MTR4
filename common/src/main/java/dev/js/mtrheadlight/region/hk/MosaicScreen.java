@@ -1,9 +1,8 @@
 
 package dev.js.mtrheadlight.region.hk;
 
+import dev.architectury.networking.NetworkManager;
 import dev.js.mtrheadlight.ColorPickerScreen;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -284,14 +283,14 @@ public final class MosaicScreen extends Screen {
             }
         }
         if (!changed.isEmpty()) {
-            final PacketByteBuf buf = PacketByteBufs.create();
+            final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
             buf.writeBlockPos(this.pos);
             buf.writeVarInt(changed.size());
             for (final Map.Entry<Integer, Integer> entry : changed.entrySet()) {
                 buf.writeVarInt(entry.getKey());
                 buf.writeInt(entry.getValue());
             }
-            ClientPlayNetworking.send(MosaicNet.CHANNEL_SAVE, buf);
+            NetworkManager.sendToServer(MosaicNet.CHANNEL_SAVE, buf);
         }
         this.close();
     }

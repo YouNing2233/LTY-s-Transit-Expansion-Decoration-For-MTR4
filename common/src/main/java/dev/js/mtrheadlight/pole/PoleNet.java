@@ -1,10 +1,8 @@
 
 package dev.js.mtrheadlight.pole;
 
+import dev.architectury.networking.NetworkManager;
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -41,7 +39,9 @@ public final class PoleNet {
         }
         registered = true;
         try {
-            ServerPlayNetworking.registerGlobalReceiver(ID, (server, player, handler, buf, sender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.C2S, ID, (buf, context) -> {
+                final net.minecraft.server.network.ServerPlayerEntity player = (net.minecraft.server.network.ServerPlayerEntity) context.getPlayer();
+                final net.minecraft.server.MinecraftServer server = player.getServer();
                 final byte kind;
                 final BlockPos pos;
                 final int rgb;
@@ -52,7 +52,7 @@ public final class PoleNet {
                 } catch (final Throwable bad) {
                     return;
                 }
-                server.execute(() -> {
+                context.queue(() -> {
                     if (kind == KIND_SET) {
                         applySet(player, pos, rgb);
                     } else if (kind == KIND_RESET) {
@@ -70,31 +70,31 @@ public final class PoleNet {
     public static void sendOpen(final ServerPlayerEntity player, final BlockPos pos,
                                 final AmtrPoleBottomBlockEntity pole) {
         if (player == null || pos == null || pole == null
-                || !ServerPlayNetworking.canSend(player, ID)) {
+                || !NetworkManager.canPlayerReceive(player, ID)) {
             return;
         }
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_OPEN);
         buf.writeBlockPos(pos);
         buf.writeInt(pole.isCustomMode() ? AmtrPoleBottomBlockEntity.MODE_CUSTOM
                 : AmtrPoleBottomBlockEntity.MODE_AUTO);
         buf.writeInt(pole.effectiveColor());
-        ServerPlayNetworking.send(player, ID, buf);
+        NetworkManager.sendToPlayer(player, ID, buf);
     }
 
     public static void sendSync(final World world, final BlockPos pos, final int mode, final int rgb) {
         if (!(world instanceof ServerWorld serverWorld) || pos == null) {
             return;
         }
-        for (final ServerPlayerEntity player : PlayerLookup.tracking(serverWorld, pos)) {
-            if (ServerPlayNetworking.canSend(player, ID)) {
-                ServerPlayNetworking.send(player, ID, syncPacket(pos, mode, rgb));
+        for (final ServerPlayerEntity player : dev.js.mtrheadlight.platform.Net.tracking(serverWorld, pos)) {
+            if (NetworkManager.canPlayerReceive(player, ID)) {
+                NetworkManager.sendToPlayer(player, ID, syncPacket(pos, mode, rgb));
             }
         }
     }
 
     public static PacketByteBuf syncPacket(final BlockPos pos, final int mode, final int rgb) {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_SYNC);
         buf.writeBlockPos(pos);
         buf.writeInt(mode);
@@ -103,7 +103,7 @@ public final class PoleNet {
     }
 
     public static PacketByteBuf setPacket(final BlockPos pos, final int rgb) {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_SET);
         buf.writeBlockPos(pos);
         buf.writeInt(rgb & 0xFFFFFF);
@@ -111,14 +111,14 @@ public final class PoleNet {
     }
 
     public static PacketByteBuf resetPacket(final BlockPos pos) {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_RESET);
         buf.writeBlockPos(pos);
         return buf;
     }
 
     public static PacketByteBuf copyPacket(final BlockPos pos) {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_COPY);
         buf.writeBlockPos(pos);
         return buf;

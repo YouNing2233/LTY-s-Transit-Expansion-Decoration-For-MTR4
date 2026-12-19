@@ -5,7 +5,6 @@ import java.lang.reflect.Method;
 import java.util.function.BiConsumer;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
@@ -26,7 +25,7 @@ public final class FangsuTicketUi {
 
     public static boolean loaded() {
         try {
-            return FabricLoader.getInstance().isModLoaded(MOD_ID);
+            return dev.js.mtrheadlight.platform.LoaderCompat.isModLoaded(MOD_ID);
         } catch (Throwable t) {
             return false;
         }

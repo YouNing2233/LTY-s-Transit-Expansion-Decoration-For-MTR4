@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.pids;
 
+import dev.architectury.networking.NetworkManager;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -9,7 +10,6 @@ import java.util.Set;
 import dev.js.mtrheadlight.LteLog;
 import org.mtr.mapping.mapper.CheckboxWidgetExtension;
 import org.mtr.mod.client.IDrawing;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -201,8 +201,8 @@ public final class PidsXiamenAdsScreen extends Screen {
                     && client.world.getBlockEntity(this.dataPos) instanceof PidsXiamenBlockEntity pids) {
                 pids.setAdCategories(ids);
             }
-            if (ClientPlayNetworking.canSend(PidsXiamenNet.ID)) {
-                ClientPlayNetworking.send(PidsXiamenNet.ID, PidsXiamenNet.categories(this.dataPos, ids));
+            if (NetworkManager.canServerReceive(PidsXiamenNet.ID)) {
+                NetworkManager.sendToServer(PidsXiamenNet.ID, PidsXiamenNet.categories(this.dataPos, ids));
             }
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] xiamen pids: could not send the advertisement categories", t);

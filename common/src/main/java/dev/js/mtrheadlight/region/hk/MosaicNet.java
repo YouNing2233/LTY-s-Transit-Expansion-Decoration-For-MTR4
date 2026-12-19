@@ -1,9 +1,8 @@
 
 package dev.js.mtrheadlight.region.hk;
 
+import dev.architectury.networking.NetworkManager;
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -28,8 +27,9 @@ public final class MosaicNet {
         }
         registered = true;
         try {
-            ServerPlayNetworking.registerGlobalReceiver(CHANNEL_SAVE,
-                    (server, player, handler, buf, responseSender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.C2S, CHANNEL_SAVE, (buf, context) -> {
+                final net.minecraft.server.network.ServerPlayerEntity player = (net.minecraft.server.network.ServerPlayerEntity) context.getPlayer();
+                final net.minecraft.server.MinecraftServer server = player.getServer();
                         final BlockPos pos = buf.readBlockPos();
                         final int count = Math.min(buf.readVarInt(), MosaicTileBlockEntity.TILES);
                         final int[] indices = new int[count];
@@ -38,7 +38,7 @@ public final class MosaicNet {
                             indices[i] = buf.readVarInt();
                             rgb[i] = buf.readInt();
                         }
-                        server.execute(() -> {
+                        context.queue(() -> {
                             final BlockEntity entity = player.getWorld().getBlockEntity(pos);
                             if (entity instanceof final MosaicTileBlockEntity mosaic) {
                                 mosaic.apply(indices, rgb);
@@ -49,10 +49,11 @@ public final class MosaicNet {
             LteLog.LOGGER.warn("[lte] mosaic channel unavailable", t);
         }
         try {
-            ServerPlayNetworking.registerGlobalReceiver(CHANNEL_COPY_ITEM,
-                    (server, player, handler, buf, responseSender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.C2S, CHANNEL_COPY_ITEM, (buf, context) -> {
+                final net.minecraft.server.network.ServerPlayerEntity player = (net.minecraft.server.network.ServerPlayerEntity) context.getPlayer();
+                final net.minecraft.server.MinecraftServer server = player.getServer();
                         final BlockPos pos = buf.readBlockPos();
-                        server.execute(() -> {
+                        context.queue(() -> {
                             if (!(player.getWorld().getBlockEntity(pos) instanceof final MosaicTileBlockEntity mosaic)) {
                                 return;
                             }
@@ -83,12 +84,12 @@ public final class MosaicNet {
             if (!(entity instanceof final MosaicTileBlockEntity mosaic)) {
                 return;
             }
-            final PacketByteBuf buf = PacketByteBufs.create();
+            final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
             buf.writeBlockPos(pos);
             for (int i = 0; i < MosaicTileBlockEntity.TILES; i++) {
                 buf.writeInt(mosaic.colorOf(i));
             }
-            ServerPlayNetworking.send(player, CHANNEL_OPEN, buf);
+            NetworkManager.sendToPlayer(player, CHANNEL_OPEN, buf);
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] mosaic panel could not open at {}", pos, t);
         }

@@ -5,7 +5,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -64,11 +63,11 @@ public final class DecorConfig {
     }
 
     public static Path path() {
-        return FabricLoader.getInstance().getConfigDir().resolve(CONFIG_FILE);
+        return dev.js.mtrheadlight.platform.LoaderCompat.getConfigDir().resolve(CONFIG_FILE);
     }
 
     public static DecorConfig load() {
-        return load(FabricLoader.getInstance().getConfigDir());
+        return load(dev.js.mtrheadlight.platform.LoaderCompat.getConfigDir());
     }
 
     public static DecorConfig load(final Path configDir) {
@@ -172,7 +171,7 @@ public final class DecorConfig {
     }
 
     public void save() {
-        save(FabricLoader.getInstance().getConfigDir());
+        save(dev.js.mtrheadlight.platform.LoaderCompat.getConfigDir());
     }
 
     public void save(final Path configDir) {

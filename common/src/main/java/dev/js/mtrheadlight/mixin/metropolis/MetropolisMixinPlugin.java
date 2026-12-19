@@ -1,7 +1,6 @@
 
 package dev.js.mtrheadlight.mixin.metropolis;
 
-import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -15,7 +14,7 @@ public final class MetropolisMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void onLoad(final String mixinPackage) {
-        enabled = FabricLoader.getInstance().isModLoaded("metropolis");
+        enabled = dev.js.mtrheadlight.platform.LoaderCompat.isModLoaded("metropolis");
     }
 
     @Override

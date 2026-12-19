@@ -1,9 +1,8 @@
 
 package dev.js.mtrheadlight.machine;
 
+import dev.architectury.networking.NetworkManager;
 import dev.js.mtrheadlight.ColorPickerScreen;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -112,7 +111,7 @@ public final class MachineConfigScreen extends Screen {
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("完成"), b -> {
             final MachineConfig finalConfig = this.config.normalized();
-            final PacketByteBuf buf = PacketByteBufs.create();
+            final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
             buf.writeBlockPos(this.pos);
             buf.writeVarInt(finalConfig.mode());
             buf.writeVarInt(finalConfig.colorSource());
@@ -120,7 +119,7 @@ public final class MachineConfigScreen extends Screen {
             buf.writeInt(finalConfig.line());
             buf.writeString(finalConfig.text(), 128);
             buf.writeBoolean(finalConfig.scroll());
-            ClientPlayNetworking.send(MachineConfigNet.CHANNEL_SAVE, buf);
+            NetworkManager.sendToServer(MachineConfigNet.CHANNEL_SAVE, buf);
             this.close();
         }).dimensions(left, y, 116, 20).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("取消"), b -> this.close())

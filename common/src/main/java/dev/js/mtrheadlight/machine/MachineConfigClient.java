@@ -1,8 +1,8 @@
 
 package dev.js.mtrheadlight.machine;
 
+import dev.architectury.networking.NetworkManager;
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
@@ -23,8 +23,8 @@ public final class MachineConfigClient {
         }
         initialised = true;
         try {
-            ClientPlayNetworking.registerGlobalReceiver(MachineConfigNet.CHANNEL_OPEN,
-                    (client, handler, buf, responseSender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.S2C, MachineConfigNet.CHANNEL_OPEN, (buf, context) -> {
+                final net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
                         final BlockPos pos = buf.readBlockPos();
                         final int mode = buf.readVarInt();
                         final int source = buf.readVarInt();
@@ -35,7 +35,7 @@ public final class MachineConfigClient {
                         final int caps = buf.readVarInt();
                         final MachineConfig config = new MachineConfig(mode, source, custom, line,
                                 text, scroll, caps);
-                        client.execute(() -> client.setScreen(
+                        context.queue(() -> client.setScreen(
                                 new MachineConfigScreen(pos, config, routeChoices(pos))));
                     });
         } catch (final Throwable t) {

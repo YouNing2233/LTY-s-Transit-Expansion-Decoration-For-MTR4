@@ -12,7 +12,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.loader.api.FabricLoader;
 
 public final class PidsXiamenSettings {
 
@@ -46,7 +45,7 @@ public final class PidsXiamenSettings {
     }
 
     private static Path file() {
-        return FabricLoader.getInstance().getConfigDir().resolve(FILE_NAME);
+        return dev.js.mtrheadlight.platform.LoaderCompat.getConfigDir().resolve(FILE_NAME);
     }
 
     public static boolean localTime() {

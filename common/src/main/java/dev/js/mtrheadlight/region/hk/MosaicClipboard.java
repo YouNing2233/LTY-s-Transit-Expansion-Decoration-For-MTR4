@@ -53,9 +53,9 @@ public final class MosaicClipboard {
         setBlock(data);
 
         final net.minecraft.network.PacketByteBuf buf =
-                net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+                dev.js.mtrheadlight.platform.Net.buf();
         buf.writeBlockPos(hit.getBlockPos());
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+        dev.architectury.networking.NetworkManager.sendToServer(
                 MosaicNet.CHANNEL_COPY_ITEM, buf);
         return true;
     }

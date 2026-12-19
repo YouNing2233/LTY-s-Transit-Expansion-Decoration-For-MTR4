@@ -1,10 +1,8 @@
 
 package dev.js.mtrheadlight.clock;
 
+import dev.architectury.networking.NetworkManager;
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -37,7 +35,9 @@ public final class ClockNet {
         }
         registered = true;
         try {
-            ServerPlayNetworking.registerGlobalReceiver(ID, (server, player, handler, buf, sender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.C2S, ID, (buf, context) -> {
+                final net.minecraft.server.network.ServerPlayerEntity player = (net.minecraft.server.network.ServerPlayerEntity) context.getPlayer();
+                final net.minecraft.server.MinecraftServer server = player.getServer();
                 final byte kind;
                 final BlockPos pos;
                 final ClockConfig cfg;
@@ -48,7 +48,7 @@ public final class ClockNet {
                 } catch (Throwable bad) {
                     return;
                 }
-                server.execute(() -> {
+                context.queue(() -> {
                     if (kind == KIND_SAVE) {
                         applySave(player, pos, cfg);
                     } else if (kind == KIND_PREVIEW) {
@@ -63,15 +63,15 @@ public final class ClockNet {
 
     public static void sendOpen(final ServerPlayerEntity player, final BlockPos pos,
                                 final ClockBlockEntity entity) {
-        if (player == null || !ServerPlayNetworking.canSend(player, ID)) {
+        if (player == null || !NetworkManager.canPlayerReceive(player, ID)) {
             return;
         }
         final ClockConfig cfg = entity == null ? new ClockConfig() : entity.config();
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_OPEN);
         buf.writeBlockPos(pos);
         cfg.writeBuf(buf);
-        ServerPlayNetworking.send(player, ID, buf);
+        NetworkManager.sendToPlayer(player, ID, buf);
     }
 
     public static void sendConfig(final World world, final BlockPos pos, final ClockConfig cfg) {
@@ -79,15 +79,15 @@ public final class ClockNet {
             return;
         }
 
-        for (final ServerPlayerEntity player : PlayerLookup.tracking(serverWorld, pos)) {
-            if (ServerPlayNetworking.canSend(player, ID)) {
-                ServerPlayNetworking.send(player, ID, syncPacket(pos, cfg));
+        for (final ServerPlayerEntity player : dev.js.mtrheadlight.platform.Net.tracking(serverWorld, pos)) {
+            if (NetworkManager.canPlayerReceive(player, ID)) {
+                NetworkManager.sendToPlayer(player, ID, syncPacket(pos, cfg));
             }
         }
     }
 
     public static PacketByteBuf syncPacket(final BlockPos pos, final ClockConfig cfg) {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_SYNC);
         buf.writeBlockPos(pos);
         cfg.writeBuf(buf);
@@ -95,7 +95,7 @@ public final class ClockNet {
     }
 
     public static PacketByteBuf savePacket(final BlockPos pos, final ClockConfig cfg) {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_SAVE);
         buf.writeBlockPos(pos);
         cfg.writeBuf(buf);
@@ -103,7 +103,7 @@ public final class ClockNet {
     }
 
     public static PacketByteBuf previewPacket(final BlockPos pos) {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_PREVIEW);
         buf.writeBlockPos(pos);
         return buf;

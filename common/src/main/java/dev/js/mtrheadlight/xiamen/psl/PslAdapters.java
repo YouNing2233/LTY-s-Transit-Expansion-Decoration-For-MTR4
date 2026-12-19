@@ -2,7 +2,6 @@
 package dev.js.mtrheadlight.xiamen.psl;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -30,7 +29,7 @@ public final class PslAdapters {
             return;
         }
         probed = true;
-        if (!FabricLoader.getInstance().isModLoaded("fangsu")) {
+        if (!dev.js.mtrheadlight.platform.LoaderCompat.isModLoaded("fangsu")) {
             return;
         }
         try {
@@ -41,7 +40,7 @@ public final class PslAdapters {
             LteLog.LOGGER.info("[lte] psl: fangsu door adapter unavailable ({})", t.toString());
             doorInterface = null;
         }
-        if (FabricLoader.getInstance().isModLoaded("metropolis")) {
+        if (dev.js.mtrheadlight.platform.LoaderCompat.isModLoaded("metropolis")) {
             try {
                 metroInterface = Class.forName("team.dovecotmc.metropolis.block.interfaces.IBlockPlatformDoor");
                 metrodSetOpenState = metroInterface.getMethod("setOpenState", boolean.class, float.class,

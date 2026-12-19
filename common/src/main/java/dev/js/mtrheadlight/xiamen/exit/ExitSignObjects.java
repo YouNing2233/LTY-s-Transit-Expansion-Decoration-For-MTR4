@@ -22,8 +22,8 @@ public final class ExitSignObjects {
 
     public static void registerClient() {
         try {
-            net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(
-                    BLOCK, net.minecraft.client.render.RenderLayer.getCutout());
+            dev.architectury.registry.client.rendering.RenderTypeRegistry.register(
+                    net.minecraft.client.render.RenderLayer.getCutout(), BLOCK);
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] exit sign cutout layer unavailable", t);
         }

@@ -3,7 +3,7 @@ package dev.js.mtrheadlight.xiamen.drinks;
 
 import dev.js.mtrheadlight.LteLog;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 
 public final class DrinksMachineClient implements ClientModInitializer {
 

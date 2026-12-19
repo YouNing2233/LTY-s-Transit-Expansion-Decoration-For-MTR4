@@ -2,7 +2,7 @@
 package dev.js.mtrheadlight.pole;
 
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -23,7 +23,7 @@ public final class PoleTint {
             if (block == null) {
                 return;
             }
-            ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> {
+            ColorHandlerRegistry.registerBlockColors((state, world, pos, tintIndex) -> {
                 if (tintIndex != 0 || !(world instanceof World level) || pos == null) {
                     return 0xFFFFFFFF;
                 }

@@ -3,8 +3,8 @@ package dev.js.mtrheadlight.xiamen.pids;
 
 import dev.js.mtrheadlight.LteLog;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import dev.architectury.registry.client.rendering.RenderTypeRegistry;
+import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import net.minecraft.client.render.RenderLayer;
 
 public final class PsdLcdClient implements ClientModInitializer {
@@ -19,7 +19,7 @@ public final class PsdLcdClient implements ClientModInitializer {
         }
 
         try {
-            BlockRenderLayerMap.INSTANCE.putBlock(PsdLcdObjects.block(), RenderLayer.getCutout());
+            RenderTypeRegistry.register(RenderLayer.getCutout(), PsdLcdObjects.block());
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] could not set the cutout layer for the psd lcd block", t);
         }

@@ -1,9 +1,9 @@
 
 package dev.js.mtrheadlight.region.hk;
 
+import dev.architectury.networking.NetworkManager;
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.math.BlockPos;
 
@@ -29,7 +29,7 @@ public final class MosaicClient {
         initialised = true;
 
         try {
-            ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> {
+            ColorHandlerRegistry.registerBlockColors((state, world, pos, tintIndex) -> {
                 if (world == null || pos == null) {
                     return -1;
                 }
@@ -44,14 +44,14 @@ public final class MosaicClient {
         }
 
         try {
-            ClientPlayNetworking.registerGlobalReceiver(MosaicNet.CHANNEL_OPEN,
-                    (client, handler, buf, responseSender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.S2C, MosaicNet.CHANNEL_OPEN, (buf, context) -> {
+                final net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
                         final var pos = buf.readBlockPos();
                         final int[] colors = new int[MosaicTileBlockEntity.TILES];
                         for (int i = 0; i < colors.length; i++) {
                             colors[i] = buf.readInt();
                         }
-                        client.execute(() -> MinecraftClient.getInstance().setScreen(
+                        context.queue(() -> MinecraftClient.getInstance().setScreen(
                                 new MosaicScreen(pos, colors)));
                     });
         } catch (final Throwable t) {

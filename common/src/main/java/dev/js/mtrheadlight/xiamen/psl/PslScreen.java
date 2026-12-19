@@ -1,8 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.psl;
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import dev.architectury.networking.NetworkManager;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -116,17 +115,17 @@ public final class PslScreen extends Screen {
     }
 
     private void send(final int action) {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeBlockPos(this.pos);
         buf.writeVarInt(action);
-        ClientPlayNetworking.send(PslNet.CHANNEL_ACTION, buf);
+        NetworkManager.sendToServer(PslNet.CHANNEL_ACTION, buf);
     }
 
     private void sendSetPlatform(final long id) {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeBlockPos(this.pos);
         buf.writeLong(id);
-        ClientPlayNetworking.send(PslNet.CHANNEL_SET_PLATFORM, buf);
+        NetworkManager.sendToServer(PslNet.CHANNEL_SET_PLATFORM, buf);
     }
 
     @Override

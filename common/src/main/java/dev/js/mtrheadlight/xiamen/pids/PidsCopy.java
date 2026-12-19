@@ -1,10 +1,8 @@
 
 package dev.js.mtrheadlight.xiamen.pids;
 
+import dev.architectury.networking.NetworkManager;
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
@@ -39,10 +37,11 @@ public final class PidsCopy {
         }
         registered = true;
         try {
-            ServerPlayNetworking.registerGlobalReceiver(CHANNEL_COPY,
-                    (server, player, handler, buf, responseSender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.C2S, CHANNEL_COPY, (buf, context) -> {
+                final net.minecraft.server.network.ServerPlayerEntity player = (net.minecraft.server.network.ServerPlayerEntity) context.getPlayer();
+                final net.minecraft.server.MinecraftServer server = player.getServer();
                         final BlockPos pos = buf.readBlockPos();
-                        server.execute(() -> copyToHeldItem(player, pos));
+                        context.queue(() -> copyToHeldItem(player, pos));
                     });
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] pids copy channel unavailable", t);
@@ -129,9 +128,9 @@ public final class PidsCopy {
         if (!(client.world.getBlockState(hit.getBlockPos()).getBlock() instanceof PidsXiamenBlock)) {
             return false;
         }
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeBlockPos(hit.getBlockPos());
-        ClientPlayNetworking.send(CHANNEL_COPY, buf);
+        NetworkManager.sendToServer(CHANNEL_COPY, buf);
         return true;
     }
 }

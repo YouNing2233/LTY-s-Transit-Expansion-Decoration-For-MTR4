@@ -2,7 +2,7 @@
 package dev.js.mtrheadlight.decor;
 
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.RenderLayer;
 
@@ -28,7 +28,7 @@ public final class DecorClient implements ClientModInitializer {
 
     private static void putCutout(final Block block) {
         if (block != null) {
-            BlockRenderLayerMap.INSTANCE.putBlock(block, RenderLayer.getCutout());
+            RenderTypeRegistry.register(RenderLayer.getCutout(), block);
         }
     }
 }

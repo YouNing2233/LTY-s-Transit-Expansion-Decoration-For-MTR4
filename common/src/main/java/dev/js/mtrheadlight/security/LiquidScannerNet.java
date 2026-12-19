@@ -1,8 +1,7 @@
 package dev.js.mtrheadlight.security;
 
+import dev.architectury.networking.NetworkManager;
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -40,7 +39,9 @@ public final class LiquidScannerNet {
         }
         registered = true;
         try {
-            ServerPlayNetworking.registerGlobalReceiver(ID, (server, player, handler, buf, sender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.C2S, ID, (buf, context) -> {
+                final net.minecraft.server.network.ServerPlayerEntity player = (net.minecraft.server.network.ServerPlayerEntity) context.getPlayer();
+                final net.minecraft.server.MinecraftServer server = player.getServer();
                 final BlockPos pos;
                 final List<Identifier> ids = new ArrayList<>();
                 try {
@@ -58,7 +59,7 @@ public final class LiquidScannerNet {
                 } catch (Throwable bad) {
                     return;
                 }
-                server.execute(() -> applySave(player, pos, ids));
+                context.queue(() -> applySave(player, pos, ids));
             });
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] liquid scanner config channel unavailable", t);
@@ -67,11 +68,11 @@ public final class LiquidScannerNet {
 
     public static void sendOpen(final ServerPlayerEntity player, final BlockPos pos,
                                 final LiquidScannerBlockEntity entity) {
-        if (player == null || !ServerPlayNetworking.canSend(player, ID)) {
+        if (player == null || !NetworkManager.canPlayerReceive(player, ID)) {
             return;
         }
         final Set<Identifier> ids = entity == null ? new LinkedHashSet<>() : entity.confiscate();
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_OPEN);
         buf.writeBlockPos(pos);
 
@@ -80,7 +81,7 @@ public final class LiquidScannerNet {
         for (final Identifier id : ids) {
             buf.writeString(id.toString());
         }
-        ServerPlayNetworking.send(player, ID, buf);
+        NetworkManager.sendToPlayer(player, ID, buf);
     }
 
     private static void applySave(final ServerPlayerEntity player, final BlockPos pos,
@@ -123,7 +124,7 @@ public final class LiquidScannerNet {
     }
 
     public static PacketByteBuf savePacket(final BlockPos pos, final Collection<Identifier> ids) {
-        final PacketByteBuf buf = PacketByteBufs.create();
+        final PacketByteBuf buf = dev.js.mtrheadlight.platform.Net.buf();
         buf.writeByte(KIND_SAVE);
         buf.writeBlockPos(pos);
         buf.writeVarInt(ids.size());

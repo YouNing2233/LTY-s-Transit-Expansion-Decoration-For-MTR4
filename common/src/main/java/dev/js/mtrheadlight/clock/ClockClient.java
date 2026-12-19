@@ -1,10 +1,10 @@
 
 package dev.js.mtrheadlight.clock;
 
+import dev.architectury.networking.NetworkManager;
 import dev.js.mtrheadlight.LteLog;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import dev.architectury.event.events.client.ClientPlayerEvent;
+import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -33,7 +33,8 @@ public final class ClockClient {
         }
 
         try {
-            ClientPlayNetworking.registerGlobalReceiver(ClockNet.ID, (client, handler, buf, sender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.S2C, ClockNet.ID, (buf, context) -> {
+                final net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
                 final byte kind;
                 final BlockPos pos;
                 final ClockConfig cfg;
@@ -46,7 +47,7 @@ public final class ClockClient {
                     return;
                 }
 
-                client.execute(() -> {
+                context.queue(() -> {
                     if (kind == ClockNet.KIND_OPEN) {
                         client.setScreen(new ClockConfigScreen(pos, cfg));
                     } else if (kind == ClockNet.KIND_SYNC) {
@@ -59,7 +60,8 @@ public final class ClockClient {
         }
 
         try {
-            ClientPlayNetworking.registerGlobalReceiver(ClockGlobalNet.ID, (client, handler, buf, sender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.S2C, ClockGlobalNet.ID, (buf, context) -> {
+                final net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
                 final ClockGlobalConfig cfg;
                 try {
                     if (buf.readByte() != ClockGlobalNet.KIND_SNAPSHOT) {
@@ -69,14 +71,14 @@ public final class ClockClient {
                 } catch (Throwable bad) {
                     return;
                 }
-                client.execute(() -> ClockGlobalCache.set(cfg));
+                context.queue(() -> ClockGlobalCache.set(cfg));
             });
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] clock global channel (client side) unavailable", t);
         }
 
         try {
-            ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClockGlobalCache.clear());
+            ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(client -> ClockGlobalCache.clear());
         } catch (Throwable ignored) {
 
         }
@@ -97,10 +99,10 @@ public final class ClockClient {
 
     public static void sendSave(final BlockPos pos, final ClockConfig cfg) {
         try {
-            if (!ClientPlayNetworking.canSend(ClockNet.ID)) {
+            if (!NetworkManager.canServerReceive(ClockNet.ID)) {
                 return;
             }
-            ClientPlayNetworking.send(ClockNet.ID, ClockNet.savePacket(pos, cfg));
+            NetworkManager.sendToServer(ClockNet.ID, ClockNet.savePacket(pos, cfg));
         } catch (Throwable ignored) {
 
         }
@@ -108,10 +110,10 @@ public final class ClockClient {
 
     public static void sendPreview(final BlockPos pos) {
         try {
-            if (!ClientPlayNetworking.canSend(ClockNet.ID)) {
+            if (!NetworkManager.canServerReceive(ClockNet.ID)) {
                 return;
             }
-            ClientPlayNetworking.send(ClockNet.ID, ClockNet.previewPacket(pos));
+            NetworkManager.sendToServer(ClockNet.ID, ClockNet.previewPacket(pos));
         } catch (Throwable ignored) {
 
         }
@@ -119,10 +121,10 @@ public final class ClockClient {
 
     public static void sendGlobalSave(final ClockGlobalConfig cfg) {
         try {
-            if (!ClientPlayNetworking.canSend(ClockGlobalNet.ID)) {
+            if (!NetworkManager.canServerReceive(ClockGlobalNet.ID)) {
                 return;
             }
-            ClientPlayNetworking.send(ClockGlobalNet.ID, ClockGlobalNet.savePacket(cfg));
+            NetworkManager.sendToServer(ClockGlobalNet.ID, ClockGlobalNet.savePacket(cfg));
         } catch (Throwable ignored) {
 
         }
@@ -130,10 +132,10 @@ public final class ClockClient {
 
     public static void sendGlobalPreview() {
         try {
-            if (!ClientPlayNetworking.canSend(ClockGlobalNet.ID)) {
+            if (!NetworkManager.canServerReceive(ClockGlobalNet.ID)) {
                 return;
             }
-            ClientPlayNetworking.send(ClockGlobalNet.ID, ClockGlobalNet.previewPacket());
+            NetworkManager.sendToServer(ClockGlobalNet.ID, ClockGlobalNet.previewPacket());
         } catch (Throwable ignored) {
 
         }

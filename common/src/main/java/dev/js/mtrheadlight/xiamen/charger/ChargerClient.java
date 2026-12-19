@@ -3,8 +3,8 @@ package dev.js.mtrheadlight.xiamen.charger;
 
 import dev.js.mtrheadlight.LteLog;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
+import dev.architectury.registry.client.level.entity.EntityRendererRegistry;
 import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 
 public final class ChargerClient implements ClientModInitializer {
@@ -20,7 +20,7 @@ public final class ChargerClient implements ClientModInitializer {
         }
 
         try {
-            EntityRendererRegistry.register(ChargerObjects.projectileType(), FlyingItemEntityRenderer::new);
+            EntityRendererRegistry.register(ChargerObjects::projectileType, FlyingItemEntityRenderer::new);
         } catch (Throwable t) {
             LteLog.LOGGER.error("[lte] could not register the power bank projectile renderer", t);
         }

@@ -12,10 +12,10 @@ import dev.js.mtrheadlight.xiamen.ShenzhenDirectionArrow;
 import dev.js.mtrheadlight.xiamen.ShenzhenDirectionPanel;
 import dev.js.mtrheadlight.xiamen.ShenzhenRouteMap;
 import dev.js.mtrheadlight.xiamen.XiamenDirectionArrow;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.SimpleResourceReloadListener;
+import dev.architectury.event.events.client.ClientLifecycleEvent;
+import dev.architectury.event.events.client.ClientPlayerEvent;
+import dev.architectury.registry.ReloadListenerRegistry;
+import net.minecraft.resource.ResourceReloader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
@@ -189,40 +189,31 @@ public final class ShenzhenRouteCache {
         }
         eventsRegistered = true;
         try {
-            ClientLifecycleEvents.CLIENT_STOPPING.register(client -> clear());
+            ClientLifecycleEvent.CLIENT_STOPPING.register(client -> clear());
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] sz route cache: could not hook client stopping", t);
         }
         try {
-            ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clear());
+            ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(client -> clear());
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] sz route cache: could not hook disconnect", t);
         }
         try {
-            ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES)
-                    .registerReloadListener(new CacheReloadListener());
+            ReloadListenerRegistry.register(ResourceType.CLIENT_RESOURCES, new CacheReloadListener(),
+                    new Identifier(NAMESPACE, "sz_route_cache"));
         } catch (final Throwable t) {
 
             LteLog.LOGGER.warn("[lte] sz route cache: reload listener unavailable", t);
         }
     }
 
-    private static final class CacheReloadListener implements SimpleResourceReloadListener<Void> {
+    private static final class CacheReloadListener implements ResourceReloader {
 
         @Override
-        public Identifier getFabricId() {
-            return new Identifier(NAMESPACE, "sz_route_cache");
-        }
-
-        @Override
-        public CompletableFuture<Void> load(final ResourceManager manager, final Profiler profiler,
-                                            final Executor executor) {
-            return CompletableFuture.completedFuture(null);
-        }
-
-        @Override
-        public CompletableFuture<Void> apply(final Void data, final ResourceManager manager,
-                                             final Profiler profiler, final Executor executor) {
+        public CompletableFuture<Void> reload(final ResourceReloader.Synchronizer synchronizer,
+                                              final ResourceManager manager, final Profiler prepareProfiler,
+                                              final Profiler applyProfiler, final Executor prepareExecutor,
+                                              final Executor applyExecutor) {
             try {
                 clear();
             } catch (final Throwable t) {

@@ -3,8 +3,8 @@ package dev.js.mtrheadlight.xiamen;
 
 import dev.js.mtrheadlight.LteLog;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import dev.architectury.registry.client.rendering.RenderTypeRegistry;
+import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
@@ -97,7 +97,7 @@ public final class XiamenClient implements ClientModInitializer {
 
     private static void put(net.minecraft.block.Block block, String what) {
         try {
-            BlockRenderLayerMap.INSTANCE.putBlock(block, RenderLayer.getCutout());
+            RenderTypeRegistry.register(RenderLayer.getCutout(), block);
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] could not set the cutout layer for the xiamen {} block", what, t);
         }

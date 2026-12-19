@@ -3,7 +3,7 @@ package dev.js.mtrheadlight.xiamen.fangsu;
 
 import dev.js.mtrheadlight.LteLog;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 
 public final class FangsuPsdClient implements ClientModInitializer {
 

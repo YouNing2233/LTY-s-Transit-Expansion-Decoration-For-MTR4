@@ -32,8 +32,8 @@ public final class XiamenEsbObjects {
 
     public static void registerClient() {
         try {
-            net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(
-                    block, net.minecraft.client.render.RenderLayer.getCutout());
+            dev.architectury.registry.client.rendering.RenderTypeRegistry.register(
+                    net.minecraft.client.render.RenderLayer.getCutout(), block);
         } catch (final Throwable t) {
             LteLog.LOGGER.warn("[lte] emergency button cutout layer unavailable", t);
         }

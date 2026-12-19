@@ -1,16 +1,17 @@
 
 package dev.js.mtrheadlight.xiamen.pids;
 
+import dev.architectury.networking.NetworkManager;
+import dev.architectury.event.events.client.ClientPlayerEvent;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
 import dev.js.mtrheadlight.LteLog;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.SimpleResourceReloadListener;
+import dev.architectury.registry.client.rendering.RenderTypeRegistry;
+import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
+import dev.architectury.registry.ReloadListenerRegistry;
+import net.minecraft.resource.ResourceReloader;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceType;
@@ -31,27 +32,28 @@ public final class PidsXiamenClient implements ClientModInitializer {
         }
 
         try {
-            BlockRenderLayerMap.INSTANCE.putBlock(PidsXiamenObjects.metro(), RenderLayer.getCutout());
-            BlockRenderLayerMap.INSTANCE.putBlock(PidsXiamenObjects.brt(), RenderLayer.getCutout());
+            RenderTypeRegistry.register(RenderLayer.getCutout(), PidsXiamenObjects.metro());
+            RenderTypeRegistry.register(RenderLayer.getCutout(), PidsXiamenObjects.brt());
         } catch (Throwable t) {
             LteLog.LOGGER.warn("[lte] could not set the cutout layer for the xiamen pids blocks", t);
         }
 
         try {
-            ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(new AdsListener());
+            ReloadListenerRegistry.register(ResourceType.CLIENT_RESOURCES, new AdsListener(), RELOAD_ID);
         } catch (Throwable t) {
 
             LteLog.LOGGER.warn("[lte] xiamen pids ads: reload listener unavailable", t);
         }
 
         try {
-            ClientPlayNetworking.registerGlobalReceiver(PidsXiamenNet.ID, (client, handler, buf, sender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.S2C, PidsXiamenNet.ID, (buf, context) -> {
+                final net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
                 try {
                     if (!PidsXiamenNet.isOpen(PidsXiamenNet.readKind(buf))) {
                         return;
                     }
                     final PidsXiamenNet.OpenPacket packet = PidsXiamenNet.readOpen(buf);
-                    client.execute(() -> client.setScreen(
+                    context.queue(() -> client.setScreen(
                             new PidsXiamenConfigScreen(packet.dataPos(), packet.partnerPos())));
                 } catch (Throwable t) {
                     LteLog.LOGGER.warn("[lte] xiamen pids: bad open packet", t);
@@ -62,13 +64,14 @@ public final class PidsXiamenClient implements ClientModInitializer {
         }
 
         try {
-            ClientPlayNetworking.registerGlobalReceiver(PidsAdSetNet.ID, (client, handler, buf, sender) -> {
+            NetworkManager.registerReceiver(NetworkManager.Side.S2C, PidsAdSetNet.ID, (buf, context) -> {
+                final net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
                 try {
                     if (buf.readByte() != PidsAdSetNet.KIND_SNAPSHOT) {
                         return;
                     }
                     final PidsAdSet set = PidsAdSet.readBuf(buf);
-                    client.execute(() -> PidsAdSetCache.set(set));
+                    context.queue(() -> PidsAdSetCache.set(set));
                 } catch (Throwable t) {
                     LteLog.LOGGER.warn("[lte] xiamen pids ad set: bad snapshot packet", t);
                 }
@@ -78,29 +81,19 @@ public final class PidsXiamenClient implements ClientModInitializer {
         }
 
         try {
-            net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT
-                    .register((handler, client) -> PidsAdSetCache.clear());
+            ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(client -> PidsAdSetCache.clear());
         } catch (Throwable ignored) {
 
         }
     }
 
-    private static final class AdsListener implements SimpleResourceReloadListener<Void> {
+    private static final class AdsListener implements ResourceReloader {
 
         @Override
-        public Identifier getFabricId() {
-            return RELOAD_ID;
-        }
-
-        @Override
-        public CompletableFuture<Void> load(final ResourceManager manager, final Profiler profiler,
-                                            final Executor executor) {
-            return CompletableFuture.completedFuture(null);
-        }
-
-        @Override
-        public CompletableFuture<Void> apply(final Void data, final ResourceManager manager,
-                                             final Profiler profiler, final Executor executor) {
+        public CompletableFuture<Void> reload(final ResourceReloader.Synchronizer synchronizer,
+                                              final ResourceManager manager, final Profiler prepareProfiler,
+                                              final Profiler applyProfiler, final Executor prepareExecutor,
+                                              final Executor applyExecutor) {
             try {
                 PidsXiamenAds.invalidate();
             } catch (Throwable t) {

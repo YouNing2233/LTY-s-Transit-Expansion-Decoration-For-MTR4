@@ -1,10 +1,10 @@
 
 package dev.js.mtrheadlight.xiamen.pids;
 
+import dev.architectury.networking.NetworkManager;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockEntityProvider;
@@ -122,7 +122,7 @@ public class PsdLcdBlock extends HorizontalFacingBlock implements BlockEntityPro
                 return ActionResult.SUCCESS;
             }
             if (player instanceof ServerPlayerEntity serverPlayer
-                    && ServerPlayNetworking.canSend(serverPlayer, PidsXiamenNet.ID)) {
+                    && NetworkManager.canPlayerReceive(serverPlayer, PidsXiamenNet.ID)) {
                 PidsXiamenNet.openScreenAt(serverPlayer, world, anchorOf(world, pos),
                         partnerOf(world, anchorOf(world, pos)));
                 return ActionResult.SUCCESS;

@@ -72,12 +72,6 @@ public final class HostProbe {
         } else {
             return false;
         }
-        try {
-            final Class<?> loaderClass = Class.forName("net.fabricmc.loader.api.FabricLoader");
-            final Object loader = loaderClass.getMethod("getInstance").invoke(null);
-            return (Boolean) loaderClass.getMethod("isModLoaded", String.class).invoke(loader, modId);
-        } catch (Throwable t) {
-            return false;
-        }
+        return dev.js.mtrheadlight.platform.LoaderCompat.isModLoaded(modId);
     }
 }

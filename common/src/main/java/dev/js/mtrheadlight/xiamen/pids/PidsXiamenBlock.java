@@ -121,7 +121,7 @@ public class PidsXiamenBlock extends BlockPIDSBase {
                 return org.mtr.mapping.holder.ActionResult.SUCCESS;
             }
             if (vanilla instanceof ServerPlayerEntity serverPlayer
-                    && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(
+                    && dev.architectury.networking.NetworkManager.canPlayerReceive(
                             serverPlayer, PidsXiamenNet.ID)) {
                 PidsXiamenNet.openScreen(serverPlayer, world.data, pos.data);
                 return org.mtr.mapping.holder.ActionResult.SUCCESS;
