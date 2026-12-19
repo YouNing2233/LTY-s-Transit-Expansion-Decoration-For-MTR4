@@ -2,15 +2,15 @@ package dev.js.mtrheadlight.mixin;
 
 public final class HostProbe {
 
-    private static final String MTR_PIDS_RENDERER = "mtr.render.RenderPIDS";
+    private static final String MTR_PIDS_RENDERER = "org.mtr.mod.render.RenderPIDS";
 
     private static final String TJ_PIDS_RENDERER = "ziyue.tjmetro.render.RenderPIDSTianjin";
 
-    private static final String MTR_PSD_DOOR_RENDERER = "mtr.render.RenderPSDAPGDoor";
+    private static final String MTR_PSD_DOOR_RENDERER = "org.mtr.mod.render.RenderPSDAPGDoor";
 
-    private static final String MTR_ROUTE_MAP = "mtr.client.RouteMapGenerator";
+    private static final String MTR_ROUTE_MAP = "org.mtr.mod.client.RouteMapGenerator";
 
-    private static final String MTR_BLOCK_PLATFORM = "mtr.block.BlockPlatform";
+    private static final String MTR_BLOCK_PLATFORM = "org.mtr.mod.block.BlockPlatform";
 
     private static final boolean MTR_PIDS = present(MTR_PIDS_RENDERER);
     private static final boolean TJ_PIDS = present(TJ_PIDS_RENDERER);
@@ -65,7 +65,7 @@ public final class HostProbe {
 
     private static boolean modLoadedFor(final String className) {
         final String modId;
-        if (className.startsWith("mtr.")) {
+        if (className.startsWith("mtr.") || className.startsWith("org.mtr.")) {
             modId = "mtr";
         } else if (className.startsWith("ziyue.")) {
             modId = "tjmetro";

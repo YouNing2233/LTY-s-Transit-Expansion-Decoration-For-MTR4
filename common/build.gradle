@@ -4,13 +4,8 @@ architectury {
 
 loom {
     silentMojangMappingsLicense()
-}
-
-sourceSets {
-    main {
-        java {
-            exclude "dev/js/mtrheadlight/mixin/**"
-        }
+    mixin {
+        defaultRefmapName = "mtrlte.refmap.json"
     }
 }
 
@@ -31,6 +26,7 @@ dependencies {
     compileOnly files("../libs/Minecraft-Mod-API-Tools-0.0.1.jar")
     compileOnly files("../libs/MTR-fabric-${project.minecraft_version}-4.0.5.jar")
     compileOnly "com.google.code.findbugs:jsr305:3.0.2"
+    compileOnly files("../libs/thirdparty-stubs.jar")
 }
 
 tasks.withType(JavaCompile).configureEach {

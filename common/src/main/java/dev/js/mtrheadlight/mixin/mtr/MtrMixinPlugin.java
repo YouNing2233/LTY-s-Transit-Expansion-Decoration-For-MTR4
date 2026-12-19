@@ -20,40 +20,16 @@ public final class MtrMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(final String targetClassName, final String mixinClassName) {
-        if (mixinClassName.endsWith(".MinecraftClientPickMixin")) {
-
+        if (mixinClassName.endsWith(".MinecraftClientPickMixin")
+                || mixinClassName.endsWith(".BlockPlatformDoorTypeMixin")
+                || mixinClassName.endsWith(".PsdDoorOverrideMixin")) {
             return true;
         }
-        if (mixinClassName.endsWith(".RenderPIDSStationMixin")) {
-
-            return HostProbe.mtrPidsRenderer();
-        }
-        if (mixinClassName.endsWith(".RenderPidsTianjinStationMixin")) {
-
-            return HostProbe.tjPidsRenderer();
-        }
-        if (mixinClassName.endsWith(".RenderPsdDoorTextureMixin")) {
-
-            return HostProbe.mtrPsdDoorRenderer();
-        }
-        if (mixinClassName.endsWith(".RouteMapArtMixin")) {
-
+        if (mixinClassName.endsWith(".RouteMapArtMixin")
+                || mixinClassName.endsWith(".StationNameEntranceLogoMixin")) {
             return HostProbe.mtrRouteMap();
         }
-        if (mixinClassName.endsWith(".StationNameEntranceLogoMixin")) {
-
-            return HostProbe.mtrRouteMap();
-        }
-        if (mixinClassName.endsWith(".BlockPlatformDoorTypeMixin")) {
-
-            return HostProbe.mtrBlockPlatform();
-        }
-        if (mixinClassName.endsWith(".RouteMapCacheKeyMixin")
-                || mixinClassName.endsWith(".RouteAsyncScopeMixin")) {
-
-            return HostProbe.mtrRouteMap();
-        }
-        return HostProbe.mtrRouteMap();
+        return false;
     }
 
     @Override

@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "dev.js.mtrheadlight.mixin.fangsu",
   "compatibilityLevel": "JAVA_17",
-  "refmap": "lte.refmap.json",
+  "refmap": "mtrlte.refmap.json",
   "plugin": "dev.js.mtrheadlight.mixin.fangsu.FangsuMixinPlugin",
   "mixins": [
     "FangsuDoorLockMixin"

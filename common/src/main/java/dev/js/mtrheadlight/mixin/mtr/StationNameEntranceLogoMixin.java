@@ -1,7 +1,7 @@
 package dev.js.mtrheadlight.mixin.mtr;
 
 import dev.js.mtrheadlight.xiamen.sign.WallSignLogos;
-import mtr.client.RouteMapGenerator;
+import org.mtr.mod.client.RouteMapGenerator;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;

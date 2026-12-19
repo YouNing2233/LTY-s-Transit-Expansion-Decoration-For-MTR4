@@ -18,6 +18,10 @@ configurations {
         canBeResolved = true
         canBeConsumed = false
     }
+    shadowCommon {
+        canBeResolved = true
+        canBeConsumed = false
+    }
     compileClasspath.extendsFrom common
     runtimeClasspath.extendsFrom common
     developmentFabric.extendsFrom common
@@ -39,6 +43,18 @@ dependencies {
     compileOnly files("../libs/MTR-fabric-${project.minecraft_version}-4.0.5.jar")
 
     common(project(path: ":common", configuration: "namedElements")) { transitive false }
+    shadowCommon(project(path: ":common", configuration: "namedElements")) { transitive false }
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowCommon]
+    archiveClassifier = "dev-shadow"
+}
+
+remapJar {
+    inputFile.set shadowJar.archiveFile
+    dependsOn shadowJar
+    archiveClassifier = null
 }
 
 processResources {
