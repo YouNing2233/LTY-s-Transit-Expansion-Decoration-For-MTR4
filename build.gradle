@@ -34,4 +34,9 @@ subprojects {
     }
     apply plugin: "dev.architectury.loom"
     apply plugin: "architectury-plugin"
+    tasks.withType(JavaCompile).configureEach {
+        if (project.minecraft_version in ["1.18.2", "1.19.2", "1.20.1"]) {
+            options.release = 17
+        }
+    }
 }
