@@ -1,12 +1,11 @@
 package dev.js.mtrheadlight.bind;
 
 import dev.js.mtrheadlight.LteLog;
-import mtr.data.DataCache;
-import mtr.data.RailwayData;
-import mtr.data.Station;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.BlockPos;
+import org.mtr.core.data.Position;
+import org.mtr.core.data.Station;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -25,6 +24,7 @@ public final class PidsStationResolver {
     }
 
     private static final Map<String, String> LAST_LINE = new HashMap<>();
+
     private static final int LOG_LIMIT = 512;
 
     private static ClientWorld lastWorld;
@@ -32,45 +32,56 @@ public final class PidsStationResolver {
     private PidsStationResolver() {
     }
 
-    public static Result resolve(final Set<Station> stations, final DataCache dataCache,
-                                 final BlockPos pos) {
+    public static Result resolve(final Set<Station> stations, final BlockPos pos) {
         lte$resetIfWorldChanged();
         if (pos == null) {
             return new Result(null, SRC_MTR, Collections.emptySet());
         }
-        final Station inside = RailwayData.getStation(stations, dataCache, pos);
+        final Station inside = lte$stationAt(stations, pos);
         final Set<Long> ids = lte$idsAt(pos);
         if (ids.isEmpty()) {
-
             return new Result(inside, SRC_MTR, ids);
         }
-        final Station bound = PidsStationIndex.firstResolvable(dataCache, ids);
+        final Station bound = PidsStationIndex.firstResolvable(ids);
         if (bound == null) {
-
             return new Result(inside, SRC_MTR, ids);
         }
         if (inside == null) {
             return new Result(bound, SRC_BE, ids);
         }
-        if (bound.id == inside.id) {
+        if (bound.getId() == inside.getId()) {
             return new Result(inside, SRC_BE, ids);
         }
-        if (lte$anyBelongsTo(dataCache, ids, inside)) {
-
+        if (lte$anyBelongsTo(ids, inside)) {
             return new Result(inside, SRC_BE, ids);
         }
-
         return new Result(bound, SRC_BE, ids);
     }
 
-    private static boolean lte$anyBelongsTo(final DataCache dataCache, final Set<Long> ids,
-                                            final Station station) {
+    private static Station lte$stationAt(final Set<Station> stations, final BlockPos pos) {
+        if (stations == null || pos == null) {
+            return null;
+        }
+        final Position position = new Position(pos.getX(), pos.getY(), pos.getZ());
+        try {
+            for (final Station station : stations) {
+                if (station != null && station.inArea(position)) {
+                    return station;
+                }
+            }
+        } catch (Throwable ignored) {
+
+        }
+        return null;
+    }
+
+    private static boolean lte$anyBelongsTo(final Set<Long> ids, final Station station) {
         for (final Long id : ids) {
             if (id == null) {
                 continue;
             }
-            final Station owner = PidsStationIndex.stationOf(dataCache, id.longValue());
-            if (owner != null && owner.id == station.id) {
+            final Station owner = PidsStationIndex.stationOf(id.longValue());
+            if (owner != null && owner.getId() == station.getId()) {
                 return true;
             }
         }
@@ -122,7 +133,7 @@ public final class PidsStationResolver {
         final Set<Long> ids = result.platformIds();
         final String idsText = ids.isEmpty() ? "[]" : new TreeSet<>(ids).toString();
         final Station station = result.station();
-        final String stationText = station == null ? "null" : (station.id + "/" + station.name);
+        final String stationText = station == null ? "null" : (station.getId() + "/" + station.getName());
         final String line = "pos=" + pos + " be=" + idsText + " -> station=" + stationText
                 + " src=" + result.src();
         final String key = tag + "@" + pos;

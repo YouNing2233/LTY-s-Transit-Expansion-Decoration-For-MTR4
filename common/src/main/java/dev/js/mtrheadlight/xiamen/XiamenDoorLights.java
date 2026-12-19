@@ -6,12 +6,10 @@ import java.util.List;
 import java.util.Map;
 
 import dev.js.mtrheadlight.decor.DecorConfig;
-import mtr.client.ClientCache;
-import mtr.client.ClientData;
-import mtr.data.RailwayData;
-import mtr.data.Route;
+import dev.js.mtrheadlight.bind.Mtr4Client;
 import net.minecraft.block.Block;
 import net.minecraft.util.math.BlockPos;
+import org.mtr.core.data.Route;
 
 public final class XiamenDoorLights {
 
@@ -92,20 +90,17 @@ public final class XiamenDoorLights {
         }
         String number = "";
         try {
-            final long platformId = RailwayData.getClosePlatformId(ClientData.PLATFORMS, ClientData.DATA_CACHE, pos);
+            final long platformId = Mtr4Client.closePlatformId(pos);
             if (platformId != 0L) {
-                final List<ClientCache.PlatformRouteDetails> routes =
-                        ClientData.DATA_CACHE.requestPlatformIdToRoutes(platformId);
-                if (routes != null) {
-                    for (final ClientCache.PlatformRouteDetails details : routes) {
-                        if (details == null) {
-                            continue;
-                        }
-                        final Route route = XiamenRouteStyle.findRoute(platformId, details.routeName);
-                        number = XiamenRouteStyle.lineNumber(route, details.routeName);
-                        if (!number.isEmpty()) {
-                            break;
-                        }
+                for (final Route route : Mtr4Client.routesOfPlatform(platformId)) {
+                    if (route == null) {
+                        continue;
+                    }
+                    final String routeName = route.getName() == null ? "" : route.getName();
+                    final Route found = XiamenRouteStyle.findRoute(platformId, routeName);
+                    number = XiamenRouteStyle.lineNumber(found == null ? route : found, routeName);
+                    if (!number.isEmpty()) {
+                        break;
                     }
                 }
             }
@@ -122,17 +117,12 @@ public final class XiamenDoorLights {
     }
 
     private static String cachedLine(final BlockPos pos) {
-        try {
-            if (ClientData.DATA_CACHE.needsRefresh(lastRefresh)) {
-                synchronized (LINE_BY_POS) {
-                    LINE_BY_POS.clear();
-                }
-                lastRefresh = System.currentTimeMillis();
-            }
-        } catch (Throwable ignored) {
-            return null;
-        }
         synchronized (LINE_BY_POS) {
+            if (System.currentTimeMillis() - lastRefresh > 2000L) {
+                LINE_BY_POS.clear();
+                lastRefresh = System.currentTimeMillis();
+                return null;
+            }
             return LINE_BY_POS.get(Long.valueOf(pos.asLong()));
         }
     }

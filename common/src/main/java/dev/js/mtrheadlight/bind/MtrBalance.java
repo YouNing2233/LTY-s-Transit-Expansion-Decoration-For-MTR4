@@ -1,15 +1,9 @@
-
 package dev.js.mtrheadlight.bind;
 
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.scoreboard.Scoreboard;
-import net.minecraft.scoreboard.ScoreboardObjective;
-import net.minecraft.scoreboard.ScoreboardPlayerScore;
 import net.minecraft.world.World;
 
 public final class MtrBalance {
-
-    private static final String OBJECTIVE = "mtr_balance";
 
     private MtrBalance() {
     }
@@ -19,14 +13,9 @@ public final class MtrBalance {
             return 0;
         }
         try {
-            final Scoreboard scoreboard = world.getScoreboard();
-            final ScoreboardObjective objective = scoreboard.getNullableObjective(objectiveName());
-            if (objective == null) {
-                return 0;
-            }
-            final ScoreboardPlayerScore score =
-                    scoreboard.getPlayerScore(player.getGameProfile().getName(), objective);
-            return score == null ? 0 : score.getScore();
+            return org.mtr.mod.data.TicketSystem.getBalance(
+                    new org.mtr.mapping.holder.World(world),
+                    new org.mtr.mapping.holder.PlayerEntity(player));
         } catch (Throwable t) {
             return 0;
         }
@@ -37,15 +26,14 @@ public final class MtrBalance {
             return false;
         }
         try {
-
-            mtr.data.TicketSystem.addObjectivesIfMissing(world);
-            final Scoreboard scoreboard = world.getScoreboard();
-            final ScoreboardObjective objective = scoreboard.getNullableObjective(objectiveName());
-            if (objective == null) {
-                return false;
+            final int current = get(world, player);
+            if (current != balance) {
+                org.mtr.mod.data.TicketSystem.addBalance(
+                        new org.mtr.mapping.holder.World(world),
+                        new org.mtr.mapping.holder.PlayerEntity(player),
+                        balance - current);
             }
-            scoreboard.getPlayerScore(player.getGameProfile().getName(), objective).setScore(balance);
-            return true;
+            return get(world, player) == balance;
         } catch (Throwable t) {
             return false;
         }
@@ -55,13 +43,5 @@ public final class MtrBalance {
         final int before = get(world, player);
         final int after = before + delta;
         return set(world, player, after) ? after : before;
-    }
-
-    private static String objectiveName() {
-        try {
-            return mtr.data.TicketSystem.BALANCE_OBJECTIVE;
-        } catch (Throwable t) {
-            return OBJECTIVE;
-        }
     }
 }

@@ -1,14 +1,10 @@
-
 package dev.js.mtrheadlight.pole;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
-import mtr.client.ClientCache;
-import mtr.client.ClientData;
-import mtr.data.Station;
 import net.minecraft.util.math.BlockPos;
+import org.mtr.core.data.Platform;
+import org.mtr.core.data.Route;
+import org.mtr.core.data.Station;
+import org.mtr.mod.client.MinecraftClientData;
 
 final class PoleColorsClient {
 
@@ -19,58 +15,56 @@ final class PoleColorsClient {
         if (pos == null) {
             return 0;
         }
-        final ClientCache cache = ClientData.DATA_CACHE;
-        if (cache == null) {
-            return 0;
-        }
-        final Station station = PoleColors.findStation(cache, pos, ClientData.STATIONS);
+        final Station station = PoleColors.findStation(pos);
         if (station == null) {
             return 0;
         }
-        final Map<Integer, ClientCache.ColorNameTuple> all = cache.stationIdToRoutes.get(Long.valueOf(station.id));
-        if (all == null || all.isEmpty()) {
-            return 0;
-        }
-        final List<Integer> colours = new ArrayList<>(all.keySet());
-        colours.sort(Integer::compareTo);
-        for (final Integer colour : colours) {
-            if (colour != null && (colour.intValue() & 0xFFFFFF) != 0) {
-                return colour.intValue() & 0xFFFFFF;
-            }
-        }
-        return 0;
+        return routeColor(station);
     }
 
     static int resolve(final BlockPos pos) {
         if (pos == null) {
             return 0;
         }
-        final ClientCache cache = ClientData.DATA_CACHE;
-        if (cache == null) {
-            return 0;
-        }
-        final Station station = PoleColors.findStation(cache, pos, ClientData.STATIONS);
+        final Station station = PoleColors.findStation(pos);
         if (station == null) {
             return 0;
         }
-
-        final int stationRgb = station.color & 0xFFFFFF;
+        final int stationRgb = station.getColor() & 0xFFFFFF;
         if (stationRgb != 0) {
             return stationRgb;
         }
-        final Map<Integer, ClientCache.ColorNameTuple> all =
-                cache.stationIdToRoutes.get(Long.valueOf(station.id));
-        if (all == null || all.isEmpty()) {
-            return 0;
-        }
+        return routeColor(station);
+    }
 
-        final List<Integer> colours = new ArrayList<>(all.keySet());
-        colours.sort(Integer::compareTo);
-        for (final Integer colour : colours) {
-            if (colour != null && (colour.intValue() & 0xFFFFFF) != 0) {
-                return colour.intValue() & 0xFFFFFF;
+    private static int routeColor(final Station station) {
+        int best = 0;
+        try {
+            for (final Platform platform : station.savedRails.toArray(new Platform[0])) {
+                if (platform == null) {
+                    continue;
+                }
+                for (final int color : platform.routeColors.toIntArray()) {
+                    final int rgb = color & 0xFFFFFF;
+                    if (rgb != 0 && (best == 0 || rgb < best)) {
+                        best = rgb;
+                    }
+                }
+                if (best == 0) {
+                    for (final Route route : platform.routes.toArray(new Route[0])) {
+                        if (route == null) {
+                            continue;
+                        }
+                        final int rgb = route.getColor() & 0xFFFFFF;
+                        if (rgb != 0 && (best == 0 || rgb < best)) {
+                            best = rgb;
+                        }
+                    }
+                }
             }
+        } catch (final Throwable ignored) {
+
         }
-        return 0;
+        return best;
     }
 }

@@ -1,12 +1,12 @@
-
 package dev.js.mtrheadlight.decor;
 
-import mtr.block.BlockPlatform;
 import net.minecraft.block.AbstractBlock;
+import org.mtr.mapping.holder.BlockSettings;
+import org.mtr.mod.block.BlockPlatform;
 
 public class RccPlatformBlock extends BlockPlatform {
 
     public RccPlatformBlock(final AbstractBlock.Settings settings, final boolean indented) {
-        super(settings, indented);
+        super(new BlockSettings(settings), indented);
     }
 }

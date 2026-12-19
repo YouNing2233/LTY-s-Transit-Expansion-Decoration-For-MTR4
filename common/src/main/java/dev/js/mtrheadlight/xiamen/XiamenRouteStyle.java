@@ -1,12 +1,12 @@
-
 package dev.js.mtrheadlight.xiamen;
 
 import java.awt.Color;
 import java.util.Locale;
 
+import dev.js.mtrheadlight.bind.Mtr4Client;
 import dev.js.mtrheadlight.decor.DecorConfig;
-import mtr.client.ClientData;
-import mtr.data.Route;
+import org.mtr.core.data.Route;
+import org.mtr.mod.client.MinecraftClientData;
 
 public final class XiamenRouteStyle {
 
@@ -33,10 +33,13 @@ public final class XiamenRouteStyle {
         if (!digits.isEmpty()) {
             return digits;
         }
-        if (route != null && route.lightRailRouteNumber != null) {
-            final String trimmed = route.lightRailRouteNumber.trim();
-            if (!trimmed.isEmpty()) {
-                return trimmed;
+        if (route != null) {
+            final String number = route.getRouteNumber();
+            if (number != null) {
+                final String trimmed = number.trim();
+                if (!trimmed.isEmpty()) {
+                    return trimmed;
+                }
             }
         }
         return digits;
@@ -49,7 +52,7 @@ public final class XiamenRouteStyle {
         int start = -1;
         for (int i = 0; i < text.length(); ) {
             final int cp = text.codePointAt(i);
-            final boolean digit = cp >= '0' && cp <= '9';
+            final boolean digit = cp >= 48 && cp <= 57;
             if (digit && start < 0) {
                 start = i;
             } else if (!digit && start >= 0) {
@@ -63,14 +66,19 @@ public final class XiamenRouteStyle {
     public static Route findRoute(final long platformId, final String routeName) {
         final String wanted = shortName(routeName);
         try {
-            for (final Route route : ClientData.ROUTES) {
-                if (route == null || route.isHidden || route.name == null) {
+            final MinecraftClientData data = Mtr4Client.data();
+            if (data == null) {
+                return null;
+            }
+            for (final Route route : data.routes.toArray(new Route[0])) {
+                if (route == null || route.getHidden()) {
                     continue;
                 }
-                if (!wanted.equals(shortName(route.name))) {
+                final String name = route.getName();
+                if (name == null || !wanted.equals(shortName(name))) {
                     continue;
                 }
-                if (route.containsPlatformId(platformId)) {
+                if (Mtr4Client.routeServesPlatform(route, platformId)) {
                     return route;
                 }
             }
@@ -86,11 +94,16 @@ public final class XiamenRouteStyle {
             return null;
         }
         try {
-            for (final Route route : ClientData.ROUTES) {
-                if (route == null || route.isHidden || route.name == null) {
+            final MinecraftClientData data = Mtr4Client.data();
+            if (data == null) {
+                return null;
+            }
+            for (final Route route : data.routes.toArray(new Route[0])) {
+                if (route == null || route.getHidden()) {
                     continue;
                 }
-                if (wanted.equals(shortName(route.name))) {
+                final String name = route.getName();
+                if (name != null && wanted.equals(shortName(name))) {
                     return route;
                 }
             }
@@ -105,8 +118,8 @@ public final class XiamenRouteStyle {
         if (override != null) {
             return override.intValue();
         }
-        if (route != null && (route.color & 0xFFFFFF) != 0) {
-            return route.color & 0xFFFFFF;
+        if (route != null && (route.getColor() & 0xFFFFFF) != 0) {
+            return route.getColor() & 0xFFFFFF;
         }
         return FALLBACK_RGB;
     }
@@ -118,7 +131,7 @@ public final class XiamenRouteStyle {
         final String name = shortName(routeName);
         final String number = lineNumber(route, routeName);
         if (route != null) {
-            final Integer byId = lookup(cfg, String.valueOf(route.id));
+            final Integer byId = lookup(cfg, String.valueOf(route.getId()));
             if (byId != null) {
                 return byId;
             }
@@ -132,7 +145,6 @@ public final class XiamenRouteStyle {
             if (byNumber != null) {
                 return byNumber;
             }
-
             final Integer bySuffix = lookup(cfg, number + "号线");
             if (bySuffix != null) {
                 return bySuffix;

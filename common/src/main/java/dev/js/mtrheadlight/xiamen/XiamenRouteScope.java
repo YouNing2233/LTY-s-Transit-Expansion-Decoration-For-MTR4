@@ -1,10 +1,10 @@
 
 package dev.js.mtrheadlight.xiamen;
 
-import mtr.block.BlockAPGGlass;
-import mtr.block.BlockPSDTop;
-import mtr.block.IBlock;
-import net.minecraft.block.BlockState;
+import org.mtr.mapping.holder.BlockState;
+import org.mtr.mod.block.BlockAPGGlass;
+import org.mtr.mod.block.BlockPSDTop;
+import org.mtr.mod.block.IBlock;
 
 public final class XiamenRouteScope {
 

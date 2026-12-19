@@ -1,10 +1,9 @@
 package dev.js.mtrheadlight.bind;
 
-import mtr.client.ClientData;
-import mtr.data.DataCache;
-import mtr.data.Platform;
-import mtr.data.Station;
-import net.minecraft.util.math.BlockPos;
+import org.mtr.core.data.Platform;
+import org.mtr.core.data.Position;
+import org.mtr.core.data.Station;
+import org.mtr.mod.client.MinecraftClientData;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -28,20 +27,20 @@ public final class PidsStationIndex {
     private PidsStationIndex() {
     }
 
-    public static Station stationOf(final DataCache dataCache, final long platformId) {
+    public static Station stationOf(final long platformId) {
         if (platformId == 0L) {
             return null;
         }
-        final Station known = STATIONS.get(platformId);
+        final Station known = STATIONS.get(Long.valueOf(platformId));
         if (known != null) {
             return known;
         }
         final long now = System.currentTimeMillis();
-        final Long retryAt = RETRY_AT.get(platformId);
+        final Long retryAt = RETRY_AT.get(Long.valueOf(platformId));
         if (retryAt != null && now < retryAt.longValue()) {
             return null;
         }
-        final Station found = resolve(dataCache, platformId);
+        final Station found = resolve(platformId);
         if (found == null) {
             RETRY_AT.put(Long.valueOf(platformId), Long.valueOf(now + RETRY_MS));
             misses++;
@@ -71,31 +70,25 @@ public final class PidsStationIndex {
         misses = 0;
     }
 
-    private static Station resolve(final DataCache dataCache, final long platformId) {
-        if (dataCache == null) {
-            return null;
-        }
-
+    private static Station resolve(final long platformId) {
         try {
-            final Station byCache = dataCache.platformIdToStation.get(Long.valueOf(platformId));
-            if (byCache != null) {
-                SOURCES.put(Long.valueOf(platformId), SRC_MTR);
-                return byCache;
+            final MinecraftClientData data = MinecraftClientData.getInstance();
+            if (data == null) {
+                return null;
             }
-        } catch (Throwable ignored) {
-
-        }
-
-        try {
-            final Platform platform = dataCache.platformIdMap.get(Long.valueOf(platformId));
+            final Platform platform = data.platformIdMap.get(platformId);
             if (platform == null) {
                 return null;
             }
-            final BlockPos mid = platform.getMidPos();
+            if (platform.area != null) {
+                SOURCES.put(Long.valueOf(platformId), SRC_MTR);
+                return platform.area;
+            }
+            final Position mid = platform.getMidPosition();
             if (mid == null) {
                 return null;
             }
-            final Station byArea = stationContaining(mid.getX(), mid.getZ());
+            final Station byArea = stationContaining(data, mid);
             if (byArea != null) {
                 SOURCES.put(Long.valueOf(platformId), SRC_OURS);
                 return byArea;
@@ -106,10 +99,10 @@ public final class PidsStationIndex {
         return null;
     }
 
-    private static Station stationContaining(final int x, final int z) {
+    private static Station stationContaining(final MinecraftClientData data, final Position position) {
         try {
-            for (final Station station : ClientData.STATIONS) {
-                if (station != null && station.inArea(x, z)) {
+            for (final Station station : data.stations) {
+                if (station != null && station.inArea(position)) {
                     return station;
                 }
             }
@@ -119,7 +112,7 @@ public final class PidsStationIndex {
         return null;
     }
 
-    public static Station firstResolvable(final DataCache dataCache, final Iterable<Long> platformIds) {
+    public static Station firstResolvable(final Iterable<Long> platformIds) {
         if (platformIds == null) {
             return null;
         }
@@ -127,7 +120,7 @@ public final class PidsStationIndex {
             if (id == null) {
                 continue;
             }
-            final Station station = stationOf(dataCache, id.longValue());
+            final Station station = stationOf(id.longValue());
             if (station != null) {
                 return station;
             }
