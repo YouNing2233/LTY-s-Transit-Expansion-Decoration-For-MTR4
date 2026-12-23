@@ -48,15 +48,277 @@ def preprocessSources = tasks.register("preprocessSources", Sync) {
         if (mcver == "1.20.4") {
             return
         }
+        def writeJava = { String relative, String content ->
+            def target = new File(preprocessedJavaDir.get().asFile, relative)
+            target.parentFile.mkdirs()
+            target.setText(content, "UTF-8")
+        }
+        if (mcver in ["1.18.2", "1.19.2"]) {
+            writeJava("dev/js/mtrheadlight/platform/LegacyWidgets.java", """package dev.js.mtrheadlight.platform;
+
+import java.util.Collections;
+import java.util.List;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ButtonWidget.PressAction;
+import net.minecraft.text.Text;
+
+public final class LegacyWidgets {
+
+    private LegacyWidgets() {
+    }
+
+    public static Tooltip tooltip(final Text text) {
+        return new Tooltip(text);
+    }
+
+    public static void setTooltip(final Object widget, final Tooltip tooltip) {
+    }
+
+    public static Builder builder(final Text message, final PressAction action) {
+        return new Builder(message, action);
+    }
+
+    public static final class Tooltip {
+
+        private final Text text;
+
+        private Tooltip(final Text text) {
+            this.text = text;
+        }
+    }
+
+    public static final class Builder {
+
+        private final Text message;
+        private final PressAction action;
+        private int x;
+        private int y;
+        private int width = 150;
+        private int height = 20;
+        private Text tooltipText;
+
+        private Builder(final Text message, final PressAction action) {
+            this.message = message;
+            this.action = action;
+        }
+
+        public Builder dimensions(final int x, final int y, final int width, final int height) {
+            this.x = x;
+            this.y = y;
+            this.width = width;
+            this.height = height;
+            return this;
+        }
+
+        public Builder width(final int width) {
+            this.width = width;
+            return this;
+        }
+
+        public Builder tooltip(final Text text) {
+            this.tooltipText = text;
+            return this;
+        }
+
+        public Builder tooltip(final Tooltip tooltip) {
+            this.tooltipText = tooltip == null ? null : tooltip.text;
+            return this;
+        }
+
+        public ButtonWidget build() {
+            final Text tip = this.tooltipText;
+            if (tip == null) {
+                return new ButtonWidget(this.x, this.y, this.width, this.height, this.message, this.action);
+            }
+            final List<Text> lines = Collections.singletonList(tip);
+            return new ButtonWidget(this.x, this.y, this.width, this.height, this.message, this.action, (button, matrices, mouseX, mouseY) -> {
+                final net.minecraft.client.gui.screen.Screen screen = MinecraftClient.getInstance() == null ? null : MinecraftClient.getInstance().currentScreen;
+                if (screen != null) {
+                    screen.renderTooltip(matrices, lines, mouseX, mouseY);
+                }
+            });
+        }
+    }
+}
+""")
+            writeJava("dev/js/mtrheadlight/platform/LegacyItems.java", """package dev.js.mtrheadlight.platform;
+
+import net.minecraft.item.ItemStack;
+
+public final class LegacyItems {
+
+    private LegacyItems() {
+    }
+
+    public static ItemStack copyWithCount(final ItemStack stack, final int count) {
+        final ItemStack copy = stack.copy();
+        copy.setCount(count);
+        return copy;
+    }
+}
+""")
+            writeJava("dev/js/mtrheadlight/platform/LegacyBlocks.java", """package dev.js.mtrheadlight.platform;
+
+import net.minecraft.block.BlockState;
+
+public final class LegacyBlocks {
+
+    private LegacyBlocks() {
+    }
+
+    public static boolean isReplaceable(final BlockState state) {
+        return state.getMaterial().isReplaceable();
+    }
+}
+""")
+            writeJava("dev/js/mtrheadlight/platform/LegacyItemGroup.java", """package dev.js.mtrheadlight.platform;
+
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.collection.DefaultedList;
+
+public final class LegacyItemGroup extends ItemGroup {
+
+    private final Supplier<ItemStack> icon;
+    private final List<ItemStack> stacks;
+
+    public LegacyItemGroup(final int index, final Identifier id, final Supplier<ItemStack> icon, final List<ItemStack> stacks) {
+        super(index, id.getNamespace() + "." + id.getPath());
+        this.icon = icon;
+        this.stacks = stacks;
+    }
+
+    @Override
+    public ItemStack createIcon() {
+        final ItemStack stack = this.icon == null ? null : this.icon.get();
+        return stack == null ? ItemStack.EMPTY : stack;
+    }
+
+    @Override
+    public void appendStacks(final DefaultedList<ItemStack> target) {
+        target.addAll(this.stacks);
+    }
+}
+""")
+            writeJava("dev/js/mtrheadlight/platform/PlatformCreativeTabs.java", """package dev.js.mtrheadlight.platform;
+
+import dev.architectury.platform.Platform;
+import java.lang.reflect.Field;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemStack;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+
+public final class PlatformCreativeTabs {
+
+    private PlatformCreativeTabs() {
+    }
+
+    public static ItemGroup create(final Identifier id, final Text title, final Supplier<ItemStack> icon, final List<ItemStack> stacks) {
+        if (Platform.isFabric()) {
+            try {
+                final Class<?> builderClass = Class.forName("net.fabricmc.fabric.api.client.itemgroup.FabricItemGroupBuilder");
+                final Object builder = builderClass.getMethod("create", Identifier.class).invoke(null, id);
+                builderClass.getMethod("icon", Supplier.class).invoke(builder, icon);
+                builderClass.getMethod("appendItems", Consumer.class).invoke(builder, (Consumer<List<ItemStack>>) list -> list.addAll(stacks));
+                return (ItemGroup) builderClass.getMethod("build").invoke(builder);
+            } catch (final Throwable ignored) {
+            }
+        }
+        final ItemGroup[] current = ItemGroup.GROUPS;
+        final ItemGroup group = new LegacyItemGroup(current.length, id, icon, stacks);
+        try {
+            Field field = null;
+            for (final Field candidate : ItemGroup.class.getDeclaredFields()) {
+                if (candidate.getType() == ItemGroup[].class) {
+                    field = candidate;
+                    break;
+                }
+            }
+            if (field != null) {
+                field.setAccessible(true);
+                final ItemGroup[] next = Arrays.copyOf(current, current.length + 1);
+                next[current.length] = group;
+                field.set(null, next);
+            }
+        } catch (final Throwable ignored) {
+        }
+        return group;
+    }
+}
+""")
+        }
+        if (mcver == "1.18.2") {
+            writeJava("dev/js/mtrheadlight/platform/LegacyText.java", """package dev.js.mtrheadlight.platform;
+
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.MutableText;
+import net.minecraft.text.TranslatableText;
+
+public final class LegacyText {
+
+    private LegacyText() {
+    }
+
+    public static MutableText translatable(final String key, final Object... args) {
+        return new TranslatableText(key, args);
+    }
+
+    public static MutableText literal(final String value) {
+        return new LiteralText(value);
+    }
+
+    public static MutableText empty() {
+        return new LiteralText("");
+    }
+}
+""")
+            writeJava("dev/js/mtrheadlight/platform/LegacyResources.java", """package dev.js.mtrheadlight.platform;
+
+import java.util.Optional;
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.ResourceManager;
+import net.minecraft.util.Identifier;
+
+public final class LegacyResources {
+
+    private LegacyResources() {
+    }
+
+    public static Optional<Resource> get(final ResourceManager manager, final Identifier id) {
+        try {
+            return Optional.ofNullable(manager.getResource(id));
+        } catch (final Throwable ignored) {
+            return Optional.empty();
+        }
+    }
+}
+""")
+        }
         if (mcver in ["1.18.2", "1.19.2"]) {
             def legacyDrawFile = new File(preprocessedJavaDir.get().asFile, "dev/js/mtrheadlight/platform/LegacyDraw.java")
             legacyDrawFile.parentFile.mkdirs()
             legacyDrawFile.setText("""package dev.js.mtrheadlight.platform;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.text.OrderedText;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 public final class LegacyDraw {
+
+    private static final GradientHelper GRADIENT = new GradientHelper();
 
     private LegacyDraw() {
     }
@@ -67,12 +329,115 @@ public final class LegacyDraw {
         DrawableHelper.fill(matrices, x, y + 1, x + 1, y + height - 1, color);
         DrawableHelper.fill(matrices, x + width - 1, y + 1, x + width, y + height - 1, color);
     }
+
+    public static void fillGradient(final MatrixStack matrices, final int x1, final int y1, final int x2, final int y2, final int color1, final int color2) {
+        GRADIENT.gradient(matrices, x1, y1, x2, y2, color1, color2);
+    }
+
+    public static void drawTexture(final MatrixStack matrices, final Identifier texture, final int x, final int y, final float u, final float v, final int width, final int height, final int textureWidth, final int textureHeight) {
+        RenderSystem.setShaderTexture(0, texture);
+        DrawableHelper.drawTexture(matrices, x, y, width, height, u, v, width, height, textureWidth, textureHeight);
+    }
+
+    public static void drawCenteredTextWithShadow(final MatrixStack matrices, final TextRenderer renderer, final Text text, final int centerX, final int y, final int color) {
+        DrawableHelper.drawCenteredTextWithShadow(matrices, renderer, text.asOrderedText(), centerX, y, color);
+    }
+
+    public static void drawCenteredTextWithShadow(final MatrixStack matrices, final TextRenderer renderer, final OrderedText text, final int centerX, final int y, final int color) {
+        DrawableHelper.drawCenteredTextWithShadow(matrices, renderer, text, centerX, y, color);
+    }
+
+    private static final class GradientHelper extends DrawableHelper {
+
+        private GradientHelper() {
+        }
+
+        private void gradient(final MatrixStack matrices, final int x1, final int y1, final int x2, final int y2, final int color1, final int color2) {
+            this.fillGradient(matrices, x1, y1, x2, y2, color1, color2);
+        }
+    }
+}
+""", "UTF-8")
+            def legacyMathFile = new File(preprocessedJavaDir.get().asFile, "dev/js/mtrheadlight/platform/LegacyMath.java")
+            legacyMathFile.parentFile.mkdirs()
+            legacyMathFile.setText("""package dev.js.mtrheadlight.platform;
+
+import java.nio.FloatBuffer;
+import net.minecraft.util.math.Matrix4f;
+
+public final class LegacyMath {
+
+    private LegacyMath() {
+    }
+
+    public static Matrix4f mat4(final float... values) {
+        final Matrix4f matrix = new Matrix4f();
+        matrix.readColumnMajor(FloatBuffer.wrap(values.clone()));
+        return matrix;
+    }
+
+    public static Matrix4f translation(final float x, final float y, final float z) {
+        final Matrix4f matrix = new Matrix4f();
+        matrix.multiplyByTranslation(x, y, z);
+        return matrix;
+    }
+
+    public static Matrix4f mul(final Matrix4f left, final Matrix4f right) {
+        final Matrix4f result = new Matrix4f(left);
+        result.multiply(right);
+        return result;
+    }
+
+    public static Matrix4f scale(final Matrix4f matrix, final float factor) {
+        final Matrix4f result = new Matrix4f(matrix);
+        result.multiply(Matrix4f.scale(factor, factor, factor));
+        return result;
+    }
+}
+""", "UTF-8")
+            def legacyAxisFile = new File(preprocessedJavaDir.get().asFile, "dev/js/mtrheadlight/platform/LegacyRotationAxis.java")
+            legacyAxisFile.parentFile.mkdirs()
+            legacyAxisFile.setText("""package dev.js.mtrheadlight.platform;
+
+import net.minecraft.util.math.Quaternion;
+
+public final class LegacyRotationAxis {
+
+    public static final LegacyRotationAxis POSITIVE_X = new LegacyRotationAxis(1.0F, 0.0F, 0.0F);
+    public static final LegacyRotationAxis NEGATIVE_X = new LegacyRotationAxis(-1.0F, 0.0F, 0.0F);
+    public static final LegacyRotationAxis POSITIVE_Y = new LegacyRotationAxis(0.0F, 1.0F, 0.0F);
+    public static final LegacyRotationAxis NEGATIVE_Y = new LegacyRotationAxis(0.0F, -1.0F, 0.0F);
+    public static final LegacyRotationAxis POSITIVE_Z = new LegacyRotationAxis(0.0F, 0.0F, 1.0F);
+    public static final LegacyRotationAxis NEGATIVE_Z = new LegacyRotationAxis(0.0F, 0.0F, -1.0F);
+
+    private final float x;
+    private final float y;
+    private final float z;
+
+    private LegacyRotationAxis(final float x, final float y, final float z) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+    }
+
+    public Quaternion rotationDegrees(final float degrees) {
+        return this.rotation(degrees * 0.017453292F);
+    }
+
+    public Quaternion rotation(final float radians) {
+        final float half = radians * 0.5F;
+        final float sin = (float) Math.sin(half);
+        return new Quaternion(this.x * sin, this.y * sin, this.z * sin, (float) Math.cos(half));
+    }
 }
 """, "UTF-8")
         }
 
         preprocessedJavaDir.get().asFile.eachFileRecurse { f ->
             if (!f.name.endsWith(".java")) {
+                return
+            }
+            if (f.name in ["LegacyDraw.java", "LegacyMath.java", "LegacyRotationAxis.java", "LegacyWidgets.java", "LegacyItems.java", "LegacyBlocks.java", "LegacyItemGroup.java", "PlatformCreativeTabs.java", "LegacyText.java", "LegacyResources.java"]) {
                 return
             }
             def s = f.getText("UTF-8")
@@ -92,28 +457,99 @@ public final class LegacyDraw {
                         "this.renderBackground(context);")
             }
             if (mcver in ["1.18.2", "1.19.2"]) {
+                if (f.name == "CreativeTabs.java") {
+                    s = s.replaceAll(/(?s)final ItemGroup group = CreativeTabRegistry\.create\(builder -> \{.*?\}\);\r?\n        tab\.group = group;\r?\n        RegistryCompat\.register\(Registries\.ITEM_GROUP, id, group\);\r?\n        return group;/, "final ItemGroup group = PlatformCreativeTabs.create(id, title, icon, tab.stacks);\n        tab.group = group;\n        return group;")
+                }
                 s = s.replace("import net.minecraft.client.gui.DrawContext;", "import net.minecraft.client.util.math.MatrixStack;\nimport net.minecraft.client.gui.DrawableHelper;\nimport dev.js.mtrheadlight.platform.LegacyDraw;")
                 s = s.replace("DrawContext", "MatrixStack")
-                s = s.replaceAll(/context\.drawCenteredTextWithShadow\(/, "DrawableHelper.drawCenteredTextWithShadow(context, ")
+                s = s.replaceAll(/context\.drawCenteredTextWithShadow\(/, "LegacyDraw.drawCenteredTextWithShadow(context, ")
                 s = s.replaceAll(/context\.drawTextWithShadow\(/, "DrawableHelper.drawTextWithShadow(context, ")
                 s = s.replaceAll(/context\.fill\(/, "DrawableHelper.fill(context, ")
-                s = s.replaceAll(/context\.fillGradient\(/, "DrawableHelper.fillGradient(context, ")
-                s = s.replaceAll(/context\.drawTexture\(/, "DrawableHelper.drawTexture(context, ")
+                s = s.replaceAll(/context\.fillGradient\(/, "LegacyDraw.fillGradient(context, ")
+                s = s.replaceAll(/context\.drawTexture\(/, "LegacyDraw.drawTexture(context, ")
                 s = s.replaceAll(/context\.drawBorder\(([^;]*)\);/, 'LegacyDraw.drawBorder(context, $1);')
                 s = s.replaceAll(/context\.enableScissor\([^;]*\);/, ";")
                 s = s.replaceAll(/context\.disableScissor\(\);/, ";")
+                s = s.replaceAll(/DrawableHelper\.fillGradient\(/, "LegacyDraw.fillGradient(")
+                s = s.replaceAll(/DrawableHelper\.drawTexture\(/, "LegacyDraw.drawTexture(")
+                s = s.replaceAll(/DrawableHelper\.drawCenteredTextWithShadow\(/, "LegacyDraw.drawCenteredTextWithShadow(")
+                s = s.replace("this.clearAndInit();", "this.clearChildren();\n        this.init();")
+                s = s.replace("this.renderBackground(context, mouseX, mouseY, delta);", "this.renderBackground(context);")
+                s = s.replace("ButtonWidget.builder(", "LegacyWidgets.builder(")
+                s = s.replaceAll(/Settings\s*\.create\(\)/, 'Settings.of(net.minecraft.block.Material.METAL)')
+                s = s.replaceAll(/net\.minecraft\.client\.gui\.tooltip\.Tooltip\.of\(/, "LegacyWidgets.tooltip(")
+                s = s.replaceAll(/\bTooltip\.of\(/, "LegacyWidgets.tooltip(")
+                s = s.replace("box.setTooltip(", "LegacyWidgets.setTooltip(box, ")
+                s = s.replace("new PackScreen(client.getResourcePackManager(),", "new PackScreen(this, client.getResourcePackManager(),")
+                s = s.replace("client.options.refreshResourcePacks(manager);", "client.options.addResourcePackProfilesToManager(manager); client.reloadResources();")
+                s = s.replaceAll(/\.setPlaceholder\((.+)\);/, '.setSuggestion($1.getString());')
                 s = s.replace("import net.minecraft.registry.RegistryKeys;\n", "")
                 s = s.replace("import net.minecraft.registry.RegistryKey;", "import net.minecraft.util.registry.RegistryKey;")
                 s = s.replace("import net.minecraft.registry.Registry;", "import net.minecraft.util.registry.Registry;")
                 s = s.replace("import net.minecraft.registry.Registries;", "import net.minecraft.util.registry.Registry;")
                 s = s.replaceAll(/RegistryCompat\.get\(Registries\.ITEM_GROUP, ([^)]+)\)/, 'dev.js.mtrheadlight.platform.CreativeTabs.get($1)')
                 s = s.replace("Registries.", "Registry.")
-                if (f.name == "CreativeTabs.java") {
-                    s = s.replaceAll(/(?s)final ItemGroup group = CreativeTabRegistry\.create\(builder -> \{.*?\}\);\n        tab\.group = group;\n        RegistryCompat\.register\(Registries\.ITEM_GROUP, id, group\);\n        return group;/, "final ItemGroup group = CreativeTabRegistry.create(id, icon);\n        tab.group = group;\n        return group;")
+                s = s.replace("import net.minecraft.network.packet.Packet;", "import net.minecraft.network.Packet;")
+                s = s.replace("import org.joml.Matrix4f;", "import net.minecraft.util.math.Matrix4f;")
+                s = s.replace("import org.joml.Matrix3f;", "import net.minecraft.util.math.Matrix3f;")
+                s = s.replace("import org.joml.Vector4f;", "import net.minecraft.util.math.Vector4f;")
+                s = s.replace("return new Matrix4f(", "return LegacyMath.mat4(")
+                s = s.replace("final Matrix4f rot = new Matrix4f(", "final Matrix4f rot = LegacyMath.mat4(")
+                s = s.replaceAll(/(?s)final Matrix4f local = new Matrix4f\(\)\s*\.translation\((.+?)\)\s*\.mul\(rot\)\s*\.scale\(scale\);/, 'final Matrix4f local = LegacyMath.scale(LegacyMath.mul(LegacyMath.translation($1), rot), scale);')
+                s = s.replace("final Matrix4f finalMatrix = new Matrix4f(matrices.peek().getPositionMatrix()).mul(local);", "final Matrix4f finalMatrix = LegacyMath.mul(new Matrix4f(matrices.peek().getPositionMatrix()), local);")
+                s = s.replace("entry.getPositionMatrix().mul(basis);", "entry.getPositionMatrix().multiply(basis);")
+                s = s.replace("entry.getNormalMatrix().mul(new Matrix3f(basis));", "entry.getNormalMatrix().multiply(new Matrix3f(basis));")
+                s = s.replace("matrix.transform(this.vector);", "this.vector.transform(matrix);")
+                s = s.replace("this.vector.x()", "this.vector.getX()")
+                s = s.replace("this.vector.y()", "this.vector.getY()")
+                s = s.replace("this.vector.z()", "this.vector.getZ()")
+                s = s.replace("TextRenderer.TextLayerType.NORMAL", "false")
+                s = s.replace("RotationAxis", "LegacyRotationAxis")
+                s = s.replace("net.minecraft.util.math.LegacyRotationAxis", "dev.js.mtrheadlight.platform.LegacyRotationAxis")
+                s = s.replace("getHorizontalPlayerFacing()", "getPlayerFacing()")
+                s = s.replace("world.scheduleBlockTick(", "world.createAndScheduleBlockTick(")
+                s = s.replace("getServerWorld()", "getWorld()")
+                s = s.replace("BlockPos.ofFloored(", "new BlockPos(")
+                s = s.replaceAll(/(\w+)\.copyWithCount\(([^)]*)\)/, 'LegacyItems.copyWithCount($1, $2)')
+                s = s.replace("current.isReplaceable()", "current.getMaterial().isReplaceable()")
+                s = s.replace("state.isReplaceable()", "state.getMaterial().isReplaceable()")
+                s = s.replace("world.getBlockState(offsetPos.up(y)).isReplaceable()", "LegacyBlocks.isReplaceable(world.getBlockState(offsetPos.up(y)))")
+                s = s.replace("world.getDamageSources().thrown(", "net.minecraft.entity.damage.DamageSource.thrownProjectile(")
+                s = s.replace("net.minecraft.sound.SoundEvent.of(", "new net.minecraft.sound.SoundEvent(")
+                s = s.replaceAll(/\bSoundEvent\.of\(/, "new SoundEvent(")
+                s = s.replaceAll(/((?:net\.minecraft\.sound\.)?SoundEvents\.[A-Z0-9_]+)\.value\(\)/, '$1')
+                s = s.replace('arch$sendSuccess(() -> ', 'arch$sendSuccess(')
+                if (f.name == "ExitSignBlock.java") {
+                    s = s.replaceAll(/(?ms)\r?\n[ \t]*@Override\r?\n[ \t]*public boolean isTransparent\(final BlockState state, final BlockView world, final BlockPos pos\) \{\r?\n[ \t]*return true;\r?\n[ \t]*\}/, "")
+                }
+                if (f.name == "MosaicScreen.java") {
+                    s = s.replace(".getX()", ".x")
+                    s = s.replace(".getY()", ".y")
+                }
+                if (s.contains("LegacyMath.") && !s.contains("import dev.js.mtrheadlight.platform.LegacyMath;")) {
+                    s = s.replaceFirst(/(?m)^(package [^\n]*;\r?\n)/, '$1\nimport dev.js.mtrheadlight.platform.LegacyMath;\n')
                 }
             }
             if (mcver == "1.18.2") {
+                s = s.replaceAll(/(?<![\w.])(?:net\.minecraft\.text\.)?Text\.translatable\(/, "LegacyText.translatable(")
+                s = s.replaceAll(/(?<![\w.])(?:net\.minecraft\.text\.)?Text\.literal\(/, "LegacyText.literal(")
+                s = s.replaceAll(/(?<![\w.])(?:net\.minecraft\.text\.)?Text\.empty\(\)/, "LegacyText.empty()")
+                s = s.replace("client.getResourceManager().getResource(", "LegacyResources.get(client.getResourceManager(), ")
+                s = s.replace("manager.getResource(", "LegacyResources.get(manager, ")
+                s = s.replace("options.getViewDistance().getValue()", "options.getViewDistance()")
+                s = s.replace("Items.TADPOLE_BUCKET", "Items.COD_BUCKET")
+                s = s.replace("RenderLayer.getEntityTranslucentEmissive(", "RenderLayer.getEntityTranslucent(")
+                s = s.replace("Random.create(), ", "")
                 s = s.replace("(dispatcher, registryAccess) ->", "dispatcher ->")
+                s = s.replace("net.minecraft.util.math.random.Random", "java.util.Random")
+                s = s.replace("Random.create()", "new Random()")
+            }
+            if (mcver in ["1.18.2", "1.19.2"]) {
+                ["LegacyWidgets", "LegacyItems", "LegacyBlocks", "LegacyResources", "LegacyText"].each { helper ->
+                    if (s.contains(helper + ".") && !s.contains("import dev.js.mtrheadlight.platform." + helper + ";") && !s.contains("package dev.js.mtrheadlight.platform;")) {
+                        s = s.replaceFirst(/(?m)^(package [^\n]*;\r?\n)/, '$1\nimport dev.js.mtrheadlight.platform.' + helper + ';\n')
+                    }
+                }
             }
             if (s != o) {
                 f.write(s, "UTF-8")

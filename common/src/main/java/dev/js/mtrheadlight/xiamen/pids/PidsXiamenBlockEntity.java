@@ -96,7 +96,8 @@ public class PidsXiamenBlockEntity extends BlockPIDSBase.BlockEntityBase {
         try {
             this.markDirty2();
             final org.mtr.mapping.holder.World world = this.getWorld2();
-            if (world != null && world.data instanceof net.minecraft.world.World vanilla) {
+            if (world != null && world.data != null) {
+                final net.minecraft.world.World vanilla = world.data;
                 final net.minecraft.block.BlockState state = this.getCachedState2().data;
                 vanilla.updateListeners(this.getPos2().data, state, state, net.minecraft.block.Block.NOTIFY_ALL);
             }
