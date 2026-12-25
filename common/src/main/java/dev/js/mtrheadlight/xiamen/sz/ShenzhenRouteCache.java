@@ -219,7 +219,8 @@ public final class ShenzhenRouteCache {
             } catch (final Throwable t) {
                 LteLog.LOGGER.warn("[lte] sz route cache: could not clear on reload", t);
             }
-            return CompletableFuture.completedFuture(null);
+            final CompletableFuture<Void> prepared = CompletableFuture.completedFuture(null);
+            return synchronizer.whenPrepared(prepared).thenCompose(future -> future);
         }
     }
 

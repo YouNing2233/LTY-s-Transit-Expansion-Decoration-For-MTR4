@@ -1,6 +1,7 @@
 
 package dev.js.mtrheadlight.xiamen.pids;
 
+import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 
@@ -23,6 +24,7 @@ import org.mtr.mapping.holder.Property;
 import org.mtr.mapping.holder.VoxelShape;
 import org.mtr.mapping.holder.WorldAccess;
 import org.mtr.mapping.mapper.BlockEntityExtension;
+import org.mtr.mapping.tool.HolderBase;
 import org.mtr.mod.block.BlockPIDSBase;
 import org.mtr.mod.block.IBlock;
 import org.mtr.mapping.mapper.DirectionHelper;
@@ -70,6 +72,12 @@ public class PidsXiamenBlock extends BlockPIDSBase {
 
     public Kind kind() {
         return this.kind;
+    }
+
+    @Override
+    public void addBlockProperties(final List<HolderBase<?>> properties) {
+        super.addBlockProperties(properties);
+        properties.add(FACING);
     }
 
     @Override

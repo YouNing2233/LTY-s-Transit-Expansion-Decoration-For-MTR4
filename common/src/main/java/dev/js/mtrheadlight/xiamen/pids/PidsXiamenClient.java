@@ -127,7 +127,8 @@ public final class PidsXiamenClient {
             } catch (Throwable t) {
                 LteLog.LOGGER.warn("[lte] ad gif: could not clear the frame cache", t);
             }
-            return CompletableFuture.completedFuture(null);
+            final CompletableFuture<Void> prepared = CompletableFuture.completedFuture(null);
+            return synchronizer.whenPrepared(prepared).thenCompose(future -> future);
         }
     }
 }
