@@ -114,7 +114,7 @@ public final class MosaicScreen extends Screen {
         this.addDrawableChild(this.colorButton);
 
         final int bottomY = gridY + canvas + 8;
-        final int bottomW = (canvas - 3 * 3) / 4;
+        final int bottomW = (canvas - 2 * 3) / 3;
         this.addDrawableChild(ButtonWidget.builder(Text.literal("复制"), b -> {
             final int[] data = new int[GRID * GRID];
             System.arraycopy(this.colors, this.face * GRID * GRID, data, 0, data.length);
@@ -129,10 +129,8 @@ public final class MosaicScreen extends Screen {
                 System.arraycopy(data, 0, this.colors, this.face * GRID * GRID, data.length);
             }
         }).dimensions(gridX + (bottomW + 3), bottomY, bottomW, bottomH).build());
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("确认"), b -> this.confirm())
+        this.addDrawableChild(ButtonWidget.builder(Text.literal("取消"), b -> this.cancelAndClose())
                 .dimensions(gridX + 2 * (bottomW + 3), bottomY, bottomW, bottomH).build());
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("取消"), b -> this.close())
-                .dimensions(gridX + 3 * (bottomW + 3), bottomY, bottomW, bottomH).build());
 
         this.cellButtons.clear();
         for (int row = 0; row < GRID; row++) {
@@ -292,7 +290,16 @@ public final class MosaicScreen extends Screen {
             }
             NetworkManager.sendToServer(MosaicNet.CHANNEL_SAVE, buf);
         }
-        this.close();
+    }
+
+    @Override
+    public void close() {
+        this.confirm();
+        super.close();
+    }
+
+    private void cancelAndClose() {
+        super.close();
     }
 
     @Override

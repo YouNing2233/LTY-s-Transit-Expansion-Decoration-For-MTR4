@@ -27,16 +27,27 @@ public final class PidsXiamenSettings {
 
     private static volatile boolean lineStrip = true;
 
-    private static volatile boolean forceAdSet;
+    private static volatile boolean hideStationSuffix;
 
-    public static boolean forceAdSet() {
+    private static volatile int adOverride = 0;
+
+    public static int adOverride() {
         load();
-        return forceAdSet;
+        return adOverride;
     }
 
-    public static void setForceAdSet(final boolean on) {
-        forceAdSet = on;
+    public static void setAdOverride(final int mode) {
+        adOverride = Math.max(0, Math.min(2, mode));
         save();
+    }
+
+    public static boolean isAdOverridden(final boolean perScreen) {
+        load();
+        final java.util.List<PidsXiamenAds.Ad> set = PidsAdSetCache.activeAds();
+        if (set == null || set.isEmpty()) {
+            return false;
+        }
+        return adOverride == 2 || (adOverride == 1 && !perScreen);
     }
 
     private static volatile boolean loaded;
@@ -88,12 +99,24 @@ public final class PidsXiamenSettings {
         save();
     }
 
+    public static boolean hideStationSuffix() {
+        load();
+        return hideStationSuffix;
+    }
+
+    public static void setHideStationSuffix(final boolean on) {
+        hideStationSuffix = on;
+        save();
+    }
+
     public static java.util.List<PidsXiamenAds.Ad> applyAdOverride(
             final java.util.List<PidsXiamenAds.Ad> own, final boolean perScreen) {
         final java.util.List<PidsXiamenAds.Ad> set = PidsAdSetCache.activeAds();
         final boolean hasSet = set != null && !set.isEmpty();
-
-        if (hasSet && (!perScreen || forceAdSet())) {
+        if (!hasSet) {
+            return own;
+        }
+        if (adOverride == 2 || (adOverride == 1 && !perScreen)) {
             return set;
         }
         return own;
@@ -118,11 +141,16 @@ public final class PidsXiamenSettings {
                 arriving = bool(json, "arriving", arriving);
                 advertisements = bool(json, "advertisements", advertisements);
                 lineStrip = bool(json, "lineStrip", lineStrip);
-                forceAdSet = bool(json, "forceAdSet", forceAdSet);
+                hideStationSuffix = bool(json, "hideStationSuffix", hideStationSuffix);
+                if (json.has("adOverrideMode")) {
+                    adOverride = Math.max(0, Math.min(2, json.get("adOverrideMode").getAsInt()));
+                } else {
+                    adOverride = bool(json, "forceAdSet", false) ? 2 : 0;
+                }
             }
-            LteLog.LOGGER.info("[lte] xiamen pids settings: localTime={} arriving={} ads={} lineStrip={}",
+            LteLog.LOGGER.info("[lte] xiamen pids settings: localTime={} arriving={} ads={} lineStrip={} hideStationSuffix={}",
                     Boolean.valueOf(localTime), Boolean.valueOf(arriving), Boolean.valueOf(advertisements),
-                    Boolean.valueOf(lineStrip));
+                    Boolean.valueOf(lineStrip), Boolean.valueOf(hideStationSuffix));
         } catch (Throwable t) {
 
             LteLog.LOGGER.warn("[lte] xiamen pids settings: could not read {}", FILE_NAME, t);
@@ -162,7 +190,8 @@ public final class PidsXiamenSettings {
             json.addProperty("arriving", arriving);
             json.addProperty("advertisements", advertisements);
             json.addProperty("lineStrip", lineStrip);
-            json.addProperty("forceAdSet", forceAdSet);
+            json.addProperty("hideStationSuffix", hideStationSuffix);
+            json.addProperty("adOverrideMode", adOverride);
             try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
                 GSON.toJson(json, writer);
             }

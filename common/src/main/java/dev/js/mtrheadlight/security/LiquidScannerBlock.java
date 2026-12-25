@@ -240,6 +240,18 @@ public final class LiquidScannerBlock extends HorizontalFacingBlock implements B
                 .anyMatch(effect -> effect.getCategory() == StatusEffectCategory.HARMFUL);
     }
 
+    private static java.util.Set<String> globalLiquids(final World world) {
+        try {
+            final net.minecraft.server.MinecraftServer server = world.getServer();
+            if (server != null) {
+                return dev.js.mtrheadlight.dashboard.DashboardState.get(server).get().liquidConfiscate();
+            }
+        } catch (final Throwable ignored) {
+
+        }
+        return java.util.Collections.emptySet();
+    }
+
     private void showLamp(final World world, final BlockPos pos, final BlockState state,
                           final Result result) {
         if (!(world instanceof ServerWorld)) {
@@ -282,9 +294,16 @@ public final class LiquidScannerBlock extends HorizontalFacingBlock implements B
 
         final LiquidScannerBlockEntity entity =
                 world.getBlockEntity(pos) instanceof LiquidScannerBlockEntity be ? be : null;
-        final boolean confiscate = entity == null
-                ? isHarmful(held) || isConfiscatedByDefault(held)
-                : entity.shouldConfiscate(held);
+        boolean confiscate;
+        final java.util.Set<String> globalLiquids = globalLiquids(world);
+        if (!globalLiquids.isEmpty()) {
+            final Identifier liquid = liquidId(held);
+            confiscate = liquid != null && globalLiquids.contains(liquid.toString());
+        } else {
+            confiscate = entity == null
+                    ? isHarmful(held) || isConfiscatedByDefault(held)
+                    : entity.shouldConfiscate(held);
+        }
 
         if (confiscate) {
 

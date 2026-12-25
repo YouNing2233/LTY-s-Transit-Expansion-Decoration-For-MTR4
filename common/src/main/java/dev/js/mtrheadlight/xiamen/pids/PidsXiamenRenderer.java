@@ -387,8 +387,10 @@ public class PidsXiamenRenderer implements BlockEntityRenderer<PidsXiamenBlockEn
             final Countdown countdown = countdown(entry);
 
             drawFlow(matrices, textRenderer, immediate, card, row.padRatio(), row.gapRatio(),
-                    fittedLine(row.dest(), card, Text.translatable(
-                            "gui.mtrlte.pids.bound_for_station", destination).getString(), textRenderer),
+                    fittedLine(row.dest(), card, Text.translatable(PidsXiamenSettings.hideStationSuffix()
+                                    ? "gui.mtrlte.pids.bound_for_station_plain"
+                                    : "gui.mtrlte.pids.bound_for_station",
+                            destination).getString(), textRenderer),
                     routeLine(row, card, route, routeName, countdown));
         }
     }

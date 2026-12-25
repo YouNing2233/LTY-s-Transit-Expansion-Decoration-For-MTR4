@@ -134,7 +134,7 @@ public final class PidsXiamenAdsScreen extends Screen {
                         b -> openPackScreen())
                 .dimensions(this.width / 2 - BUTTON_W / 2, importY, BUTTON_W, ROW_H).build());
 
-        this.addDrawableChild(ButtonWidget.builder(tr("gui.done"), b -> saveAndClose())
+        this.addDrawableChild(ButtonWidget.builder(tr("btn.cancel"), b -> cancelAndClose())
                 .dimensions(this.width / 2 - BUTTON_W / 2, doneY, BUTTON_W, ROW_H).build());
 
         if (pages > 1) {
@@ -211,8 +211,7 @@ public final class PidsXiamenAdsScreen extends Screen {
 
     @Override
     public void render(final DrawContext context, final int mouseX, final int mouseY, final float delta) {
-        context.drawTexture(OPTIONS_BACKGROUND, 0, 0, 0, 0, this.width, this.height, 32, 32);
-        context.fillGradient(0, 0, this.width, this.height, 0xC0101010, 0xD0101010);
+        context.fillGradient(0, 0, this.width, this.height, 0xC0101010, 0xC0101010);
 
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 10, 0xFFFFFF);
 
@@ -222,29 +221,23 @@ public final class PidsXiamenAdsScreen extends Screen {
                     this.width / 2, this.height / 2 - 20, 0xFF9D9D);
             context.drawCenteredTextWithShadow(this.textRenderer,
                     tr("gui.mtrlte.pids_xiamen.no_ad_categories_hint"),
-                    this.width / 2, this.height / 2 - 6, 0x909090);
+                    this.width / 2, this.height / 2 - 6, 0xFFAAAAAA);
         }
 
         super.render(context, mouseX, mouseY, delta);
 
-        final int adCount = countAds();
-        context.drawCenteredTextWithShadow(this.textRenderer,
-                tr("gui.mtrlte.pids_xiamen.ad_selected", this.selected.size(), adCount),
-                this.width / 2, this.height - 80, this.selected.isEmpty() ? 0x909090 : 0xB0B0B0);
         context.drawCenteredTextWithShadow(this.textRenderer, tr("gui.mtrlte.pids_xiamen.ads_source"),
                 this.width / 2, this.height - 14, 0x707070);
     }
 
-    private int countAds() {
-        try {
-            return PidsXiamenAds.adsFor(selectedIds()).size();
-        } catch (Throwable t) {
-            return 0;
+    private void saveAndClose() {
+        apply();
+        if (this.client != null) {
+            this.client.setScreen(this.parent);
         }
     }
 
-    private void saveAndClose() {
-        apply();
+    private void cancelAndClose() {
         if (this.client != null) {
             this.client.setScreen(this.parent);
         }
@@ -257,8 +250,6 @@ public final class PidsXiamenAdsScreen extends Screen {
 
     @Override
     public void close() {
-        if (this.client != null) {
-            this.client.setScreen(this.parent);
-        }
+        saveAndClose();
     }
 }

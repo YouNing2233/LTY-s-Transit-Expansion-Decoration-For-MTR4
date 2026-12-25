@@ -4,7 +4,10 @@ package dev.js.mtrheadlight.xiamen.machine;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockEntityProvider;
+import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -19,7 +22,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
-public class XiamenTicketMachineBlock extends XiamenMachineBlock {
+public class XiamenTicketMachineBlock extends XiamenMachineBlock implements BlockEntityProvider {
 
     @Override
     protected MapCodec<? extends XiamenTicketMachineBlock> getCodec() {
@@ -29,7 +32,7 @@ public class XiamenTicketMachineBlock extends XiamenMachineBlock {
     public static final EnumProperty<TicketUi> UI = EnumProperty.of("ui", TicketUi.class);
 
     private static final double[] LOWER_BOX = {0.0D, 16.0D, 0.0D, 16.0D};
-    private static final double[] UPPER_BOX = {0.0D, 16.0D, 0.0D, 14.31D};
+    private static final double[] UPPER_BOX = {0.0D, 16.0D, 0.0D, 16.0D};
 
     public enum TicketUi implements StringIdentifiable {
 
@@ -83,6 +86,32 @@ public class XiamenTicketMachineBlock extends XiamenMachineBlock {
         return "screen.mtrlte.ticket_machine";
     }
 
+    public boolean hasLedScreen() {
+        return true;
+    }
+
+    public String defaultScreenText() {
+        return dev.js.mtrheadlight.machine.MachineConfig.DEFAULT_SIGN;
+    }
+
+    public int defaultTextColor() {
+        return dev.js.mtrheadlight.machine.MachineConfig.DEFAULT_TEXT_COLOR;
+    }
+
+    public int defaultDisplayMode() {
+        return dev.js.mtrheadlight.machine.MachineConfig.DISPLAY_FIXED;
+    }
+
+    @Override
+    public BlockRenderType getRenderType(final BlockState state) {
+        return this.hasLedScreen() ? BlockRenderType.INVISIBLE : super.getRenderType(state);
+    }
+
+    @Override
+    public BlockEntity createBlockEntity(final BlockPos pos, final BlockState state) {
+        return new XiamenTicketMachineBlockEntity(pos, state);
+    }
+
     @Override
     protected void appendProperties(final StateManager.Builder<Block, BlockState> builder) {
         super.appendProperties(builder);
@@ -96,7 +125,12 @@ public class XiamenTicketMachineBlock extends XiamenMachineBlock {
     }
 
     public TicketUi uiOf(final BlockState state) {
-        return state.contains(UI) ? state.get(UI) : TicketUi.VANILLA;
+        final TicketUi ui = state.contains(UI) ? state.get(UI) : TicketUi.VANILLA;
+
+        if (ui == TicketUi.FANGSU && !FangsuTicketUi.loaded()) {
+            return TicketUi.VANILLA;
+        }
+        return ui;
     }
 
     @Override
@@ -112,6 +146,8 @@ public class XiamenTicketMachineBlock extends XiamenMachineBlock {
                 return ActionResult.SUCCESS;
             }
             if (player instanceof final net.minecraft.server.network.ServerPlayerEntity serverPlayer) {
+
+                ensureTicketEntities(world, base);
                 dev.js.mtrheadlight.machine.MachineConfigNet.open(serverPlayer, pos);
             }
             return ActionResult.SUCCESS;
@@ -124,7 +160,7 @@ public class XiamenTicketMachineBlock extends XiamenMachineBlock {
             return ActionResult.SUCCESS;
         }
 
-        if (state.get(UI) == TicketUi.FANGSU) {
+        if (state.get(UI) == TicketUi.FANGSU && FangsuTicketUi.loaded()) {
             if (world.isClient) {
                 if (FangsuTicketUi.open(Text.translatable(screenTitleKey()), base)) {
                     return ActionResult.SUCCESS;
@@ -163,6 +199,24 @@ public class XiamenTicketMachineBlock extends XiamenMachineBlock {
             final BlockState s = world.getBlockState(p);
             if (s.getBlock() instanceof XiamenTicketMachineBlock) {
                 world.setBlockState(p, s.with(UI, ui), Block.NOTIFY_ALL);
+            }
+        }
+    }
+
+    private static void ensureTicketEntities(final World world, final BlockPos lower) {
+        if (world == null || world.isClient) {
+            return;
+        }
+        for (final BlockPos p : new BlockPos[]{lower, lower.up()}) {
+            final BlockState s = world.getBlockState(p);
+            if (!(s.getBlock() instanceof final XiamenTicketMachineBlock block)
+                    || world.getChunk(p).getBlockEntity(p) != null) {
+                continue;
+            }
+            final BlockEntity be = block.createBlockEntity(p, s);
+            if (be != null) {
+                world.addBlockEntity(be);
+                world.updateListeners(p, s, s, 3);
             }
         }
     }

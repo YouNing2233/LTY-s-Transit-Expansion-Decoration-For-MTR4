@@ -38,6 +38,8 @@ public final class ShenzhenRouteCache {
 
     private static final char KIND_DIRECTION = 'd';
 
+    private static final char KIND_NAME = 'n';
+
     private static final Map<String, Entry> ENTRIES = new ConcurrentHashMap<>();
 
     private static volatile boolean warned;
@@ -96,9 +98,41 @@ public final class ShenzhenRouteCache {
                         data.lineRgb, dir, aspect, clear));
     }
 
+    public static Identifier xiamenStationPanel(final long platformId, final int direction,
+                                                final float aspectRatio, final boolean transparent) {
+        return get(BRAND_XIAMEN, KIND_TOP, platformId, direction, aspectRatio, transparent,
+                (data, dir, aspect, clear) -> dev.js.mtrheadlight.xiamen.XiamenDirectionPanel.paint(
+                        data.currentCjk, data.currentEn, aspect));
+    }
+
+    public static Identifier xiamenStationName(final long platformId, final float aspectRatio,
+                                               final boolean transparent) {
+        return get(BRAND_XIAMEN, KIND_NAME, platformId, 0, aspectRatio, transparent, false,
+                (data, dir, aspect, clear) -> {
+                    final org.mtr.core.data.Station station =
+                            dev.js.mtrheadlight.bind.Mtr4Client.stationOfPlatform(platformId);
+                    if (station == null) {
+                        return null;
+                    }
+                    final String name = station.getName();
+                    if (name == null || name.isEmpty()) {
+                        return null;
+                    }
+                    return dev.js.mtrheadlight.xiamen.XiamenDirectionPanel.paint(
+                            dev.js.mtrheadlight.xiamen.XiamenStripPainter.cjkPart(name),
+                            dev.js.mtrheadlight.xiamen.XiamenStripPainter.enPart(name), aspect);
+                });
+    }
+
     private static Identifier get(final String brand, final char kind, final long platformId,
                                   final int direction, final float aspectRatio, final boolean transparent,
                                   final Painter painter) {
+        return get(brand, kind, platformId, direction, aspectRatio, transparent, true, painter);
+    }
+
+    private static Identifier get(final String brand, final char kind, final long platformId,
+                                  final int direction, final float aspectRatio, final boolean transparent,
+                                  final boolean needsRouteData, final Painter painter) {
         if (platformId == 0L || !(aspectRatio > 0.05f)) {
             return null;
         }
@@ -123,11 +157,11 @@ public final class ShenzhenRouteCache {
         }
 
         try {
-            final ShenzhenRouteData data = ShenzhenRouteData.load(platformId);
-            if (data == null) {
+            final ShenzhenRouteData data = needsRouteData ? ShenzhenRouteData.load(platformId) : null;
+            if (needsRouteData && data == null) {
                 return null;
             }
-            if (kind != KIND_TOP && !data.hasRoute()) {
+            if (needsRouteData && kind != KIND_TOP && !data.hasRoute()) {
                 return null;
             }
             final BufferedImage image = painter.paint(data, dir, aspectRatio, transparent);

@@ -63,10 +63,10 @@ public final class PidsXiamenAdSetScreen extends Screen {
                 .dimensions(SIDE, 58, this.listW, ROW_H).build());
 
         this.addDrawableChild(ButtonWidget.builder(
-                PidsXiamenSettings.forceAdSet() ? tr("opt.pids_ad_set.force_on")
+                (PidsXiamenSettings.adOverride() == 2) ? tr("opt.pids_ad_set.force_on")
                         : tr("opt.pids_ad_set.force_off"),
                 b -> {
-                    PidsXiamenSettings.setForceAdSet(!PidsXiamenSettings.forceAdSet());
+                    PidsXiamenSettings.setAdOverride(PidsXiamenSettings.adOverride() == 2 ? 0 : 2);
                     reinit();
                 }).dimensions(SIDE, 82, this.listW, ROW_H).build());
 

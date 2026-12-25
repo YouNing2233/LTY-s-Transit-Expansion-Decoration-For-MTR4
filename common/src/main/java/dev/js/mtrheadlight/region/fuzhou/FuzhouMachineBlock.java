@@ -116,17 +116,24 @@ public final class FuzhouMachineBlock extends BlockWithEntity {
         final net.minecraft.nbt.NbtCompound nbt = itemStack.getNbt();
         if (nbt != null && nbt.contains(FuzhouMachineCopy.TAG_CONFIG)) {
             final net.minecraft.nbt.NbtCompound config = nbt.getCompound(FuzhouMachineCopy.TAG_CONFIG);
+            final int displayMode = config.contains("DisplayMode") ? config.getInt("DisplayMode")
+                    : (config.getBoolean("Scroll")
+                            ? dev.js.mtrheadlight.machine.MachineConfig.DISPLAY_SCROLL
+                            : dev.js.mtrheadlight.machine.MachineConfig.DISPLAY_FIXED);
             machine.applyConfig(config.getInt("Mode"), config.getInt("Source"),
                     config.getInt("Custom"), config.getInt("Line"),
-                    config.getString("Text"), config.getBoolean("Scroll"));
+                    config.contains("TextColor") ? config.getInt("TextColor") : machine.ledTextColor(),
+                    config.getString("Text"), displayMode,
+                    config.contains("Align") ? config.getInt("Align") : 1,
+                    config.contains("Fit") ? config.getInt("Fit") : 0);
             return;
         }
 
         machine.applyConfig(dev.js.mtrheadlight.xiamen.machine.FangsuTicketUi.loaded()
                         ? FuzhouMachineBlockEntity.MODE_FANGSU
                         : FuzhouMachineBlockEntity.MODE_VANILLA,
-                machine.colorSource(), machine.customColor(), machine.lineColor(),
-                machine.ledText(), machine.ledScroll());
+                machine.colorSource(), machine.customColor(), machine.lineColor(), machine.ledTextColor(),
+                machine.ledText(), machine.ledDisplayMode(), machine.ledAlign(), machine.ledFitMode());
     }
 
     @Override
@@ -175,8 +182,12 @@ public final class FuzhouMachineBlock extends BlockWithEntity {
             return ActionResult.SUCCESS;
         }
 
-        final int mode = world.getBlockEntity(machinePos) instanceof final FuzhouMachineBlockEntity machine
+        final int rawMode = world.getBlockEntity(machinePos) instanceof final FuzhouMachineBlockEntity machine
                 ? machine.mode() : FuzhouMachineBlockEntity.MODE_FANGSU;
+
+        final int mode = rawMode == FuzhouMachineBlockEntity.MODE_FANGSU
+                && !dev.js.mtrheadlight.xiamen.machine.FangsuTicketUi.loaded()
+                ? FuzhouMachineBlockEntity.MODE_VANILLA : rawMode;
 
         if (mode == FuzhouMachineBlockEntity.MODE_OFF) {
             if (!world.isClient) {

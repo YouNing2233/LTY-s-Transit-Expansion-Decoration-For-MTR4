@@ -37,6 +37,8 @@ public final class LteServerDecor {
 
         blockModule("railing glass", dev.js.mtrheadlight.railing.RailingGlassBlocks::register);
 
+        blockModule("rope fence", dev.js.mtrheadlight.railing.RopeFenceBlocks::register);
+
         blockModule("decor blocks", dev.js.mtrheadlight.decor.DecorBlocks::register);
 
         blockModule("amtr pole blocks", dev.js.mtrheadlight.pole.PoleBlocks::register);
@@ -52,6 +54,8 @@ public final class LteServerDecor {
         module("xiamen pids channel", dev.js.mtrheadlight.xiamen.pids.PidsXiamenNet::registerServer);
 
         module("xiamen pids ad set channel", dev.js.mtrheadlight.xiamen.pids.PidsAdSetNet::register);
+
+        module("lted dashboard channel", dev.js.mtrheadlight.dashboard.DashboardNet::register);
 
         blockModule("dep on wall block", dev.js.mtrheadlight.xiamen.dep.DepOnWallObjects::register);
 

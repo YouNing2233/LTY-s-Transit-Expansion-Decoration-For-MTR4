@@ -25,8 +25,13 @@ public final class MtrMixinPlugin implements IMixinConfigPlugin {
                 || mixinClassName.endsWith(".PsdDoorOverrideMixin")) {
             return true;
         }
+        if (mixinClassName.endsWith(".RenderPsdDoorTextureMixin")) {
+            return HostProbe.mtrPsdDoorRenderer();
+        }
         if (mixinClassName.endsWith(".RouteMapArtMixin")
-                || mixinClassName.endsWith(".StationNameEntranceLogoMixin")) {
+                || mixinClassName.endsWith(".StationNameEntranceLogoMixin")
+                || mixinClassName.endsWith(".RouteAsyncScopeMixin")
+                || mixinClassName.endsWith(".RouteMapCacheKeyMixin")) {
             return HostProbe.mtrRouteMap();
         }
         return false;

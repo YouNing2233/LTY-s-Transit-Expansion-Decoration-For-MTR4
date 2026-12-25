@@ -11,7 +11,10 @@
   ],
   "client": [
     "MinecraftClientPickMixin",
+    "RenderPsdDoorTextureMixin",
+    "RouteAsyncScopeMixin",
     "RouteMapArtMixin",
+    "RouteMapCacheKeyMixin",
     "StationNameEntranceLogoMixin"
   ],
   "injectors": {

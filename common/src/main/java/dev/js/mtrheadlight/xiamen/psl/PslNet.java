@@ -120,6 +120,12 @@ public final class PslNet {
     }
 
     private static void apply(final ServerPlayerEntity player, final BlockPos pos, final int action) {
+
+        final net.minecraft.server.MinecraftServer server = player.getServer();
+        if (server != null && !dev.js.mtrheadlight.dashboard.DashboardRules.canPsl(server, player)) {
+            player.sendMessage(Text.translatable("message.mtrlte.psl.denied"), false);
+            return;
+        }
         final BlockEntity entity = player.getWorld().getBlockEntity(pos);
         if (!(entity instanceof final PslBlockEntity psl)) {
             return;

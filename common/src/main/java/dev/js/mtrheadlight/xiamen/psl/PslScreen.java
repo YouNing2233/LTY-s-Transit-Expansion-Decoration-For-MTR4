@@ -2,6 +2,7 @@
 package dev.js.mtrheadlight.xiamen.psl;
 
 import dev.architectury.networking.NetworkManager;
+import dev.js.mtrheadlight.ui.LtedUi;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -32,8 +33,36 @@ public final class PslScreen extends Screen {
         this.isolated = isolated;
         this.platformId = platformId;
         this.openState = desiredOpen ? Boolean.TRUE : Boolean.FALSE;
-        this.platformIds = platformIds;
-        this.platformNames = platformNames;
+        if (platformIds == null || platformIds.length == 0) {
+            final org.mtr.core.data.Platform[] nearby = nearbyPlatforms(pos);
+            final long[] ids = new long[nearby.length];
+            final String[] names = new String[nearby.length];
+            for (int i = 0; i < nearby.length; i++) {
+                ids[i] = nearby[i].getId();
+                names[i] = nearby[i].getStationName();
+            }
+            this.platformIds = ids;
+            this.platformNames = names;
+        } else {
+            this.platformIds = platformIds;
+            this.platformNames = platformNames == null ? new String[platformIds.length] : platformNames;
+        }
+    }
+
+    private static org.mtr.core.data.Platform[] nearbyPlatforms(final BlockPos pos) {
+        final org.mtr.mod.client.MinecraftClientData data = dev.js.mtrheadlight.bind.Mtr4Client.data();
+        if (data == null) {
+            return new org.mtr.core.data.Platform[0];
+        }
+        final org.mtr.core.data.Position here = dev.js.mtrheadlight.bind.Mtr4Client.positionOf(pos);
+        final java.util.List<org.mtr.core.data.Platform> list = new java.util.ArrayList<>();
+        for (final org.mtr.core.data.Platform platform : data.platforms) {
+            if (platform != null && platform.closeTo(here, 64.0D)) {
+                list.add(platform);
+            }
+        }
+        list.sort(java.util.Comparator.comparing(p -> p.getStationName() == null ? "" : p.getStationName()));
+        return list.toArray(new org.mtr.core.data.Platform[0]);
     }
 
     @Override
@@ -94,7 +123,7 @@ public final class PslScreen extends Screen {
     }
 
     private Text isolateLabel() {
-        return Text.literal("总开关：" + (this.isolated ? "隔离（门跟面板按钮走）" : "复位（门跟列车走）"));
+        return Text.literal("总开关：" + (this.isolated ? "隔离" : "复位"));
     }
 
     private void refresh() {
@@ -130,14 +159,10 @@ public final class PslScreen extends Screen {
 
     @Override
     public void render(final DrawContext context, final int mouseX, final int mouseY, final float delta) {
-        this.renderBackground(context, mouseX, mouseY, delta);
+        LtedUi.overlay(context, this.width, this.height);
+        LtedUi.panel(context, this.width / 2 - 160, this.height / 2 - 100, 320, 200);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2,
                 this.height / 2 - 84, 0xFFFFFF);
-        if (this.platformId == 0L) {
-            context.drawCenteredTextWithShadow(this.textRenderer,
-                    Text.literal("这块 PSL 没绑定站台：点上面那行选一个"),
-                    this.width / 2, this.height / 2 - 72, 0xFF8888);
-        }
         super.render(context, mouseX, mouseY, delta);
     }
 

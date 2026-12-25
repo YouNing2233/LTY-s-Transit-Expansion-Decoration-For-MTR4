@@ -24,13 +24,6 @@ public final class DrinksMachinePotions {
                 Potions.LONG_WATER_BREATHING,
                 Potions.HEALING),
 
-        VITALITY("vitality", "message.mtrlte.drinks_machine.preset.vitality",
-                Potions.STRONG_HEALING,
-                Potions.LONG_REGENERATION,
-                Potions.LONG_FIRE_RESISTANCE,
-                Potions.LONG_LEAPING,
-                Potions.HEALING),
-
         NIGHTLY("nightly", "message.mtrlte.drinks_machine.preset.nightly",
                 Potions.LONG_NIGHT_VISION,
                 Potions.LONG_WATER_BREATHING,
@@ -43,6 +36,13 @@ public final class DrinksMachinePotions {
                 Potions.LONG_SWIFTNESS,
                 Potions.LONG_FIRE_RESISTANCE,
                 Potions.LONG_REGENERATION,
+                Potions.HEALING),
+
+        VITALITY("vitality", "message.mtrlte.drinks_machine.preset.vitality",
+                Potions.STRONG_HEALING,
+                Potions.LONG_REGENERATION,
+                Potions.LONG_FIRE_RESISTANCE,
+                Potions.LONG_LEAPING,
                 Potions.HEALING);
 
         private final String id;

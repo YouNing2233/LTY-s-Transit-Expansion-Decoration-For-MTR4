@@ -295,6 +295,34 @@ public class DrinksMachineBlock extends HorizontalFacingBlock implements BlockEn
         return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
     }
 
+    private static Potion pickGlobalPotion(final World world, final Random random) {
+        try {
+            final net.minecraft.server.MinecraftServer server = world.getServer();
+            if (server == null) {
+                return null;
+            }
+            final java.util.Set<String> ids = dev.js.mtrheadlight.dashboard.DashboardState.get(server)
+                    .get().drinkPresets();
+            if (ids.isEmpty()) {
+                return null;
+            }
+            final java.util.List<DrinksMachinePotions.Preset> pool = new java.util.ArrayList<>();
+            for (final String id : ids) {
+                for (final DrinksMachinePotions.Preset preset : DrinksMachinePotions.Preset.values()) {
+                    if (preset.id().equals(id)) {
+                        pool.add(preset);
+                    }
+                }
+            }
+            if (pool.isEmpty()) {
+                return null;
+            }
+            return pool.get(random.nextInt(pool.size())).pick(random);
+        } catch (final Throwable ignored) {
+            return null;
+        }
+    }
+
     @Override
     public ActionResult onUse(final BlockState state, final World world, final BlockPos pos,
                               final PlayerEntity player, final Hand hand, final BlockHitResult hit) {
@@ -348,7 +376,9 @@ public class DrinksMachineBlock extends HorizontalFacingBlock implements BlockEn
         final DrinksMachinePotions.Preset preset = entity == null
                 ? DrinksMachinePotions.Preset.MIXED : entity.getPreset();
         final Random random = world.getRandom();
-        final Potion potion = preset.pick(random);
+
+        Potion globalPick = pickGlobalPotion(world, random);
+        final Potion potion = globalPick != null ? globalPick : preset.pick(random);
         final ItemStack bottle = new ItemStack(Items.POTION);
         PotionUtil.setPotion(bottle, potion);
 

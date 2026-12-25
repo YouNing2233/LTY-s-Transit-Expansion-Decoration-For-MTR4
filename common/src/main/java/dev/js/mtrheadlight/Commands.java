@@ -75,7 +75,17 @@ public final class Commands {
     }
 
     private static int openDashboard(final ClientCommandRegistrationEvent.ClientCommandSourceStack source) {
+        try {
+            final net.minecraft.client.network.ClientPlayerEntity player = source.arch$getPlayer();
+            final net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
+            if (player != null && client != null
+                    && !dev.js.mtrheadlight.dashboard.DashboardRules.canOpenClient(player, client.isInSingleplayer())) {
+                source.arch$sendSuccess(() -> Text.literal("§c您没有权限打开 LTED 仪表板"), false);
+                return 0;
+            }
+        } catch (final Throwable ignored) {
 
+        }
         LtedDashboardScreen.openAsync(failure -> {
             if (failure == null) {
                 source.arch$sendSuccess(() -> Text.literal("LTED：已打开仪表板"), false);

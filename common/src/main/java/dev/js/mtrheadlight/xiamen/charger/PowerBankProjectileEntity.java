@@ -95,6 +95,11 @@ public class PowerBankProjectileEntity extends ThrownEntity implements FlyingIte
                     SoundCategory.PLAYERS, 0.7F, 1.5F);
 
             igniteLandingTile(server, BlockPos.ofFloored(at.x, at.y, at.z));
+
+            if (dev.js.mtrheadlight.dashboard.DashboardCache.live().powerBankExplode()) {
+                server.createExplosion(this, at.x, at.y, at.z, 2.0F, false,
+                        World.ExplosionSourceType.TNT);
+            }
         }
 
         final Box box = this.getBoundingBox().expand(BLAST_RADIUS);
@@ -130,7 +135,7 @@ public class PowerBankProjectileEntity extends ThrownEntity implements FlyingIte
         if (!(owner instanceof ServerPlayerEntity player)) {
             return;
         }
-        final int fee = PowerBankItem.OVERDUE_FEE;
+        final int fee = PowerBankItem.buyoutFee();
         final int before = MtrBalance.get(server, player);
         if (before < fee) {
             player.sendMessage(Text.translatable("message.mtrlte.charger.thrown_no_money", fee, before)

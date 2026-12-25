@@ -11,7 +11,8 @@ import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.registry.Registries;
-import net.minecraft.sound.SoundCategory;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.DirectionProperty;
@@ -84,10 +85,21 @@ public class XiamenEmergencyButton extends HorizontalFacingBlock {
             return ActionResult.PASS;
         }
         if (world.isClient) {
-
-            world.playSound(player, pos, bell(), SoundCategory.BLOCKS, 1.4F, 1.0F);
+            if (player instanceof net.minecraft.client.network.ClientPlayerEntity) {
+                XiamenEsbClient.requestTrigger(pos);
+            }
+            return ActionResult.SUCCESS;
         }
         return ActionResult.SUCCESS;
+    }
+
+    @Override
+    public BlockState onBreak(final World world, final BlockPos pos, final BlockState state, final PlayerEntity player) {
+        if (!world.isClient && world instanceof ServerWorld serverWorld) {
+            XiamenEsbDispatch.onBlockRemoved(serverWorld, pos,
+                    player instanceof ServerPlayerEntity serverPlayer ? serverPlayer : null);
+        }
+        return super.onBreak(world, pos, state, player);
     }
 
     public static SoundEvent bell() {

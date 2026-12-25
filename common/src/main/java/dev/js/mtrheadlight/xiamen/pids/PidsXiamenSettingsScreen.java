@@ -18,7 +18,7 @@ public final class PidsXiamenSettingsScreen extends Screen {
     private static final int GAP = 8;
     private static final int MAX_COLUMN = 320;
 
-    private static final int ROWS = 4;
+    private static final int ROWS = 5;
 
     private final Screen parent;
 
@@ -62,6 +62,14 @@ public final class PidsXiamenSettingsScreen extends Screen {
                         ? "opt.xpids.ads.on" : "opt.xpids.ads.off"),
                 b -> {
                     PidsXiamenSettings.setAdvertisements(!PidsXiamenSettings.advertisements());
+                    reinit();
+                });
+
+        y += PITCH;
+        addButton(y, () -> tr(PidsXiamenSettings.hideStationSuffix()
+                        ? "opt.xpids.stationSuffix.off" : "opt.xpids.stationSuffix.on"),
+                b -> {
+                    PidsXiamenSettings.setHideStationSuffix(!PidsXiamenSettings.hideStationSuffix());
                     reinit();
                 });
 

@@ -88,7 +88,7 @@ public class DepOnWallRenderer implements BlockEntityRenderer<DepOnWallBlockEnti
                 matrices.push();
                 try {
                     matrices.translate(0.0F, 0.0F, DepOnWallLayout.TEXT_LAYER_Z);
-                    DepOnWallOrient.mode().apply(matrices);
+                    DepOnWallRenderer.applyOrient(matrices);
                     drawDigits(matrices, vertexConsumers, display);
                 } finally {
                     matrices.pop();
@@ -97,6 +97,10 @@ public class DepOnWallRenderer implements BlockEntityRenderer<DepOnWallBlockEnti
         } finally {
             matrices.pop();
         }
+    }
+
+    static void applyOrient(final MatrixStack matrices) {
+        matrices.scale(-1.0F, 1.0F, 1.0F);
     }
 
     private static void drawModel(final MatrixStack matrices, final VertexConsumerProvider vertexConsumers,

@@ -22,8 +22,11 @@ public final class RegionalMachines {
 
     public static final Identifier MTR_TICKET_ID = new Identifier(NAMESPACE, "ticket_machine_mtr");
 
+    public static final Identifier MTR_TICKET_ENTITY_ID = new Identifier(NAMESPACE, "ticket_machine_mtr");
+
     private static MtrTicketMachineBlock ticket;
     private static Item ticketItem;
+    private static net.minecraft.block.entity.BlockEntityType<MtrTicketMachineBlockEntity> ticketEntityType;
     private static boolean registered;
 
     private RegionalMachines() {
@@ -31,6 +34,10 @@ public final class RegionalMachines {
 
     public static MtrTicketMachineBlock ticket() {
         return ticket;
+    }
+
+    public static net.minecraft.block.entity.BlockEntityType<MtrTicketMachineBlockEntity> ticketEntityType() {
+        return ticketEntityType;
     }
 
     public static void register() {
@@ -43,6 +50,10 @@ public final class RegionalMachines {
                 new MtrTicketMachineBlock(settings()));
         ticketItem = RegistryCompat.register(Registries.ITEM, MTR_TICKET_ID,
                 new BlockItem(ticket, new Item.Settings()));
+
+        ticketEntityType = RegistryCompat.register(Registries.BLOCK_ENTITY_TYPE, MTR_TICKET_ENTITY_ID,
+                net.minecraft.block.entity.BlockEntityType.Builder
+                        .create(MtrTicketMachineBlockEntity::new, ticket).build(null));
 
         try {
             CreativeTabs.modify(RegionalTabs.MTR_HK_TAB_ID, entries -> entries.add(ticketItem));

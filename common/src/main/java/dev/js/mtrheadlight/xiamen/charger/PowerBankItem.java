@@ -91,8 +91,20 @@ public class PowerBankItem extends Item {
         return Math.min(periods, MAX_PERIODS);
     }
 
+    public static int feePerPeriod() {
+        return dev.js.mtrheadlight.dashboard.DashboardCache.live().feePerPeriod();
+    }
+
+    public static int buyoutFee() {
+        return dev.js.mtrheadlight.dashboard.DashboardCache.live().buyoutFee();
+    }
+
+    public static int maxFee() {
+        return MAX_PERIODS * feePerPeriod();
+    }
+
     public static int fee(final ItemStack stack, final long nowMillis) {
-        return (int) Math.min(Integer.MAX_VALUE, billedPeriods(stack, nowMillis) * FEE_PER_PERIOD);
+        return (int) Math.min(Integer.MAX_VALUE, billedPeriods(stack, nowMillis) * (long) feePerPeriod());
     }
 
     public static boolean isOverdue(final ItemStack stack, final long nowMillis) {
@@ -120,6 +132,10 @@ public class PowerBankItem extends Item {
     @Override
     public TypedActionResult<ItemStack> use(final World world, final PlayerEntity user, final Hand hand) {
         final ItemStack stack = user.getStackInHand(hand);
+
+        if (!dev.js.mtrheadlight.dashboard.DashboardCache.live().powerBankThrow()) {
+            return TypedActionResult.pass(stack);
+        }
         world.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.ENTITY_SNOWBALL_THROW,
                 SoundCategory.NEUTRAL, 0.5F, 0.4F / (world.getRandom().nextFloat() * 0.4F + 0.8F));
         if (!world.isClient) {
@@ -144,9 +160,6 @@ public class PowerBankItem extends Item {
     @Override
     public void appendTooltip(final ItemStack stack, @Nullable final World world,
                               final List<Text> tooltip, final TooltipContext context) {
-        tooltip.add(Text.translatable("tooltip.mtrlte.power_bank.rent").formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("tooltip.mtrlte.power_bank.buyout").formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("tooltip.mtrlte.power_bank.throw").formatted(Formatting.GRAY));
         if (isRented(stack)) {
 
             tooltip.add(Text.translatable("tooltip.mtrlte.power_bank.held",

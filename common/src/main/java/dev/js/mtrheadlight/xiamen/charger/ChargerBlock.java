@@ -173,7 +173,7 @@ public class ChargerBlock extends HorizontalFacingBlock implements BlockEntityPr
                                     final ItemStack held) {
         if (PowerBankItem.isDamaged(held)) {
             player.sendMessage(Text.translatable("message.mtrlte.charger.damaged_not_returnable")
-                    .formatted(Formatting.RED), true);
+                    .formatted(Formatting.RED), false);
             return;
         }
         if (!PowerBankItem.isRented(held)) {
@@ -184,10 +184,10 @@ public class ChargerBlock extends HorizontalFacingBlock implements BlockEntityPr
         if (PowerBankItem.isOverdueSettled(held)) {
             player.sendMessage(Text.translatable("message.mtrlte.charger.overdue_again",
                     PowerBankItem.heldHours(held, System.currentTimeMillis()),
-                    PowerBankItem.OVERDUE_FEE).formatted(Formatting.RED), false);
+                    PowerBankItem.buyoutFee()).formatted(Formatting.RED), false);
             return;
         }
-        final int fee = PowerBankItem.OVERDUE_FEE;
+        final int fee = PowerBankItem.buyoutFee();
         final int before = MtrBalance.get(world, player);
         if (before < fee) {
             player.sendMessage(Text.translatable("message.mtrlte.charger.buyout_no_money",
@@ -225,9 +225,9 @@ public class ChargerBlock extends HorizontalFacingBlock implements BlockEntityPr
         player.sendMessage(Text.translatable("message.mtrlte.charger.rented"), true);
 
         player.sendMessage(Text.translatable("message.mtrlte.charger.rule",
-                PowerBankItem.GRACE_MINUTES, PowerBankItem.PERIOD_MINUTES, PowerBankItem.FEE_PER_PERIOD,
-                PowerBankItem.MAX_PERIODS, PowerBankItem.MAX_FEE,
-                PowerBankItem.OVERDUE_HOURS, PowerBankItem.OVERDUE_FEE), false);
+                PowerBankItem.GRACE_MINUTES, PowerBankItem.PERIOD_MINUTES, PowerBankItem.feePerPeriod(),
+                PowerBankItem.MAX_PERIODS, PowerBankItem.maxFee(),
+                PowerBankItem.OVERDUE_HOURS, PowerBankItem.buyoutFee()), false);
     }
 
     private static void returnPowerBank(final World world, final BlockPos pos, final PlayerEntity player,
@@ -235,7 +235,7 @@ public class ChargerBlock extends HorizontalFacingBlock implements BlockEntityPr
         if (PowerBankItem.isDamaged(held)) {
 
             player.sendMessage(Text.translatable("message.mtrlte.charger.damaged_not_returnable")
-                    .formatted(Formatting.RED), true);
+                    .formatted(Formatting.RED), false);
             return;
         }
         if (!PowerBankItem.isRented(held)) {
@@ -271,21 +271,21 @@ public class ChargerBlock extends HorizontalFacingBlock implements BlockEntityPr
         if (PowerBankItem.isOverdueSettled(held)) {
 
             player.sendMessage(Text.translatable("message.mtrlte.charger.overdue_again",
-                    hours, PowerBankItem.OVERDUE_FEE).formatted(Formatting.RED), false);
+                    hours, PowerBankItem.buyoutFee()).formatted(Formatting.RED), false);
             return;
         }
 
         final int before = MtrBalance.get(world, player);
-        final int after = MtrBalance.add(world, player, -PowerBankItem.OVERDUE_FEE);
-        if (after != before - PowerBankItem.OVERDUE_FEE) {
+        final int after = MtrBalance.add(world, player, -PowerBankItem.buyoutFee());
+        if (after != before - PowerBankItem.buyoutFee()) {
 
             player.sendMessage(Text.translatable("message.mtrlte.charger.overdue_failed",
-                    hours, PowerBankItem.OVERDUE_FEE).formatted(Formatting.RED), false);
+                    hours, PowerBankItem.buyoutFee()).formatted(Formatting.RED), false);
             return;
         }
         PowerBankItem.markOverdueSettled(held);
         player.sendMessage(Text.translatable("message.mtrlte.charger.overdue",
-                hours, PowerBankItem.OVERDUE_FEE, after).formatted(Formatting.RED), false);
+                hours, PowerBankItem.buyoutFee(), after).formatted(Formatting.RED), false);
     }
 
     private static void ding(final World world, final BlockPos pos) {
