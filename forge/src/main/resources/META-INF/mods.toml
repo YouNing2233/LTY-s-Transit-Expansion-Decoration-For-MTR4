@@ -1,6 +1,6 @@
 modLoader="javafml"
 loaderVersion="${forge_loader_version}"
-license="MIT"
+license = "LicenseRef-MITNC-1.0"
 issueTrackerURL="https://github.com/YouNing2233/LTY-s-Transit-Expansion-Decoration-For-MTR4/issues"
 
 [[mods]]

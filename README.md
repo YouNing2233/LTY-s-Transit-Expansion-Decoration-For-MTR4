@@ -12,7 +12,7 @@ PIDS / PSD-LCD 显示屏、发车倒数器、站外标志、时钟、售票机 /
 
 - 原仓库：<https://github.com/longqiuting/mtr-external-lights>
 - 问题反馈：<https://github.com/YouNing2233/LTY-s-Transit-Expansion-Decoration-For-MTR4/issues>
-- 协议：MIT
+- 协议：MITNC-1.0（MIT + NO CLAUDE；屏蔽门部分移植自 MTR，MTR 部分仍为 MIT，见 `NOTICE.md`）
 
 ---
 
