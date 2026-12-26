@@ -22,7 +22,7 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
 
     private static final int ROW_H = 20;
 
-    private static final int MAX_COLUMN = 360;
+    private static final int MAX_COLUMN = 260;
     private static final int FOOTER_H = 34;
 
     private final BlockPos dataPos;
@@ -53,6 +53,8 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
 
     private int colX;
     private int colW;
+
+    private boolean showHint;
 
     private int stripY;
     private int platformY;
@@ -134,11 +136,20 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
         refreshAds();
         this.colW = Math.min(MAX_COLUMN, this.width - 48);
         this.colX = this.width / 2 - this.colW / 2;
+        this.hasStation = hasStation();
+        this.showHint = this.height >= 300;
 
-        int y = 66;
+        final int footerY = this.height - FOOTER_H;
+        final int top = this.showHint ? 66 : 46;
+        final boolean lcd = isLcdBlock();
+        final int extra = this.hasStation ? 0 : 12;
+        final int rows = (lcd ? 1 : 0) + 5;
+        final int available = footerY - 4 - top - extra;
+        final int gap = Math.min(30, Math.max(ROW_H, available / rows));
+        int y = top;
 
         this.stripY = -1;
-        if (isLcdBlock()) {
+        if (lcd) {
             this.stripY = y;
             this.lineStripBox = new CheckboxWidgetExtension(0, 0, 0, ROW_H, false,
                     checked -> PidsXiamenSettings.setLineStrip(checked));
@@ -147,7 +158,7 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
             this.lineStripBox.setChecked(PidsXiamenSettings.lineStrip());
             IDrawing.setPositionAndWidth(this.lineStripBox, this.colX, y, this.colW);
             this.addDrawableChild(this.lineStripBox);
-            y += 30;
+            y += gap;
         }
 
         this.platformY = y;
@@ -155,9 +166,8 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
         IDrawing.setPositionAndWidth(box, this.colX, y, this.colW);
         box.setChecked(this.filterIds.isEmpty());
         this.addDrawableChild(box);
-        y += 30;
+        y += gap;
 
-        this.hasStation = hasStation();
         this.filterY = y;
         this.filterButton = PIDSConfigScreen.getPlatformFilterButton(
                 new org.mtr.mapping.holder.BlockPos(this.dataPos), selectAll(), this.filterIds, this);
@@ -167,11 +177,11 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
             this.filterButton.active = this.hasStation;
             this.addDrawableChild(this.filterButton);
         }
-        y += 30;
+        y += gap;
 
         this.noStationY = y - 4;
         if (!this.hasStation) {
-            y += 16;
+            y += extra;
         }
 
         this.pageY = y;
@@ -179,22 +189,20 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
         this.pageInput.setText2(String.valueOf(this.displayPage + 1));
         IDrawing.setPositionAndWidth(this.pageInput, this.colX + 96, y, 56);
         this.addDrawableChild(this.pageInput);
-        y += 30;
+        y += gap;
 
         this.adsY = y;
         this.adsButton = ButtonWidget.builder(adsLabel(), b -> openAds())
                 .dimensions(this.colX, y, this.colW, ROW_H).build();
         this.addDrawableChild(this.adsButton);
-        y += 30;
+        y += gap;
 
         this.adImageButton = ButtonWidget.builder(adImageLabel(), b -> openAdImage())
                 .dimensions(this.colX, y, this.colW, ROW_H).build();
         this.addDrawableChild(this.adImageButton);
-        y += 30;
 
-        final int fy = this.height - FOOTER_H;
         this.addDrawableChild(ButtonWidget.builder(tr("gui.done"), b -> close())
-                .dimensions(this.colX, fy, this.colW, ROW_H).build());
+                .dimensions(this.colX, footerY, this.colW, ROW_H).build());
     }
 
     @Override
@@ -361,9 +369,11 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
 
         graphicsHolder.drawCenteredText(new org.mtr.mapping.holder.MutableText(this.title.copy()),
                 this.width / 2, 24, 0xFFFFFFFF);
-        graphicsHolder.drawCenteredText(new org.mtr.mapping.holder.MutableText(
-                        tr("gui.mtrlte.pids_xiamen.hint")),
-                this.width / 2, 40, 0xFF909090);
+        if (this.showHint) {
+            graphicsHolder.drawCenteredText(new org.mtr.mapping.holder.MutableText(
+                            tr("gui.mtrlte.pids_xiamen.hint")),
+                    this.width / 2, 40, 0xFF909090);
+        }
         graphicsHolder.drawCenteredText(new org.mtr.mapping.holder.MutableText(
                         tr("hint.author")),
                 this.width / 2, this.height - 14, 0xFFB0B0B0);

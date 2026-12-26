@@ -113,6 +113,7 @@ public final class PidsXiamenAdsScreen extends Screen {
                         } else {
                             this.selected.remove(Long.valueOf(category.id()));
                         }
+                        apply();
                     });
             box.setMessage2(new org.mtr.mapping.holder.Text(label.copy()));
             IDrawing.setPositionAndWidth(box, SIDE, y, this.listW);
@@ -134,7 +135,7 @@ public final class PidsXiamenAdsScreen extends Screen {
                         b -> openPackScreen())
                 .dimensions(this.width / 2 - BUTTON_W / 2, importY, BUTTON_W, ROW_H).build());
 
-        this.addDrawableChild(ButtonWidget.builder(tr("btn.cancel"), b -> cancelAndClose())
+        this.addDrawableChild(ButtonWidget.builder(tr("gui.done"), b -> saveAndClose())
                 .dimensions(this.width / 2 - BUTTON_W / 2, doneY, BUTTON_W, ROW_H).build());
 
         if (pages > 1) {
