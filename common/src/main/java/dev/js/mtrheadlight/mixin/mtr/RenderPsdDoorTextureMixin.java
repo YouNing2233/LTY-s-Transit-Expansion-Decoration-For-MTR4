@@ -12,7 +12,7 @@ public abstract class RenderPsdDoorTextureMixin {
             method = "render",
             at = @At(value = "INVOKE", target = "Ljava/lang/String;format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;", remap = false),
             remap = false)
-    private static String lte$rewriteTextureId(final String format, final Object[] args) {
+    private String lte$rewriteTextureId(final String format, final Object[] args) {
         return XiamenTextures.resolveActive(String.format(format, args));
     }
 }
