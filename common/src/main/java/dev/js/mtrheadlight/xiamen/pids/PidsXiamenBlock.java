@@ -174,13 +174,13 @@ public class PidsXiamenBlock extends BlockPIDSBase {
         }
         if (PLAYER_BREAK.get()) {
             PLAYER_BREAK.set(Boolean.FALSE);
-            removePartner(world.data, pos.data, null);
+            removePartnerFromState(world.data, pos.data, state.data, null);
             return;
         }
-        if (!clearingPartner && canStoreData(world.data, pos.data)) {
+        if (!clearingPartner && canStoreData(state.data)) {
             Block.dropStack(world.data, pos.data, new ItemStack(this));
         }
-        removePartner(world.data, pos.data, null);
+        removePartnerFromState(world.data, pos.data, state.data, null);
     }
 
     private static boolean clearingPartner;
@@ -190,12 +190,30 @@ public class PidsXiamenBlock extends BlockPIDSBase {
         if (clearingPartner) {
             return;
         }
-        final Direction facing = world.getBlockState(pos).get(net.minecraft.block.HorizontalFacingBlock.FACING);
+        removePartnerAt(world, pos, world.getBlockState(pos), player);
+    }
+
+    private void removePartnerFromState(final World world, final BlockPos pos,
+                                        final net.minecraft.block.BlockState oldState,
+                                        final net.minecraft.entity.player.PlayerEntity player) {
+        if (clearingPartner) {
+            return;
+        }
+        removePartnerAt(world, pos, oldState, player);
+    }
+
+    private void removePartnerAt(final World world, final BlockPos pos,
+                                 final net.minecraft.block.BlockState state,
+                                 final net.minecraft.entity.player.PlayerEntity player) {
+        if (clearingPartner || state == null || !(state.getBlock() instanceof PidsXiamenBlock)) {
+            return;
+        }
+        final Direction facing = state.get(net.minecraft.block.HorizontalFacingBlock.FACING);
         if (facing == null) {
             return;
         }
         final BlockPos partnerPos = pos.offset(facing);
-        if (world.getBlockState(partnerPos).getBlock() != this) {
+        if (world.getBlockState(partnerPos).getBlock() != state.getBlock()) {
             return;
         }
         clearingPartner = true;
@@ -210,7 +228,14 @@ public class PidsXiamenBlock extends BlockPIDSBase {
     }
 
     public static boolean canStoreData(final BlockView world, final BlockPos pos) {
-        final Direction facing = world.getBlockState(pos).get(net.minecraft.block.HorizontalFacingBlock.FACING);
+        return canStoreData(world.getBlockState(pos));
+    }
+
+    public static boolean canStoreData(final net.minecraft.block.BlockState state) {
+        if (state == null || !(state.getBlock() instanceof PidsXiamenBlock)) {
+            return false;
+        }
+        final Direction facing = state.get(net.minecraft.block.HorizontalFacingBlock.FACING);
         return facing == Direction.SOUTH || facing == Direction.WEST;
     }
 
@@ -218,7 +243,11 @@ public class PidsXiamenBlock extends BlockPIDSBase {
         if (canStoreData(world, pos)) {
             return pos;
         }
-        final Direction facing = world.getBlockState(pos).get(net.minecraft.block.HorizontalFacingBlock.FACING);
+        final net.minecraft.block.BlockState state = world.getBlockState(pos);
+        if (state == null || !(state.getBlock() instanceof PidsXiamenBlock)) {
+            return pos;
+        }
+        final Direction facing = state.get(net.minecraft.block.HorizontalFacingBlock.FACING);
         return facing == null ? pos : pos.offset(facing);
     }
 }

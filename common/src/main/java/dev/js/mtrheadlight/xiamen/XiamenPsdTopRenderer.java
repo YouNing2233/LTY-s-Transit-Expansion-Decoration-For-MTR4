@@ -286,7 +286,7 @@ public class XiamenPsdTopRenderer extends RenderRouteBase<XiamenPsdBlocks.TileEn
             final Identifier texture = DynamicTextureCache.instance
                     .getStationName(station.getName(), width / height).identifier;
             if (texture != null) {
-                drawPanel(stored, texture, leftBlocks, rightBlocks, facing, color, light, width);
+                drawPanel(stored, texture, leftBlocks, rightBlocks, facing, ARGB_BLACK, light, width);
             }
         }
         renderMtrAdditional(stored, platformId, state, leftBlocks, rightBlocks, facing, color, light);
