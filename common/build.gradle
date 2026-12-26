@@ -617,6 +617,9 @@ public interface RopeFenceClientInteractionAccessor {
                         pos, direction, sequence));''', '''        MinecraftClient.getInstance().getNetworkHandler().sendPacket(new PlayerActionC2SPacket(
                 PlayerActionC2SPacket.Action.START_DESTROY_BLOCK, pos, direction));''')
                 }
+                if (f.name == "RopeFenceUnbindServerMixin.java") {
+                    s = s.replace("final Direction direction, final int worldHeight, final int sequence,", "final Direction direction, final int worldHeight,")
+                }
                 s = s.replaceAll(/(?<![\w.])(?:net\.minecraft\.text\.)?Text\.translatable\(/, "LegacyText.translatable(")
                 s = s.replaceAll(/(?<![\w.])(?:net\.minecraft\.text\.)?Text\.literal\(/, "LegacyText.literal(")
                 s = s.replaceAll(/(?<![\w.])(?:net\.minecraft\.text\.)?Text\.empty\(\)/, "LegacyText.empty()")

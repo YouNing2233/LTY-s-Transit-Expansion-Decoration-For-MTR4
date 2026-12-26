@@ -94,60 +94,177 @@ def patchForgeRefmap = tasks.register("patchForgeRefmap") {
     doLast {
         def jarFile = tasks.named("remapJar").get().archiveFile.get().asFile
         def mappingsFile = loom.mappingConfiguration.tinyMappingsWithSrg
-        println "patchForgeRefmap mappings: " + mappingsFile
         def lines = java.nio.file.Files.readAllLines(mappingsFile, java.nio.charset.StandardCharsets.UTF_8)
         def header = lines[0].split("\t")
         if (header.length < 4 || header[0] != "tiny" || header[1] != "2") {
             throw new GradleException("Unsupported mappings header: " + lines[0])
         }
         def namespaces = header[3..-1].toList()
-        println "patchForgeRefmap namespaces: " + namespaces
-        int iNamed = namespaces.indexOf("named")
+        int iOff = namespaces.indexOf("official")
         int iSrg = namespaces.indexOf("srg")
-        if (iNamed < 0 || iSrg < 0) {
-            throw new GradleException("Missing named or srg namespace in " + namespaces)
+        int iInt = namespaces.indexOf("intermediary")
+        int iNamed = namespaces.indexOf("named")
+        if (iOff < 0 || iSrg < 0 || iInt < 0 || iNamed < 0) {
+            throw new GradleException("Missing namespace in " + namespaces)
         }
-        def classMap = [:]
-        def doItemPickSrg = null
-        def currentNamed = null
+        def offToSrg = [:]
+        def offToInt = [:]
+        def methodMap = [:]
+        def methodShort = [:]
+        def fieldMap = [:]
+        def fieldShort = [:]
+        def remapDesc = { String desc, Map cmap ->
+            def sb = new StringBuilder()
+            int i = 0
+            while (i < desc.length()) {
+                char ch = desc.charAt(i)
+                if (ch == (char) 'L') {
+                    int j = desc.indexOf(";", i)
+                    def nm = desc.substring(i + 1, j)
+                    sb.append('L').append(cmap.get(nm, nm)).append(';')
+                    i = j + 1
+                } else {
+                    sb.append(ch)
+                    i++
+                }
+            }
+            return sb.toString()
+        }
         for (int i = 1; i < lines.size(); i++) {
             def line = lines[i]
             if (line.startsWith("c\t")) {
-                def parts = line.split("\t")
-                currentNamed = parts[1 + iNamed]
-                classMap[currentNamed] = parts[1 + iSrg]
-            } else if (currentNamed == "net/minecraft/client/MinecraftClient" && line.startsWith("\tm\t")) {
-                def parts = line.split("\t")
-                if (parts[2] == "()V" && parts[3 + iNamed] == "doItemPick") {
-                    doItemPickSrg = parts[3 + iSrg]
+                def p = line.split("\t")
+                offToSrg[p[1 + iOff]] = p[1 + iSrg]
+                offToInt[p[1 + iOff]] = p[1 + iInt]
+            }
+        }
+        def current = null
+        for (int i = 1; i < lines.size(); i++) {
+            def line = lines[i]
+            if (line.startsWith("c\t")) {
+                current = line.split("\t")
+            } else if (line.startsWith("\t") && !line.startsWith("\t\t") && current != null) {
+                def p = line.split("\t")
+                if (p.length < 3 + namespaces.size()) {
+                    continue
+                }
+                def kind = p[1]
+                if (kind != "m" && kind != "f") {
+                    continue
+                }
+                def descOff = p[2]
+                def srgOwner = current[1 + iSrg]
+                def intOwner = current[1 + iInt]
+                def srgName = p[3 + iSrg]
+                def intName = p[3 + iInt]
+                def descInt = remapDesc(descOff, offToInt)
+                def descSrg = remapDesc(descOff, offToSrg)
+                if (kind == "m") {
+                    methodMap[[intOwner, intName, descInt]] = [srgOwner, srgName, descSrg]
+                    methodShort[[intName, descInt]] = [srgOwner, srgName, descSrg]
+                } else {
+                    fieldMap[[intOwner, intName, descInt]] = [srgName, descSrg]
+                    fieldShort[[intName, descInt]] = [srgName, descSrg]
                 }
             }
         }
-        def pickOwner = classMap["net/minecraft/client/MinecraftClient"]
-        def identifierOwner = classMap["net/minecraft/util/Identifier"]
-        if (pickOwner == null || identifierOwner == null || doItemPickSrg == null) {
-            throw new GradleException("Unable to resolve mixin targets: " + pickOwner + " " + identifierOwner + " " + doItemPickSrg)
+        def readRefmapFromJar = { File f ->
+            def z = new java.util.zip.ZipFile(f)
+            try {
+                def e = z.getEntry("mtrlte.refmap.json")
+                if (e == null) {
+                    return null
+                }
+                return new groovy.json.JsonSlurper().parseText(z.getInputStream(e).getText("UTF-8"))
+            } finally {
+                z.close()
+            }
         }
-        def doItemPickTarget = "L" + pickOwner + ";" + doItemPickSrg + "()V"
-        def identifierKey = "Lnet/minecraft/util/Identifier;<init>(Ljava/lang/String;Ljava/lang/String;)V"
-        def identifierTarget = "L" + identifierOwner + ";<init>(Ljava/lang/String;Ljava/lang/String;)V"
-        def pickEntry = "      \"dev/js/mtrheadlight/mixin/mtr/MinecraftClientPickMixin\": {\n        \"doItemPick\": \"" + doItemPickTarget + "\"\n      },\n"
-        def logoEntry = "      \"dev/js/mtrheadlight/mixin/mtr/StationNameEntranceLogoMixin\": {\n        \"" + identifierKey + "\": \"" + identifierTarget + "\"\n      }\n"
-        def refmap = "{\n  \"mappings\": {\n" + pickEntry + logoEntry + "  },\n  \"data\": {\n    \"searge\": {\n" + pickEntry + logoEntry + "    }\n  }\n}\n"
-        println "patchForgeRefmap doItemPick: " + doItemPickTarget
-        println "patchForgeRefmap identifier: " + identifierTarget
+        def sourceRefmap = null
+        try {
+            for (File f : configurations.common.files) {
+                if (!f.name.endsWith(".jar")) {
+                    continue
+                }
+                def candidate = readRefmapFromJar(f)
+                if (candidate != null && candidate.mappings != null && !candidate.mappings.isEmpty()) {
+                    sourceRefmap = candidate
+                    break
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        if (sourceRefmap == null) {
+            sourceRefmap = readRefmapFromJar(jarFile)
+        }
+        if (sourceRefmap == null || sourceRefmap.mappings == null || sourceRefmap.mappings.isEmpty()) {
+            throw new GradleException("No mixin refmap found for Forge conversion")
+        }
+        def converted = [:]
+        sourceRefmap.mappings.each { mixinName, entries ->
+            def newEntries = [:]
+            entries.each { key, value ->
+                def v = value.toString()
+                if (v.startsWith("L") && v.contains(";")) {
+                    int semi = v.indexOf(";")
+                    def owner = v.substring(1, semi)
+                    def rest = v.substring(semi + 1)
+                    int paren = rest.indexOf("(")
+                    def name = rest.substring(0, paren)
+                    def desc = rest.substring(paren)
+                    def mapped = methodMap[[owner, name, desc]]
+                    if (mapped == null) {
+                        throw new GradleException("Unmapped Forge mixin method ref " + mixinName + " " + key + " " + v)
+                    }
+                    newEntries[key] = "L" + mapped[0] + ";" + mapped[1] + mapped[2]
+                } else if (v.contains("(")) {
+                    int paren = v.indexOf("(")
+                    def name = v.substring(0, paren)
+                    def desc = v.substring(paren)
+                    def mapped = methodShort[[name, desc]]
+                    if (mapped == null) {
+                        throw new GradleException("Unmapped Forge mixin invoker ref " + mixinName + " " + key + " " + v)
+                    }
+                    newEntries[key] = "L" + mapped[0] + ";" + mapped[1] + mapped[2]
+                } else if (v.contains(":")) {
+                    int colon = v.indexOf(":")
+                    def name = v.substring(0, colon)
+                    def desc = v.substring(colon + 1)
+                    def mapped = fieldShort[[name, desc]]
+                    if (mapped == null) {
+                        throw new GradleException("Unmapped Forge mixin field ref " + mixinName + " " + key + " " + v)
+                    }
+                    newEntries[key] = mapped[0] + ":" + mapped[1]
+                } else {
+                    throw new GradleException("Unsupported Forge mixin refmap entry " + mixinName + " " + key + " " + v)
+                }
+            }
+            converted[mixinName] = newEntries
+        }
+        converted["dev/js/mtrheadlight/mixin/mtr/StationNameEntranceLogoMixin"] = [
+            "Lnet/minecraft/util/Identifier;<init>(Ljava/lang/String;Ljava/lang/String;)V": "Lnet/minecraft/resources/ResourceLocation;<init>(Ljava/lang/String;Ljava/lang/String;)V"
+        ]
+        def refmapJson = new groovy.json.JsonOutput().toJson([mappings: converted, data: [searge: converted]])
         def tmpFile = new File(jarFile.parentFile, jarFile.name + ".patchtmp")
         def zip = new java.util.zip.ZipFile(jarFile)
         try {
             def out = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(tmpFile))
             try {
+                def wroteRefmap = false
                 zip.entries().each { entry ->
+                    if (entry.name == "mtrlte.refmap.json") {
+                        def newEntry = new java.util.zip.ZipEntry(entry.name)
+                        newEntry.time = entry.time
+                        out.putNextEntry(newEntry)
+                        out.write(refmapJson.getBytes("UTF-8"))
+                        out.closeEntry()
+                        wroteRefmap = true
+                        return
+                    }
                     def newEntry = new java.util.zip.ZipEntry(entry.name)
                     newEntry.time = entry.time
                     out.putNextEntry(newEntry)
-                    if (entry.name == "mtrlte.refmap.json") {
-                        out.write(refmap.getBytes("UTF-8"))
-                    } else if (!entry.directory) {
+                    if (!entry.directory) {
                         def stream = zip.getInputStream(entry)
                         try {
                             out.write(stream.bytes)
@@ -156,6 +273,9 @@ def patchForgeRefmap = tasks.register("patchForgeRefmap") {
                         }
                     }
                     out.closeEntry()
+                }
+                if (!wroteRefmap) {
+                    throw new GradleException("mtrlte.refmap.json missing in Forge jar")
                 }
             } finally {
                 out.close()
