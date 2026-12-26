@@ -92,8 +92,14 @@ public final class RegionalLogos {
     }
 
     public static java.util.List<LogoBlock> all() {
-        return java.util.List.of(fuzhouLogo, shenzhenLogo, shenzhenNewLogo,
-                mtrHkLogo, mtrCorpLogo, kcrLogo);
+        final java.util.List<LogoBlock> out = new ArrayList<>(6);
+        for (final LogoBlock block : new LogoBlock[]{fuzhouLogo, shenzhenLogo, shenzhenNewLogo,
+                mtrHkLogo, mtrCorpLogo, kcrLogo}) {
+            if (block != null) {
+                out.add(block);
+            }
+        }
+        return out;
     }
 
     public static void register() {

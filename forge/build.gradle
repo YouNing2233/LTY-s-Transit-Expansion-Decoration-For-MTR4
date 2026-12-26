@@ -55,6 +55,12 @@ dependencies {
 }
 
 def mixinConfigs = "mtrlte.mtrdecor.mixins.json,mtrlte.vanilla.mixins.json,mtrlte.metropolis.mixins.json,mtrlte.fangsu.mixins.json"
+if (project.minecraft_version == "1.19.2") {
+    mixinConfigs += ",mtrlte.forge1192.mixins.json"
+} else {
+    sourceSets.main.java.exclude "**/ForgeFrozenRegistryMixin.java"
+    processResources.exclude "mtrlte.forge1192.mixins.json"
+}
 
 jar {
     manifest {

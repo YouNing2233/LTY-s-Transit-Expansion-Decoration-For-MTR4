@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.js.mtrheadlight.forge.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "mtrlte.refmap.json",
+  "mixins": [
+    "ForgeFrozenRegistryMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
