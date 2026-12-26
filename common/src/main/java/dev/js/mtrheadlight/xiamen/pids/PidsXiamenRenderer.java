@@ -1,6 +1,8 @@
 
 package dev.js.mtrheadlight.xiamen.pids;
 
+import dev.js.mtrheadlight.platform.MtrBlockEntities;
+
 import dev.js.mtrheadlight.client.RenderDistance;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -90,11 +92,11 @@ public class PidsXiamenRenderer implements BlockEntityRenderer<PidsXiamenBlockEn
 
     private void renderSafe(final PidsXiamenBlockEntity entity, final MatrixStack matrices,
                             final VertexConsumerProvider vertexConsumers) {
-        final World world = entity.getWorld();
+        final World world = MtrBlockEntities.world(entity);
         if (world == null) {
             return;
         }
-        final BlockPos pos = entity.getPos();
+        final BlockPos pos = MtrBlockEntities.pos(entity);
         final BlockState state = world.getBlockState(pos);
         if (!(state.getBlock() instanceof PidsXiamenBlock block)) {
             return;

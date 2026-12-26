@@ -1,6 +1,8 @@
 
 package dev.js.mtrheadlight.xiamen.fangsu;
 
+import dev.js.mtrheadlight.platform.MtrBlockEntities;
+
 import dev.js.mtrheadlight.client.RenderDistance;
 import java.util.List;
 import java.util.Map;
@@ -39,8 +41,8 @@ public class FangsuPsdGlassRenderer implements BlockEntityRenderer<FangsuPsdGlas
     public void render(final FangsuPsdGlassBlock.FangsuPsdGlassEntity entity, final float tickDelta,
                        final MatrixStack matrices, final VertexConsumerProvider vertexConsumers,
                        final int light, final int overlay) {
-        final World world = entity.getWorld();
-        final BlockState state = world != null ? world.getBlockState(entity.getPos()) : entity.getCachedState();
+        final World world = MtrBlockEntities.world(entity);
+        final BlockState state = world != null ? world.getBlockState(MtrBlockEntities.pos(entity)) : MtrBlockEntities.state(entity);
         if (!(state.getBlock() instanceof FangsuPsdGlassBlock block)) {
             return;
         }

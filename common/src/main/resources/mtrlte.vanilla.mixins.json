@@ -6,6 +6,7 @@
   "refmap": "mtrlte.refmap.json",
   "mixins": [
     "RopeFenceSneakMixin",
+    "RopeFenceServerInteractionAccessor",
     "RopeFenceUnbindServerMixin"
   ],
   "client": [

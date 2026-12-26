@@ -7,12 +7,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
-import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -20,26 +17,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ClientPlayerInteractionManager.class)
 public abstract class RopeFenceUnbindClientMixin {
 
-    @Shadow
-    @Final
-    private MinecraftClient client;
-
     private boolean mtrlte$isRopeSegment(final BlockPos pos) {
-        if (this.client == null || this.client.world == null || pos == null) {
+        final MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null || client.world == null || pos == null) {
             return false;
         }
-        return this.client.world.getBlockState(pos).getBlock() instanceof RopeSegmentBlock;
+        return client.world.getBlockState(pos).getBlock() instanceof RopeSegmentBlock;
     }
 
     private boolean mtrlte$isSneakOnRopeNode(final BlockPos pos) {
-        if (this.client == null || this.client.player == null || this.client.world == null || pos == null) {
+        final MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null || client.player == null || client.world == null || pos == null) {
             return false;
         }
-        final ClientPlayerEntity player = this.client.player;
+        final ClientPlayerEntity player = client.player;
         if (!player.isSneaking() || player.isSpectator()) {
             return false;
         }
-        final BlockState state = this.client.world.getBlockState(pos);
+        final BlockState state = client.world.getBlockState(pos);
         return state.getBlock() instanceof RopeFenceBlock;
     }
 
@@ -57,7 +52,7 @@ public abstract class RopeFenceUnbindClientMixin {
         }
 
         ((RopeFenceClientInteractionAccessor) (Object) this).mtrlte$sendSequencedPacket(
-                this.client.world,
+                MinecraftClient.getInstance().world,
                 sequence -> new PlayerActionC2SPacket(PlayerActionC2SPacket.Action.START_DESTROY_BLOCK,
                         pos, direction, sequence));
         cir.setReturnValue(false);

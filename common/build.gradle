@@ -612,9 +612,9 @@ public interface RopeFenceClientInteractionAccessor {
                 }
                 if (f.name == "RopeFenceUnbindClientMixin.java") {
                     s = s.replace('''        ((RopeFenceClientInteractionAccessor) (Object) this).mtrlte$sendSequencedPacket(
-                this.client.world,
+                MinecraftClient.getInstance().world,
                 sequence -> new PlayerActionC2SPacket(PlayerActionC2SPacket.Action.START_DESTROY_BLOCK,
-                        pos, direction, sequence));''', '''        this.client.getNetworkHandler().sendPacket(new PlayerActionC2SPacket(
+                        pos, direction, sequence));''', '''        MinecraftClient.getInstance().getNetworkHandler().sendPacket(new PlayerActionC2SPacket(
                 PlayerActionC2SPacket.Action.START_DESTROY_BLOCK, pos, direction));''')
                 }
                 s = s.replaceAll(/(?<![\w.])(?:net\.minecraft\.text\.)?Text\.translatable\(/, "LegacyText.translatable(")

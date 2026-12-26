@@ -1,6 +1,8 @@
 
 package dev.js.mtrheadlight.xiamen.pids;
 
+import dev.js.mtrheadlight.platform.MtrBlockEntities;
+
 import java.awt.image.BufferedImage;
 import java.time.LocalDate;
 import java.time.format.TextStyle;
@@ -109,12 +111,12 @@ public class PsdLcdRenderer implements BlockEntityRenderer<PsdLcdBlockEntity> {
 
     private void renderSafe(final PsdLcdBlockEntity entity, final MatrixStack matrices,
                             final VertexConsumerProvider vertexConsumers) {
-        final World world = entity.getWorld();
+        final World world = MtrBlockEntities.world(entity);
         if (world == null) {
             return;
         }
         this.sweep(world);
-        final BlockPos pos = entity.getPos();
+        final BlockPos pos = MtrBlockEntities.pos(entity);
         final ChainInfo info = this.chainInfo(world, pos);
         if (info == null) {
             return;
@@ -677,7 +679,7 @@ public class PsdLcdRenderer implements BlockEntityRenderer<PsdLcdBlockEntity> {
         }
         try {
             return (world == null ? "?" : world.getRegistryKey().getValue().toString())
-                    + "|" + PsdLcdBlock.anchorOf(world, entity.getPos()).asLong();
+                    + "|" + PsdLcdBlock.anchorOf(world, MtrBlockEntities.pos(entity)).asLong();
         } catch (final Throwable ignored) {
             return null;
         }

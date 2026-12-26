@@ -1,6 +1,8 @@
 
 package dev.js.mtrheadlight.xiamen.dep;
 
+import dev.js.mtrheadlight.platform.MtrBlockEntities;
+
 import dev.js.mtrheadlight.client.RenderDistance;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -82,11 +84,11 @@ public class DepOnRoofRenderer implements BlockEntityRenderer<DepOnRoofBlockEnti
 
     private void renderSafe(final DepOnRoofBlockEntity entity, final MatrixStack matrices,
                             final VertexConsumerProvider vertexConsumers, final int light, final int overlay) {
-        final World world = entity.getWorld();
+        final World world = MtrBlockEntities.world(entity);
         if (world == null) {
             return;
         }
-        final BlockPos pos = entity.getPos();
+        final BlockPos pos = MtrBlockEntities.pos(entity);
         final BlockState state = world.getBlockState(pos);
         if (!(state.getBlock() instanceof DepOnRoofBlock)) {
             return;

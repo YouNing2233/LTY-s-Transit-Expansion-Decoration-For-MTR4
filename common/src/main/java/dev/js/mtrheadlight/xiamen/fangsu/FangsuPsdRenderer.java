@@ -1,6 +1,8 @@
 
 package dev.js.mtrheadlight.xiamen.fangsu;
 
+import dev.js.mtrheadlight.platform.MtrBlockEntities;
+
 import dev.js.mtrheadlight.client.RenderDistance;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -33,8 +35,8 @@ public class FangsuPsdRenderer implements BlockEntityRenderer<FangsuPsdDoorBlock
     public void render(final FangsuPsdDoorBlock.FangsuPsdDoorEntity entity, final float tickDelta,
                        final MatrixStack matrices, final VertexConsumerProvider vertexConsumers,
                        final int light, final int overlay) {
-        final World world = entity.getWorld();
-        final BlockState state = world != null ? world.getBlockState(entity.getPos()) : entity.getCachedState();
+        final World world = MtrBlockEntities.world(entity);
+        final BlockState state = world != null ? world.getBlockState(MtrBlockEntities.pos(entity)) : MtrBlockEntities.state(entity);
         if (!(state.getBlock() instanceof FangsuPsdDoorBlock block)) {
             return;
         }
@@ -42,8 +44,8 @@ public class FangsuPsdRenderer implements BlockEntityRenderer<FangsuPsdDoorBlock
             return;
         }
 
-        FangsuPsdSoundsClient.play(entity.getPos(),
-                entity.tickDoorSound(world, entity.getPos(),
+        FangsuPsdSoundsClient.play(MtrBlockEntities.pos(entity),
+                entity.tickDoorSound(world, MtrBlockEntities.pos(entity),
                         dev.js.mtrheadlight.decor.DecorConfig.get().fangsuDoorSound));
         final float progress = entity.progress(world == null ? 0L : world.getTime(), tickDelta);
         FangsuPsdDraw.draw(block.def(), progress, FangsuPsdDraw.facingOf(state),

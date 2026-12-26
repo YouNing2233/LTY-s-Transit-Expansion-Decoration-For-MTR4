@@ -1,6 +1,8 @@
 
 package dev.js.mtrheadlight.xiamen;
 
+import dev.js.mtrheadlight.platform.MtrBlockEntities;
+
 import dev.js.mtrheadlight.client.RenderDistance;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import org.mtr.mapping.holder.Vector3d;
@@ -43,7 +45,7 @@ public class RenderPsdApgDoor extends RenderPSDAPGDoor<XiamenPsdBlocks.TileEntit
         final net.minecraft.block.BlockState state = entity.getCachedState2().data;
         final String variant = XiamenObjects.textureVariantOf(state.getBlock());
         XiamenTextures.withVariant(variant,
-                XiamenDoorLights.colorFor(state.getBlock(), entity.getPos()),
+                XiamenDoorLights.colorFor(state.getBlock(), MtrBlockEntities.pos(entity)),
                 () -> super.render(entity, tickDelta, graphicsHolder, light, overlay));
     }
 }

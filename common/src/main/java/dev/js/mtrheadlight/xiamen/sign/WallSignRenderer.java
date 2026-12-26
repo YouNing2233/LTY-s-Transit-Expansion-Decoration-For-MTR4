@@ -1,6 +1,8 @@
 
 package dev.js.mtrheadlight.xiamen.sign;
 
+import dev.js.mtrheadlight.platform.MtrBlockEntities;
+
 import dev.js.mtrheadlight.LteLog;
 import net.minecraft.block.BlockState;
 import org.mtr.mapping.mapper.BlockEntityRenderer;
@@ -31,7 +33,7 @@ public class WallSignRenderer extends RenderStationNameTiled<WallSignBlockEntity
             return null;
         }
         try {
-            final BlockState state = entity.getCachedState();
+            final BlockState state = MtrBlockEntities.state(entity);
             if (state == null || !(state.getBlock() instanceof WallSignBlock sign)) {
                 return null;
             }

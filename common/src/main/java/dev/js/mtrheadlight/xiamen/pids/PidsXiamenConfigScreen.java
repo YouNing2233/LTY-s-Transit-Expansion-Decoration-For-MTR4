@@ -11,6 +11,7 @@ import org.mtr.mapping.mapper.GraphicsHolder;
 import org.mtr.mapping.mapper.ScreenExtension;
 import org.mtr.mod.client.IDrawing;
 import org.mtr.mod.screen.PIDSConfigScreen;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.MutableText;
@@ -63,10 +64,22 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
     private int adsY;
 
     public PidsXiamenConfigScreen(final BlockPos dataPos, final BlockPos partnerPos) {
-        super(new org.mtr.mapping.holder.MutableText(tr("gui.mtrlte.pids_xiamen.config_title")));
+        super(new org.mtr.mapping.holder.MutableText(configTitle()));
         this.dataPos = dataPos;
         this.partnerPos = partnerPos;
         readEntity();
+    }
+
+    private Screen mcScreen() {
+        return (Screen) (Object) this;
+    }
+
+    private void addVanillaChild(final net.minecraft.client.gui.widget.ClickableWidget widget) {
+        addChild(new org.mtr.mapping.holder.ClickableWidget(widget));
+    }
+
+    private static MutableText configTitle() {
+        return tr("gui.mtrlte.pids_xiamen.config_title");
     }
 
     private static MutableText tr(final String key, final Object... args) {
@@ -133,12 +146,12 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
         }
 
         refreshAds();
-        this.colW = Math.min(MAX_COLUMN, this.width - 48);
-        this.colX = this.width / 2 - this.colW / 2;
+        this.colW = Math.min(MAX_COLUMN, mcScreen().width - 48);
+        this.colX = mcScreen().width / 2 - this.colW / 2;
         this.hasStation = hasStation();
-        this.showHint = this.height >= 300;
+        this.showHint = mcScreen().height >= 300;
 
-        final int footerY = this.height - FOOTER_H;
+        final int footerY = mcScreen().height - FOOTER_H;
         final int top = this.showHint ? 66 : 46;
         final boolean lcd = isLcdBlock();
         final int extra = this.hasStation ? 0 : 12;
@@ -156,7 +169,7 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
                     tr("gui.mtrlte.psd_lcd.line_strip")));
             this.lineStripBox.setChecked(PidsXiamenSettings.lineStrip());
             IDrawing.setPositionAndWidth(this.lineStripBox, this.colX, y, this.colW);
-            this.addDrawableChild(this.lineStripBox);
+            addVanillaChild(this.lineStripBox);
             y += gap;
         }
 
@@ -164,7 +177,7 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
         final CheckboxWidgetExtension box = selectAll();
         IDrawing.setPositionAndWidth(box, this.colX, y, this.colW);
         box.setChecked(this.filterIds.isEmpty());
-        this.addDrawableChild(box);
+        addVanillaChild(box);
         y += gap;
 
         this.filterY = y;
@@ -174,7 +187,7 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
             IDrawing.setPositionAndWidth(this.filterButton, this.colX, y, this.colW);
             this.filterButton.setMessage2(new org.mtr.mapping.holder.Text(tr("gui.mtrlte.pids_xiamen.pick_platforms")));
             this.filterButton.active = this.hasStation;
-            this.addDrawableChild(this.filterButton);
+            addVanillaChild(this.filterButton);
         }
         y += gap;
 
@@ -184,25 +197,25 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
         }
 
         this.pageY = y;
-        this.pageInput = new TextFieldWidget(this.textRenderer, this.colX + 96, y, 56, ROW_H,
+        this.pageInput = new TextFieldWidget(net.minecraft.client.MinecraftClient.getInstance().textRenderer, this.colX + 96, y, 56, ROW_H,
                 tr("gui.mtrlte.pids_xiamen.display_page"));
         this.pageInput.setMaxLength(3);
         this.pageInput.setTextPredicate(text -> text.matches("[0-9]{0,3}"));
         this.pageInput.setText(String.valueOf(this.displayPage + 1));
-        this.addDrawableChild(this.pageInput);
+        addVanillaChild(this.pageInput);
         y += gap;
 
         this.adsY = y;
         this.adsButton = ButtonWidget.builder(adsLabel(), b -> openAds())
                 .dimensions(this.colX, y, this.colW, ROW_H).build();
-        this.addDrawableChild(this.adsButton);
+        addVanillaChild(this.adsButton);
         y += gap;
 
         this.adImageButton = ButtonWidget.builder(adImageLabel(), b -> openAdImage())
                 .dimensions(this.colX, y, this.colW, ROW_H).build();
-        this.addDrawableChild(this.adImageButton);
+        addVanillaChild(this.adImageButton);
 
-        this.addDrawableChild(ButtonWidget.builder(tr("gui.done"), b -> close())
+        addVanillaChild(ButtonWidget.builder(tr("gui.done"), b -> mcScreen().close())
                 .dimensions(this.colX, footerY, this.colW, ROW_H).build());
     }
 
@@ -252,7 +265,7 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
     }
 
     private void openAds() {
-        if (this.client == null) {
+        if (net.minecraft.client.MinecraftClient.getInstance() == null) {
             return;
         }
         try {
@@ -264,15 +277,15 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
         } catch (Throwable t) {
             LteLog.LOGGER.debug("[lte] xiamen pids: could not refresh the advertisement state", t);
         }
-        this.client.setScreen(new PidsXiamenAdsScreen(this.dataPos, this));
+        net.minecraft.client.MinecraftClient.getInstance().setScreen(new PidsXiamenAdsScreen(this.dataPos, this));
     }
 
     private void openAdImage() {
-        if (this.client == null) {
+        if (net.minecraft.client.MinecraftClient.getInstance() == null) {
             return;
         }
         refreshAds();
-        this.client.setScreen(new PidsXiamenAdImageScreen(this, this.dataPos));
+        net.minecraft.client.MinecraftClient.getInstance().setScreen(new PidsXiamenAdImageScreen(this, this.dataPos));
     }
 
     private static String readMessage(final PidsXiamenBlockEntity pids, final int index) {
@@ -361,16 +374,16 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
 
         super.render(graphicsHolder, mouseX, mouseY, delta);
 
-        graphicsHolder.drawCenteredText(new org.mtr.mapping.holder.MutableText(this.title.copy()),
-                this.width / 2, 24, 0xFFFFFFFF);
+        graphicsHolder.drawCenteredText(new org.mtr.mapping.holder.MutableText(configTitle().copy()),
+                mcScreen().width / 2, 24, 0xFFFFFFFF);
         if (this.showHint) {
             graphicsHolder.drawCenteredText(new org.mtr.mapping.holder.MutableText(
                             tr("gui.mtrlte.pids_xiamen.hint")),
-                    this.width / 2, 40, 0xFF909090);
+                    mcScreen().width / 2, 40, 0xFF909090);
         }
         graphicsHolder.drawCenteredText(new org.mtr.mapping.holder.MutableText(
                         tr("hint.author")),
-                this.width / 2, this.height - 14, 0xFFB0B0B0);
+                mcScreen().width / 2, mcScreen().height - 14, 0xFFB0B0B0);
     }
 
     @Override
@@ -387,8 +400,8 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
         if (changed) {
             sendToServer();
         }
-        if (this.client != null) {
-            this.client.setScreen(null);
+        if (net.minecraft.client.MinecraftClient.getInstance() != null) {
+            net.minecraft.client.MinecraftClient.getInstance().setScreen(null);
         }
     }
 }

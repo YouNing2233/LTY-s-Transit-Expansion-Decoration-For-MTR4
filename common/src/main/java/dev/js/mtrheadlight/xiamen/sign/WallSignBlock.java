@@ -32,9 +32,13 @@ public class WallSignBlock extends BlockStationNameEntrance {
     @Override
     public BlockState getPlacementState2(final ItemPlacementContext ctx) {
         final Direction side = ctx.getSide();
-        final Direction facing = side.getAxis().isHorizontal()
-                ? side.getOpposite()
-                : ctx.getPlayerFacing().getOpposite();
+        if (side.getAxis().isHorizontal()) {
+            final BlockState parent = super.getPlacementState2(ctx);
+            if (parent != null) {
+                return parent;
+            }
+        }
+        final Direction facing = ctx.getPlayerFacing().getOpposite();
         return getDefaultState2().with(new org.mtr.mapping.holder.Property<>(FACING.data), facing.data);
     }
 
