@@ -20,6 +20,13 @@ public final class RegistryCompat {
 
     private static final Map<String, List<Pending>> PENDING = new LinkedHashMap<>();
 
+    private static ForgeRegistrar FORGE_REGISTRAR;
+
+    public interface ForgeRegistrar {
+
+        boolean register(String registryName, String namespace, String path, Object value);
+    }
+
     public static final class Pending {
 
         private final String namespace;
@@ -50,6 +57,12 @@ public final class RegistryCompat {
     private RegistryCompat() {
     }
 
+    public static void setForgeRegistrar(final ForgeRegistrar registrar) {
+        synchronized (LOCK) {
+            FORGE_REGISTRAR = registrar;
+        }
+    }
+
     private static Map<Identifier, Object> cache(final Registry<?> registry) {
         return CACHE.computeIfAbsent(registry, key -> new HashMap<>());
     }
@@ -73,8 +86,11 @@ public final class RegistryCompat {
             } else {
                 final String name = registryName(registry);
                 if (name != null) {
-                    PENDING.computeIfAbsent(name, key -> new ArrayList<>())
-                            .add(new Pending(id.getNamespace(), id.getPath(), value));
+                    final ForgeRegistrar registrar = FORGE_REGISTRAR;
+                    if (registrar == null || !registrar.register(name, id.getNamespace(), id.getPath(), value)) {
+                        PENDING.computeIfAbsent(name, key -> new ArrayList<>())
+                                .add(new Pending(id.getNamespace(), id.getPath(), value));
+                    }
                 }
             }
         }

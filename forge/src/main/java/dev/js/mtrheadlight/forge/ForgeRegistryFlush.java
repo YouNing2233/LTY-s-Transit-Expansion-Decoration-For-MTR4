@@ -4,6 +4,8 @@ import dev.js.mtrheadlight.platform.RegistryCompat;
 import net.minecraft.util.Identifier;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistry;
+import net.minecraftforge.registries.RegistryManager;
 
 import java.util.HashMap;
 import java.util.List;
@@ -20,6 +22,24 @@ public final class ForgeRegistryFlush {
             return new Identifier("minecraft", name);
         }
         return new Identifier(name.substring(0, index), name.substring(index + 1));
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void install() {
+        RegistryCompat.setForgeRegistrar((registryName, namespace, path, value) -> {
+            final ForgeRegistry<Object> registry =
+                    (ForgeRegistry<Object>) (ForgeRegistry) RegistryManager.ACTIVE.getRegistry(identifier(registryName));
+            if (registry == null) {
+                return false;
+            }
+            registry.unfreeze();
+            try {
+                registry.register(new Identifier(namespace, path), value);
+            } finally {
+                registry.freeze();
+            }
+            return true;
+        });
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

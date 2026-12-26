@@ -10,6 +10,7 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
 public final class LtedForgeMod {
 
     public LtedForgeMod() {
+        ForgeRegistryFlush.install();
         new LteServerDecor().onInitialize();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ForgeClientInit.run();
