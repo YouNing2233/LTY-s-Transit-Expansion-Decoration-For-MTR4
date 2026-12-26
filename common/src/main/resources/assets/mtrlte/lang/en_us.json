@@ -566,7 +566,7 @@
   "gui.mtrlte.psd_lcd.this_station_en": "This station",
   "gui.mtrlte.psd_lcd.this_station_zh": "Current station",
   "gui.mtrlte.select_advertisements": "Select advertisement category",
-  "hint.author": "by 厦航在拍车的无名机长 (kigurumiLTY)",
+  "hint.author": "by 厦航在拍车的无名机长 (kigurumiLTY), 攸宁 (__YouNing__)",
   "hint.damageInCreative": "Creative players can also be hurt or killed by trains (spectators remain immune)",
   "hint.followGlobal": " (global)",
   "hint.json": "Other values (tail light, relight tuning, beam brightness) are in config/mtrlte.json",

@@ -106,7 +106,7 @@ public final class PidsXiamenAdsScreen extends Screen {
         for (int i = from; i < to; i++) {
             final PidsXiamenAds.Category category = this.categories.get(i);
             final Text label = category.name() == null ? Text.literal(category.key()) : category.name();
-            final CheckboxWidgetExtension box = new CheckboxWidgetExtension(0, 0, this.listW, ROW_H, false,
+            final CheckboxWidgetExtension box = new CheckboxWidgetExtension(0, 0, this.listW, ROW_H, true,
                     checked -> {
                         if (checked) {
                             this.selected.add(Long.valueOf(category.id()));

@@ -566,7 +566,7 @@
   "gui.mtrlte.psd_lcd.this_station_en": "This station",
   "gui.mtrlte.psd_lcd.this_station_zh": "当前站",
   "gui.mtrlte.select_advertisements": "选择广告分类",
-  "hint.author": "作者：厦航在拍车的无名机长 (kigurumiLTY)",
+  "hint.author": "作者：厦航在拍车的无名机长 (kigurumiLTY)、攸宁 (__YouNing__)",
   "hint.damageInCreative": "开启后创造模式玩家也会被列车撞伤/撞死（旁观仍免疫）",
   "hint.followGlobal": "（跟随）",
   "hint.json": "其余参数（车尾灯、性能调度、光束亮度）见 config/mtrlte.json",

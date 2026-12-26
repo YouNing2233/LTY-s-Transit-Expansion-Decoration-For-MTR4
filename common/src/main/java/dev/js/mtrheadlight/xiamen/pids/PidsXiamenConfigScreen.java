@@ -9,11 +9,10 @@ import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongAVLTreeSet;
 import org.mtr.mapping.mapper.CheckboxWidgetExtension;
 import org.mtr.mapping.mapper.GraphicsHolder;
 import org.mtr.mapping.mapper.ScreenExtension;
-import org.mtr.mapping.mapper.TextFieldWidgetExtension;
-import org.mtr.mapping.tool.TextCase;
 import org.mtr.mod.client.IDrawing;
 import org.mtr.mod.screen.PIDSConfigScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
@@ -47,7 +46,7 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
     private ButtonWidget adsButton;
 
     private ButtonWidget adImageButton;
-    private TextFieldWidgetExtension pageInput;
+    private TextFieldWidget pageInput;
 
     private boolean hasStation;
 
@@ -98,7 +97,7 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
 
     private CheckboxWidgetExtension selectAll() {
         if (this.selectAll == null) {
-            this.selectAll = new CheckboxWidgetExtension(0, 0, 0, ROW_H, false, checked -> {
+            this.selectAll = new CheckboxWidgetExtension(0, 0, 0, ROW_H, true, checked -> {
                 if (checked) {
                     this.filterIds.clear();
                 }
@@ -130,7 +129,7 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
     @Override
     protected void init2() {
         if (this.pageInput != null) {
-            this.displayPage = parsePage(this.pageInput.getText2(), this.displayPage);
+            this.displayPage = parsePage(this.pageInput.getText(), this.displayPage);
         }
 
         refreshAds();
@@ -151,7 +150,7 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
         this.stripY = -1;
         if (lcd) {
             this.stripY = y;
-            this.lineStripBox = new CheckboxWidgetExtension(0, 0, 0, ROW_H, false,
+            this.lineStripBox = new CheckboxWidgetExtension(0, 0, 0, ROW_H, true,
                     checked -> PidsXiamenSettings.setLineStrip(checked));
             this.lineStripBox.setMessage2(new org.mtr.mapping.holder.Text(
                     tr("gui.mtrlte.psd_lcd.line_strip")));
@@ -185,9 +184,11 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
         }
 
         this.pageY = y;
-        this.pageInput = new TextFieldWidgetExtension(0, 0, 0, ROW_H, 3, TextCase.DEFAULT, "\\D", "1");
-        this.pageInput.setText2(String.valueOf(this.displayPage + 1));
-        IDrawing.setPositionAndWidth(this.pageInput, this.colX + 96, y, 56);
+        this.pageInput = new TextFieldWidget(this.textRenderer, this.colX + 96, y, 56, ROW_H,
+                tr("gui.mtrlte.pids_xiamen.display_page"));
+        this.pageInput.setMaxLength(3);
+        this.pageInput.setTextPredicate(text -> text.matches("[0-9]{0,3}"));
+        this.pageInput.setText(String.valueOf(this.displayPage + 1));
         this.addDrawableChild(this.pageInput);
         y += gap;
 
@@ -203,13 +204,6 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
 
         this.addDrawableChild(ButtonWidget.builder(tr("gui.done"), b -> close())
                 .dimensions(this.colX, footerY, this.colW, ROW_H).build());
-    }
-
-    @Override
-    public void tick2() {
-        if (this.pageInput != null) {
-            this.pageInput.tick2();
-        }
     }
 
     private MutableText adsLabel() {
@@ -320,7 +314,7 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
                 this.filterIds.clear();
             }
             final int page = this.pageInput == null
-                    ? this.displayPage : parsePage(this.pageInput.getText2(), this.displayPage);
+                    ? this.displayPage : parsePage(this.pageInput.getText(), this.displayPage);
             final String[] messages;
             final boolean[] hideArrival;
             final var client = net.minecraft.client.MinecraftClient.getInstance();
@@ -387,7 +381,7 @@ public final class PidsXiamenConfigScreen extends ScreenExtension {
     @Override
     public void onClose2() {
         final int page = this.pageInput == null
-                ? this.displayPage : parsePage(this.pageInput.getText2(), this.displayPage);
+                ? this.displayPage : parsePage(this.pageInput.getText(), this.displayPage);
         final boolean changed = page != this.initialPage
                 || !currentPlatforms().equals(this.initialPlatforms);
         if (changed) {
