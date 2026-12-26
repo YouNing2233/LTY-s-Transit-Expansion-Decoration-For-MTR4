@@ -14,8 +14,8 @@ public abstract class StationNameEntranceLogoMixin {
     @ModifyArg(
             method = "drawResource",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/util/Identifier;<init>(Ljava/lang/String;Ljava/lang/String;)V",
-                    remap = true),
+                    target = "Lorg/mtr/mapping/holder/Identifier;<init>(Ljava/lang/String;Ljava/lang/String;)V",
+                    remap = false),
             index = 0,
             remap = false)
     private static String lte$brandLogoNamespace(final String namespace) {
@@ -29,8 +29,8 @@ public abstract class StationNameEntranceLogoMixin {
     @ModifyArg(
             method = "drawResource",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/util/Identifier;<init>(Ljava/lang/String;Ljava/lang/String;)V",
-                    remap = true),
+                    target = "Lorg/mtr/mapping/holder/Identifier;<init>(Ljava/lang/String;Ljava/lang/String;)V",
+                    remap = false),
             index = 1,
             remap = false)
     private static String lte$brandLogoPath(final String path) {
