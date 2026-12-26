@@ -79,7 +79,8 @@ public final class RopeFenceClient {
             } catch (Throwable t) {
                 LteLog.LOGGER.warn("[lte] rope icons: could not clear the cache", t);
             }
-            return CompletableFuture.completedFuture(null);
+            final CompletableFuture<Void> prepared = CompletableFuture.completedFuture(null);
+            return synchronizer.whenPrepared(prepared).thenCompose(future -> future);
         }
     }
 }

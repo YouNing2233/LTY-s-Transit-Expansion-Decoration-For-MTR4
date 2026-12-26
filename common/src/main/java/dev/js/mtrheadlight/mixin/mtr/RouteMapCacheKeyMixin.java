@@ -11,9 +11,9 @@ public abstract class RouteMapCacheKeyMixin {
 
     @Redirect(
             method = {"getRouteMap", "getDirectionArrow", "getStationNameEntrance"},
-            at = @At(value = "INVOKE", target = "Ljava/lang/String;format", remap = false),
+            at = @At(value = "INVOKE", target = "Ljava/lang/String;format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;", remap = false),
             remap = false)
-    private String lte$scopedKey(final String format, final Object[] args) {
+    private static String lte$scopedKey(final String format, final Object[] args) {
         final String key = String.format(format, args);
         final String suffix = XiamenRouteScope.cacheKeySuffix() + WallSignLogos.cacheKeySuffix();
         return suffix.isEmpty() ? key : key + suffix;
