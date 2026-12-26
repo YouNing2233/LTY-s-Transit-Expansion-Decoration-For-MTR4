@@ -1,9 +1,7 @@
 package dev.js.mtrheadlight.platform;
 
 import dev.architectury.platform.Platform;
-import dev.architectury.registry.registries.DeferredRegister;
 import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
@@ -20,17 +18,32 @@ public final class RegistryCompat {
 
     private static final Map<Registry<?>, Map<Identifier, Object>> CACHE = new HashMap<>();
 
-    private static final Map<Registry<?>, List<Entry>> PENDING = new LinkedHashMap<>();
+    private static final Map<String, List<Pending>> PENDING = new LinkedHashMap<>();
 
-    private static final class Entry {
+    public static final class Pending {
 
-        private final Identifier id;
+        private final String namespace;
+
+        private final String path;
 
         private final Object value;
 
-        private Entry(final Identifier id, final Object value) {
-            this.id = id;
+        private Pending(final String namespace, final String path, final Object value) {
+            this.namespace = namespace;
+            this.path = path;
             this.value = value;
+        }
+
+        public String namespace() {
+            return namespace;
+        }
+
+        public String path() {
+            return path;
+        }
+
+        public Object value() {
+            return value;
         }
     }
 
@@ -39,6 +52,14 @@ public final class RegistryCompat {
 
     private static Map<Identifier, Object> cache(final Registry<?> registry) {
         return CACHE.computeIfAbsent(registry, key -> new HashMap<>());
+    }
+
+    private static String registryName(final Registry<?> registry) {
+        try {
+            return String.valueOf(registry.getKey().getValue());
+        } catch (final Throwable ignored) {
+            return null;
+        }
     }
 
     public static <R, T extends R> T register(final Registry<R> registry, final Identifier id, final T value) {
@@ -50,7 +71,11 @@ public final class RegistryCompat {
             if (Platform.isFabric()) {
                 Registry.register(registry, id, value);
             } else {
-                PENDING.computeIfAbsent(registry, key -> new ArrayList<>()).add(new Entry(id, value));
+                final String name = registryName(registry);
+                if (name != null) {
+                    PENDING.computeIfAbsent(name, key -> new ArrayList<>())
+                            .add(new Pending(id.getNamespace(), id.getPath(), value));
+                }
             }
         }
         return value;
@@ -71,28 +96,14 @@ public final class RegistryCompat {
         return registry.get(id);
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    public static void flush() {
-        if (Platform.isFabric()) {
-            return;
-        }
+    public static Map<String, List<Pending>> drainPending() {
         synchronized (LOCK) {
-            if (PENDING.isEmpty()) {
-                return;
-            }
-            for (final Map.Entry<Registry<?>, List<Entry>> registryEntry : PENDING.entrySet()) {
-                final Registry registry = registryEntry.getKey();
-                final RegistryKey<? extends Registry<?>> key = registry.getKey();
-                if (key == null) {
-                    continue;
-                }
-                final DeferredRegister deferred = DeferredRegister.create(MOD_ID, (RegistryKey) key);
-                for (final Entry entry : registryEntry.getValue()) {
-                    deferred.register(entry.id.getPath(), () -> entry.value);
-                }
-                deferred.register();
-            }
+            final Map<String, List<Pending>> copy = new LinkedHashMap<>(PENDING);
             PENDING.clear();
+            return copy;
         }
+    }
+
+    public static void flush() {
     }
 }
