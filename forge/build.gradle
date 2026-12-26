@@ -89,8 +89,12 @@ processResources {
     inputs.property "minecraft_version_range", project.minecraft_version_range
     inputs.property "mtr_dep_version", project.mtr_dep_version
     inputs.property "arch_dep_version", project.arch_dep_version
+    inputs.property "pack_format", project.pack_format
     filesMatching("META-INF/mods.toml") {
         expand "version": project.version, "forge_loader_version": project.forge_loader_version, "forge_version_range": project.forge_version_range, "minecraft_version_range": project.minecraft_version_range, "mtr_dep_version": project.mtr_dep_version, "arch_dep_version": project.arch_dep_version
+    }
+    filesMatching("pack.mcmeta") {
+        expand "pack_format": project.pack_format
     }
 }
 
